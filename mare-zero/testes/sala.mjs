@@ -1,8 +1,8 @@
 /* Sala com N celulares: cria, entra pelo codigo, joga, dono sai, outro assume. node testes/sala.mjs [n] */
 import {nav,abre} from './ajuda.mjs';const N=+(process.argv[2]||3),S=process.env.SAIDA||'/tmp/claude-0/s/402155607738/scratchpad/';const b=await nav();const c=[];const ok=(t,v)=>console.log(v?'OK  ':'FALHOU',t);
 for(let i=0;i<N;i++)c.push(await abre(b,{w:640,h:320,url:'?q=economico&blocos',op:{nome:'Jog'+i}}));
-await c[0].pg.getByText('Jogar com amigos').tap();await c[0].pg.getByText('Criar sala').tap();const cod=await c[0].pg.evaluate(()=>MZ.Rede.cod);
-for(let i=1;i<N;i++){const p=c[i].pg;await p.getByText('Jogar com amigos').tap();await p.locator('input.cod').tap();await p.keyboard.type(cod.toLowerCase());await p.getByText('Entrar na sala').tap()}
+await c[0].pg.getByText('Amigos',{exact:true}).tap();await c[0].pg.getByText('Criar sala').tap();const cod=await c[0].pg.evaluate(()=>MZ.Rede.cod);
+for(let i=1;i<N;i++){const p=c[i].pg;await p.getByText('Amigos',{exact:true}).tap();await p.locator('input.cod').tap();await p.keyboard.type(cod.toLowerCase())}
 await c[0].pg.waitForFunction(n=>MZ.Rede.sala.gente.length===n,N,{timeout:20000}).catch(()=>{});ok('todos na sala',await c[0].pg.evaluate(()=>MZ.Rede.sala.gente.length)===N);await c[1].pg.waitForTimeout(2500);await c[1].pg.screenshot({path:S+'t-sala.png'});
 const dir=await Promise.all(c.slice(1).map(x=>x.pg.evaluate(()=>[...MZ.Rede.pares.values()].map(p=>p.c?.readyState+'/'+p.r?.readyState).join())));ok('ligacao direta '+dir,dir.every(d=>d==='open/open'));
 await c[0].pg.getByText('Começar',{exact:true}).tap();await c[0].pg.waitForTimeout(7000);

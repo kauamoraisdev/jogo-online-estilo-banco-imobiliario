@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=overlays-content">
 <title>Maré Zero</title>
-<meta name="description" content="Jogo de tiro em primeira pessoa para celular. Até 8 amigos na mesma sala.">
+<meta name="description" content="Jogo de tiro em primeira pessoa para celular. Até 10 amigos na mesma sala.">
 <meta name="theme-color" content="#0b0d0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Maré Zero">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
 <link rel="preload" href="fontes/bc600.woff2" as="font" type="font/woff2" crossorigin>
@@ -14,10 +14,11 @@
 <div id="app">
   <canvas id="tela"></canvas>
   <div id="hud" hidden></div>
-  <div id="menu"></div>
+  <div id="menu" data-livre></div>
   <div id="carga"><h1>Maré Zero</h1><div><i></i></div><p>Carregando</p></div>
 </div>
 <div id="vire" hidden><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3"/><path d="M22 37h4"/></svg><b>Vire o celular</b><p>O jogo só funciona na horizontal.</p><button>Já virei</button></div>
+<script>/* guarda o convite de instalar do Android, que pode chegar antes do jogo abrir */addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.mzInstala=e;dispatchEvent(new Event("mz-instala"))});addEventListener("appinstalled",function(){window.mzInstala=null;dispatchEvent(new Event("mz-instala"))})</script>
 <script type="module" src="jogo.js?v=1"></script>
 </body>
 </html>

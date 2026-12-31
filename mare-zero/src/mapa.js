@@ -11,7 +11,7 @@
    . Ceu usado no assado: Poly Haven kloppenheim_06_puresky, girado para o sol cair em dados.sol. Irradiancia horizontal do ceu 1.35, do sol 3.4 (de frente).
    . Soldados e arma: dados/mapa/sondas.json (grade 2 m x 3 alturas, 6 direcoes RGB + sol; o proprio arquivo explica a conta).
    Mapa.uniforms (compartilhados por todos os materiais do mapa): uLuz (ganho da luz assada), uMolhado (0 seco .. 1 normal), uReflexo (0..1), uTempo (s), uCeu (cor do ceu para vidro/mar/agua).
-   Mapa.cubos = [{nome, min, max, textura}] reflexos parados por zona, prontos depois de Mapa.assaCubos() (1 vez, no fim do carregamento; mz-arte-luz pode chamar de novo se trocar o ceu). */
+   Mapa.cubos = [{nome, min, max, textura}] reflexos parados por zona (leia com a direcao do mundo direta, SEM inverter x: vem de WebGLCubeRenderTarget), prontos depois de Mapa.assaCubos() (1 vez, no fim do carregamento; mz-arte-luz pode chamar de novo se trocar o ceu). */
 import * as THREE from 'three';
 import { textura } from './carrega.js';
 import { E, J } from './base.js';
@@ -91,7 +91,7 @@ float sombra() {
 }
 vec3 reflexo(vec3 R, float rug, float f0oc) {
 #ifdef CUBO
-  vec3 inv = 1. / (R + vec3(equal(R, vec3(0.))) * 1e-5), a = (uC1 - vP) * inv, b = (uC0 - vP) * inv, m = max(a, b); float d = max(.05, min(min(m.x, m.y), m.z)); vec3 q = vP + R * d - uCP; return textureLod(tCubo, vec3(-q.x, q.yz), min(6.5, .7 + rug * 6.)).rgb * uReflexo;
+  vec3 inv = 1. / (R + vec3(equal(R, vec3(0.))) * 1e-5), a = (uC1 - vP) * inv, b = (uC0 - vP) * inv, m = max(a, b); float d = max(.05, min(min(m.x, m.y), m.z)); vec3 q = vP + R * d - uCP; return textureLod(tCubo, q, min(6.5, .7 + rug * 6.)).rgb * uReflexo;
 #else
   return vec3(0.);
 #endif

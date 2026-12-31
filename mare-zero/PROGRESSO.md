@@ -22,12 +22,12 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | HUD de jogo, compra, objetivo, assistir companheiro, resumo do treino | mz-hud | testado localmente em 6 telas (`testes/hud-*.mjs`) |
 | Editor de HUD: mover, tamanho, opacidade, desfazer, testar, modelos de 2 a 5 dedos e canhoto, 3 perfis, código; fechar e abrir mantém | mz-hud | testado localmente (`testes/hud.mjs`, `testes/hud-perfis.mjs`); conforto na mão só em aparelho |
 | Bots: visão, som, cobertura, granadas, compra e objetivo | mz-bots | testado localmente, bot x bot (`testes/bots-*.mjs`): ninguém preso, ataque vence 54% no médio, 53% no difícil e 65% no fácil |
-| Treino: 4 exercícios, placar, melhor marca, reiniciar | mz-bots | testado localmente (`testes/treino.mjs`); falta entrada no menu |
-| Eco do Duelo (replay dos últimos 6 s e dica) | mz-bots | testado localmente; falta tela no menu |
-| Telas e configurações | mz-menus | versão provisória |
+| Treino: 4 exercícios, placar, melhor marca, reiniciar | mz-bots | testado localmente (`testes/treino.mjs`) |
+| Eco do Duelo (replay dos últimos 6 s e dica) | mz-bots | testado localmente |
+| Menus: início, jogar, treino, amigos e sala, ajustes, arsenal, pausa, fim, Eco do Duelo | mz-menus | testado localmente em 42 telas e 6 tamanhos (`testes/menus*.mjs`); teclado, compartilhar, instalar e voltar do Android só em aparelho |
 
 ## Agora
-Em andamento: mz-arte-armas, mz-menus, mz-arte-corpo.
+Em andamento: mz-arte-armas, mz-arte-corpo, mz-som.
 
 ## Próximo passo
 Com os menus prontos fecha o M1: revisão por mz-qa e mz-desempenho e pedido de autorização para colocar no link. Depois mz-arte-corpo, mz-efeitos, mz-som, mz-arte-luz.
@@ -39,3 +39,6 @@ Com os menus prontos fecha o M1: revisão por mz-qa e mz-desempenho e pedido de 
 - Montar a navegação leva 0,5 a 1,2 s aqui: guardar pronta no arquivo do mapa (mz-desempenho).
 - Picos de `passoBots` (99% até 3 a 7 ms) sem causa provada: medir em celular.
 - Mapa: céu provisório e cinza (mz-arte-luz troca), sombra em blocos na sala sob o mezanino, estande de treino vazio, defesa chega em A 2,5 a 3 s antes do ataque (acompanhar em partida real).
+- Aba Som dos ajustes fica escondida até `Som.toca` existir (mz-som).
+- Telas de menu no tablet têm muito espaço vazio embaixo; início ganha um soldado em 3D quando o mz-arte-corpo entregar.
+- Brilho: `menu.js` multiplica `toneMappingExposure`; o mz-arte-luz tem que manter esse fator.

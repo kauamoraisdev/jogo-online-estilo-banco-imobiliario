@@ -1,38 +1,45 @@
-/* Telas fora do jogo: inicio, sala online, armas, ajustes, pausa e fim. */
-import { E, J, salvaOp, toque } from './base.js';
-import { ARMAS, PRIMARIAS, MODOS } from './config.js';
+/* Telas fora do jogo: liga os eventos da partida e da rede a pilha de telas. Dono: mz-menus.
+   As telas ficam em src/telas/ (nav = pilha e janelas, pecas = botoes, fluxo = comecar e sair, inicio, jogar, sala, ajustes, pausa, fim) e em src/arsenal.js.
+   main.js usa: inicio() mostra a tela inicial · solo() comeca a ultima partida escolhida · entra(codigo) procura uma sala · parado() a simulacao deve parar? */
+import { E, J, salvaOp } from './base.js';
 import { Partida } from './partida.js';
 import { Rede } from './rede.js';
 import { ativa } from './entrada.js';
-import { telaCheia } from './tela.js';
-import { mostraHud, tabela, aviso } from './hud.js';
-import { $, el, limpaNome } from './util.js';
-const M = $('#menu'), cfg = { modo: 'equipes', nivel: 'medio', total: 8, ...JSON.parse(localStorage.getItem('mz-cfg') || '{}') }; let pag = null;
-const bt = (t, f, c = '') => { const b = el('button', 'op ' + c, t); b.onclick = () => { E.emit('clique'); telaCheia(); f(b); }; return b; }, seg = (ops, v, f) => { const s = el('div', 'seg'); for (const [k, t] of ops) { const b = el('button', k === v ? 'on' : '', t); b.onclick = () => { E.emit('clique'); for (const x of s.children) x.classList.toggle('on', x === b); f(k); }; s.append(b); } return s; }, linha = (t, ...x) => { const l = el('div', 'cx'); l.append(el('span', '', t), ...x); return l; };
-const regua = (v, a, b, p, f) => { const i = el('input'); i.type = 'range'; i.min = a; i.max = b; i.step = p; i.value = v; i.oninput = () => f(+i.value); const n = e => { const t = e.touches?.[0]; if (!t) return; const r = i.getBoundingClientRect(), g = document.documentElement.classList.contains('girada'), k = g ? (t.clientY - r.top) / r.height : (t.clientX - r.left) / r.width; i.value = a + (b - a) * Math.min(1, Math.max(0, k)); f(+i.value); e.preventDefault(); }; i.addEventListener('touchstart', n, { passive: false }); i.addEventListener('touchmove', n, { passive: false }); return i; };
-const pagina = (tit, volta, lg) => { const p = el('div', 'pg' + (lg ? ' lg' : '')); if (tit) { const h = el('h2'); if (volta) { const b = el('button', 'vol'); b.setAttribute('aria-label', 'Voltar'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>'; b.onclick = () => { E.emit('clique'); volta(); }; h.append(b); } h.append(tit); p.append(h); } return p; };
-const mostra = (p, so) => { M.replaceChildren(p); M.className = 'ver' + (so ? ' so' : ''); ativa(false); }, guardaCfg = () => localStorage.setItem('mz-cfg', JSON.stringify(cfg));
-export const fecha = () => { pag = null; M.className = ''; M.replaceChildren(); ativa(true); };
-/* arrastar listas quando a tela esta girada por CSS */
-M.addEventListener('touchstart', e => { M.y = document.documentElement.classList.contains('girada') ? innerWidth - e.touches[0].clientX : null; M.r = e.target.closest('.rola'); }, { passive: true }); M.addEventListener('touchmove', e => { if (M.y == null || !M.r || e.target.type === 'range') return; const y = innerWidth - e.touches[0].clientX; M.r.scrollTop += M.y - y; M.y = y; }, { passive: true });
-export function inicio() {
-  pag = 'inicio'; J.fase = 'menu'; mostraHud(false); const p = pagina(), n = el('input'); n.type = 'text'; n.maxLength = 14; n.placeholder = 'Seu nome'; n.value = J.op.nome; n.autocomplete = 'off'; n.oninput = () => { J.op.nome = limpaNome(n.value); salvaOp(); }; p.append(el('h1', '', 'Maré Zero')); const r = el('div', 'rola'); r.append(n, bt('Jogar agora', () => jogar(), 'pri'), bt('Jogar com amigos', amigos)); const l = el('div', 'lin'); l.append(bt('Armas', () => armas(inicio)), bt('Ajustes', () => ajustes(inicio))); r.append(l); p.append(r); mostra(p);
+import { tiraAtor } from './atores.js';
+import { mostraHud, editorAberto, fechaEditor } from './hud.js';
+import { Nav, ligaVoltar } from './telas/nav.js';
+import { cfg, comeca, escolheu, equipa, arma1, arma2, Volta, zeraNum } from './telas/fluxo.js';
+import './telas/inicio.js';
+import './telas/jogar.js';
+import { entra as entraSala, abreSala, sairSala } from './telas/sala.js';
+import './telas/ajustes.js';
+import './telas/pausa.js';
+import { sairFim } from './telas/fim.js';
+import './arsenal.js';
+/* o que ficou salvo pode ser de uma versao antiga: arma que nao existe mais vira a padrao */
+J.op.arma1 = arma1(); J.op.arma2 = arma2();
+let luzBase = 0; const brilho = () => { if (J.render && luzBase) J.render.toneMappingExposure = luzBase * (J.op.brilho || 1); }; E.on('opcoes', brilho);
+export function inicio() { if (!luzBase && J.render) { luzBase = J.render.toneMappingExposure; brilho(); } J.fase = 'menu'; mostraHud(false); Nav.raiz('inicio'); }
+export const solo = () => comeca(escolheu ? cfg : { ...cfg, modo: 'equipes' }), entra = entraSala, fecha = () => Nav.fecha();
+export const pausa = () => { if (J.fase === 'jogo' && Partida.fase !== 'fim' && !Nav.aberto && !editorAberto()) Nav.raiz('pausa'); };
+/* so a partida sozinha para. Provar os botoes pelo editor, vindo do inicio, e um treino de verdade: anda */
+export const parado = () => J.fase === 'jogo' && !J.online && Nav.aberto && !Nav.oculto && Partida.fase !== 'fim';
+let tFim = 0;
+E.on('partida', d => {
+  if (d.fase === 'contagem') { clearTimeout(tFim); J.fase = 'jogo'; zeraNum(); if (editorAberto()) Nav.esconde(); else Nav.fecha(); mostraHud(true); }
+  else if (d.fase === 'fim') { Nav.fecha(); ativa(false); clearTimeout(tFim); tFim = setTimeout(() => { if (Partida.fase === 'fim' && J.fase === 'jogo') Nav.raiz('fim'); }, 2200); }
+  else if (d.fase === 'parada') {
+    clearTimeout(tFim); mostraHud(false); J.fase = 'menu'; if (J.online && Rede.papel === 'convidado') for (const id of [...J.atores.keys()]) tiraAtor(id); if (editorAberto()) return Nav.mostra();
+    const p = Volta.pilha; Volta.pilha = null; if (J.online && Rede.sala) abreSala(); else if (Partida.modo === 'treino' && p?.length) Nav.raiz(...p); else Nav.raiz('inicio');
+  } else if (J.fase === 'menu') Partida.fase = 'parada'; // foto atrasada de uma partida que o dono ja encerrou
+});
+E.on('pausa', () => { if (J.fase !== 'jogo' || editorAberto()) return; if (!Nav.aberto) pausa(); else if (Nav.id === 'pausa' && performance.now() - Nav.tAbriu > 250) Nav.fecha(); });
+/* saiu do aplicativo no meio: a partida sozinha espera; a online continua para os outros */
+document.addEventListener('visibilitychange', () => { if (document.hidden && !J.online) pausa(); });
+/* botao voltar do Android e tecla Esc: fecha a camada de cima. Devolve false so quando nao ha mais nada para fechar */
+export function voltar() {
+  if (editorAberto()) { fechaEditor(); return true; } if (Nav.dlg.length) { Nav.dlg[Nav.dlg.length - 1].fecha(); return true; } const C = J.mod?.Compra; if (C?.aberta) { C.fecha(); return true; }
+  if (!Nav.aberto) { if (J.fase !== 'jogo') return false; pausa(); return true; } const id = Nav.id; if (id === 'sala') sairSala(); else if (id === 'fim') sairFim(); else if (id === 'pausa') Nav.fecha(); else if (id === 'inicio') return false; else { const v = document.querySelector('#menu .vol'); v ? v.dispatchEvent(new MouseEvent('click', { detail: 0 })) : Nav.volta(); } return true;
 }
-function opcoes(p) { p.append(linha('Modo', seg([['equipes', 'Equipes'], ['todos', 'Cada um por si']], cfg.modo, v => { cfg.modo = v; guardaCfg(); })), linha('Inimigos', seg([['facil', 'Fácil'], ['medio', 'Médio'], ['dificil', 'Difícil']], cfg.nivel, v => { cfg.nivel = v; guardaCfg(); })), linha('Tamanho', seg([[4, '2 x 2'], [6, '3 x 3'], [8, '4 x 4'], [10, '5 x 5']], cfg.total, v => { cfg.total = v; guardaCfg(); }))); }
-function jogar() { pag = 'jogar'; const p = pagina('Partida rápida', inicio), r = el('div', 'rola'); opcoes(r); r.append(bt('Começar', () => solo(), 'pri')); p.append(r); mostra(p); }
-export function solo() { J.dono = true; J.online = false; Partida.comeca({ ...cfg }, [{ id: 'eu', nome: J.op.nome || 'Você', eu: true, kit: [J.op.arma1, J.op.arma2, 'faca'] }]); }
-function amigos() { pag = 'amigos'; const p = pagina('Jogar com amigos', inicio), r = el('div', 'rola'), c = el('input', 'cod'); c.type = 'text'; c.maxLength = 4; c.placeholder = 'CÓDIGO'; c.autocomplete = 'off'; c.autocapitalize = 'characters'; c.spellcheck = false; const e = bt('Entrar na sala', () => entra(c.value)); e.disabled = true; c.oninput = () => { c.value = c.value.toUpperCase().replace(/[^A-Z]/g, ''); e.disabled = c.value.length < 4; }; c.onkeydown = v => { if (v.key === 'Enter' && c.value.length === 4) entra(c.value); }; r.append(bt('Criar sala', () => { Rede.cria({ ...cfg }); sala(); }, 'pri'), el('p', '', 'Ou digite o código que seu amigo mandou'), c, e); p.append(r); mostra(p); }
-export function entra(c) { Rede.avisou = false; Rede.entra(c); sala(); }
-const sairSala = () => { Rede.sai(); Partida.encerra(); inicio(); };
-function sala() {
-  pag = 'sala'; const s = Rede.sala, dono = Rede.papel === 'dono', p = pagina('Sala', sairSala), r = el('div', 'rola'); if (!s) { r.append(el('div', 'codg', Rede.cod), el('p', '', 'Procurando a sala')); p.append(r); return mostra(p); }
-  const cd = el('div', 'lin'); cd.append(el('div', 'codg', Rede.cod)); const link = location.origin + location.pathname + '?sala=' + Rede.cod; cd.append(bt('Convidar', async b => { try { if (navigator.share) await navigator.share({ title: 'Maré Zero', text: 'Entra na minha sala: ' + Rede.cod, url: link }); else { await navigator.clipboard.writeText(link); b.textContent = 'Link copiado'; } } catch {} })); r.append(cd); const g = el('div', 'gente'); for (let i = 0; i < 8; i++) { const x = s.gente[i], d = el('div', x ? '' : 'vz', x ? x.nome + (x.id === s.dono ? ' (dono)' : '') : 'Vazio'); g.append(d); } r.append(g); if (dono) { const o = el('div'); opcoes(o); o.addEventListener('click', () => { Object.assign(s.cfg, cfg); }); r.append(bt('Começar', () => Rede.comeca(), 'pri'), o); } else r.append(el('p', '', s.fase === 'jogo' ? 'Entrando na partida' : 'Esperando o dono começar')); r.append(bt('Armas', () => armas(sala))); p.append(r); mostra(p);
-}
-function armas(volta) { const ant = pag; pag = 'armas'; const p = pagina('Arma principal', volta, true), g = el('div', 'armas'); for (const k of PRIMARIAS) { const b = el('button', k === J.op.arma1 ? 'on' : '', ARMAS[k].nome); b.onclick = () => { J.op.arma1 = k; salvaOp(); for (const x of g.children) x.classList.toggle('on', x === b); if (J.eu) J.eu.kit[0] = k; Rede.kit(k); E.emit('clique'); }; g.append(b); } p.append(g); if (J.fase === 'jogo') p.append(el('p', '', 'A troca vale quando você voltar.')); mostra(p, true); }
-function ajustes(volta) { pag = 'ajustes'; const o = J.op, p = pagina('Ajustes', volta, true), r = el('div', 'rola'), s = () => salvaOp(); r.append(linha('Velocidade do olhar', regua(o.sens, .3, 2.5, .05, v => { o.sens = v; s(); })), linha('Velocidade mirando', regua(o.sensMira, .3, 1.6, .05, v => { o.sensMira = v; s(); })), linha('Campo de visão', regua(o.fov, 62, 92, 1, v => { o.fov = v; s(); })), linha('Qualidade', seg([['auto', 'Automático'], ['economico', 'Econômico'], ['equilibrado', 'Equilibrado'], ['alto', 'Alto'], ['competitivo', 'Competitivo'], ['maximo', 'Máxima']], o.qualidade, v => { o.qualidade = v; s(); E.emit('qualidade'); })), linha('Sons', regua(o.som, 0, 1, .05, v => { o.som = v; s(); })), linha('Música', regua(o.musica, 0, 1, .05, v => { o.musica = v; s(); })), linha('Ajuda na mira', seg([[true, 'Ligada'], [false, 'Desligada']], o.ajuda, v => { o.ajuda = v; s(); }))); p.append(r); mostra(p, true); }
-export function pausa() { if (Partida.fase === 'fim') return; pag = 'pausa'; const p = pagina('Pausa'); const r = el('div', 'rola'); r.append(bt('Continuar', fecha, 'pri'), bt('Armas', () => armas(pausa)), bt('Ajustes', () => ajustes(pausa)), bt('Sair da partida', () => { if (J.online) sairSala(); else { Partida.encerra(); inicio(); } })); p.append(r); mostra(p); }
-function fimPartida() { pag = 'fim'; const P = Partida, eu = J.eu, g = P.times() ? P.vence === eu?.time : P.vence === eu?.id, p = pagina(P.vence === -1 ? 'Empate' : g ? 'Vitória' : 'Derrota', null, true), r = el('div', 'rola'); r.append(tabela()); p.append(r); const l = el('div', 'lin'); if (!J.online) l.append(bt('Jogar de novo', solo, 'pri'), bt('Sair', () => { P.encerra(); inicio(); })); else if (Rede.papel === 'dono') l.append(bt('Jogar de novo', () => Rede.comeca(), 'pri'), bt('Voltar para a sala', () => Rede.volta())); else l.append(el('p', '', 'Esperando o dono da sala'), bt('Sair', sairSala)); p.append(l); mostra(p, true); }
-E.on('partida', d => { if (d.fase === 'contagem') { J.fase = 'jogo'; mostraHud(true); fecha(); } if (d.fase === 'fim') { ativa(false); setTimeout(() => Partida.fase === 'fim' && fimPartida(), 2200); } if (d.fase === 'parada') { mostraHud(false); J.fase = 'menu'; if (J.online && Rede.sala) sala(); } });
-E.on('sala', () => { if (pag === 'sala') sala(); }); E.on('aviso-sala', t => { if (pag === 'sala') { const p = M.querySelector('.rola p'); if (p) p.textContent = t; } }); E.on('pausa', () => J.fase === 'jogo' && (pag === 'pausa' ? fecha() : pausa()));
-document.addEventListener('visibilitychange', () => { if (document.hidden && J.fase === 'jogo' && !pag && !J.online) pausa(); });
-export const parado = () => J.fase === 'jogo' && !J.online && ['pausa', 'armas', 'ajustes'].includes(pag);
+ligaVoltar(voltar);
+(J.mod ??= {}).Menu = { Nav, voltar, equipa, cfg }; // para os testes
