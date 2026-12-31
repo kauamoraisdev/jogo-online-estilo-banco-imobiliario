@@ -3,7 +3,7 @@ import { E, J, um, sorte } from './base.js';
 import { ARMAS, MODOS, RENASCE, REGENERA, PRIMARIAS, SECUNDARIAS } from './config.js';
 import { Intervencao } from './intervencao.js';
 import { Mundo } from './mundo.js';
-import { novoAtor, tiraAtor, nasce, troca } from './atores.js';
+import { novoAtor, tiraAtor, nasce, troca, protege } from './atores.js';
 const NOMES = ['Falcão', 'Sombra', 'Jaguar', 'Cobra', 'Trovão', 'Lince', 'Corvo', 'Raio', 'Brasa', 'Gavião', 'Tigre', 'Vulto', 'Aço', 'Norte', 'Onça', 'Pólvora'];
 /* fase: parada | contagem | compra | jogando | intervalo | fim. So em 'jogando' alguem leva dano.
    Modo intervencao: this.int guarda a rodada (ver intervencao.js). Modo treino: sem fim, sem relogio; os alvos sao do treino.js (E 'treino'). */
@@ -34,7 +34,7 @@ export const Partida = {
   },
   poe(a) { nasce(a, Mundo.spawn(this.times() ? a.time : -1, [...J.atores.values()].filter(b => b !== a))); },
   fere(b, dano, por, arma, parte, dir) {
-    if (!b.vivo || this.fase !== 'jogando') return; const d = Math.min(b.vida, Math.round(dano)); b.vida -= d; b.tDano = J.t; if (por && por !== b) b.danos.set(por.id, (b.danos.get(por.id) || 0) + d); E.emit('dano', { a: b, por, dano: d, arma, parte, dir }); if (b.vida <= 0) this.mata(b, por, arma, parte, dir);
+    if (!b.vivo || this.fase !== 'jogando') return; const d = Math.min(b.vida, Math.round(protege(b, dano, arma, parte))); b.vida -= d; b.tDano = J.t; if (por && por !== b) b.danos.set(por.id, (b.danos.get(por.id) || 0) + d); E.emit('dano', { a: b, por, dano: d, arma, parte, dir }); if (b.vida <= 0) this.mata(b, por, arma, parte, dir);
   },
   mata(b, por, arma, parte, dir) {
     b.vivo = false; b.vida = 0; b.tMorte = J.t; b.mortes++; const suic = !por || por === b; let ass = null; if (!suic) { por.kills++; por.serie = (por.serie || 0) + 1; if (this.times() && !this.int) this.placar[por.time]++; for (const [id, d] of b.danos) if (id !== por.id && d >= 40 && J.atores.get(id)) { ass = J.atores.get(id); ass.assist++; } } b.serie = 0;

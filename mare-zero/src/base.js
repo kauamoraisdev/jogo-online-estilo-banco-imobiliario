@@ -8,7 +8,7 @@ const Q = new URLSearchParams(location.search);
 /* op = preferencias do jogador (salvas); qual = nivel grafico em uso: ver NIV em render.js */
 export const J = {
   fase: 'menu', t: 0, dt: 0, quadro: 0, atores: new Map(), eu: null, dono: true, online: false, q: Q,
-  op: { nome: '', sens: 1, sensY: 1, sensMira: .75, acelera: true, inverte: false, segura: { mira: false, agacha: false }, fov: 74, qualidade: 'auto', som: 1, musica: .5, giro: 0, canhoto: false, ajuda: true, arma1: 'serra4', arma2: 'cais9', skins: {}, vibra: true, reduz: false, floreio: true, contraste: false, brilho: 1, volAmb: .8, volInt: .7, volVoz: 1, fpsMax: 0, ...pega('op', {}) },
+  op: { nome: '', sens: 1, sensY: 1, sensMira: .75, sensLuneta: .75, sensGiro: 1, tremor: false, acelera: true, inverte: false, segura: { mira: false, agacha: false }, fov: 74, qualidade: 'auto', som: 1, musica: .5, giro: 0, canhoto: false, ajuda: true, arma1: 'serra4', arma2: 'cais9', skins: {}, vibra: true, reduz: false, floreio: true, contraste: false, brilho: 1, volAmb: .8, volInt: .7, volVoz: 1, fpsMax: 0, ...pega('op', {}) },
   qual: Q.get('q') || 'equilibrado', cena: null, camera: null, render: null
 };
 export const salvaOp = () => { guarda('op', J.op); E.emit('opcoes', J.op); };

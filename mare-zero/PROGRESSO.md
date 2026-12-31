@@ -14,12 +14,16 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Sala por código até 8, troca de dono | diretor | testado localmente com 3 clientes |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
 | Terminal Bruma, versão 1 (cores simples, colisão, rotas, objetivos) | mz-mapa | testado localmente; caminho até A 42,6 m ataque x 27 m defesa, até B 34,2 x 28,8 m (medido pelo mz-mapa); arte e luz assada em andamento |
-| HUD editável e perfis | mz-hud | planejado |
+| Toque com vários dedos, câmera, sensibilidades, pulo e tiro com memória | mz-controles | testado localmente (`testes/controles.mjs`, `testes/controles-regras.mjs`) |
+| Giroscópio | mz-controles | simulado (sensor virtual); falta iPhone e Android reais |
+| Teclado, mouse e controle Bluetooth | mz-controles | implementado sem teste |
+| Colete, fumaça e clarão como regra (bots, mira e radar respeitam) | mz-combate, diretor | testado localmente (`testes/colete.mjs`, `testes/fumaca.mjs`); fumaça ainda sem desenho e sem som |
+| HUD editável e perfis | mz-hud | em andamento |
 | Treino, bots | mz-bots | planejado |
 | Telas e configurações | mz-menus | versão provisória |
 
 ## Agora
-Rodada 1 em andamento: mz-mapa, mz-controles, mz-combate.
+Em andamento: mz-mapa (arte e luz), mz-combate (equilíbrio), mz-hud.
 
 ## Próximo passo
-Integrar a rodada 1, repetir `testes/intervencao.mjs` e abrir a rodada 2: mz-hud, mz-menus, mz-bots.
+Abrir mz-bots e mz-menus conforme sobrar vaga; depois M1B.
