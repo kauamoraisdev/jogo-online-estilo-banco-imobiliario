@@ -49,7 +49,9 @@ export function move(a, c, dt) {
   const v = lim((Math.hypot(a.vel.x, a.vel.z) / FIS.corre - .12) / .88, 0, 1), no = a.chao ? 0 : pulou || J.t - (a.tPulo ?? -9) < .9 - 1e-6 ? 1 : lim((a.tAr - .07) / .1, 0, 1);
   a.solto = v > a.solto ? v : Math.max(v, a.solto - dt * 6); a.aereo = no > a.aereo ? no : Math.max(no, a.aereo - dt * 5);
 }
-export function passos(a, dt) { const v = Math.hypot(a.vel.x, a.vel.z); if (!a.chao || v < .6) { a.passoD = Math.min(a.passoD, .6); return; } a.passoD += v * dt / (a.agachado ? 1.25 : a.corre ? 1.75 : 1.45); if (a.passoD >= 1) { a.passoD -= 1; a.pe = !a.pe; E.emit('passo', { a, pe: a.pe, mat: Mundo.piso(a.pos), forca: a.silencio ? .15 : a.agachado ? .22 : a.mirando ? .35 : a.corre ? 1 : .6 }); } }
+/* metros por passo, pela velocidade (medido em captura de movimento): desenho, balanco da camera e som usam a mesma conta */
+export const passada = (a, v) => a.agachado ? .55 + .2 * v : .45 + .22 * v;
+export function passos(a, dt) { const v = Math.hypot(a.vel.x, a.vel.z); if (!a.chao || v < .6) { a.passoD = Math.min(a.passoD, .6); return; } a.passoD += v * dt / passada(a, v); if (a.passoD >= 1) { a.passoD -= 1; a.pe = !a.pe; E.emit('passo', { a, pe: a.pe, mat: Mundo.piso(a.pos), forca: a.silencio ? .15 : a.agachado ? .22 : a.mirando ? .35 : a.corre ? 1 : .6 }); } }
 const pL = V(), CIMA = V(0, 1, 0);
 function podeLevantar(a) { return !Mundo.raio(pL.set(a.pos.x, a.pos.y + FIS.altAg - .1, a.pos.z), CIMA, FIS.alt - FIS.altAg + .1); }
 /* ===== acoes da arma. Cada acao tem numero (a.acao) para animacao, som e rede nao tocarem duas vezes.

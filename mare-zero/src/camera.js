@@ -6,7 +6,7 @@ import { Quaternion } from 'three';
 import { E, J, V, suave, lim, ang } from './base.js';
 import { ARMAS } from './config.js';
 import { Mundo } from './mundo.js';
-import { olhoVis } from './atores.js';
+import { olhoVis, passada } from './atores.js';
 import { Partida } from './partida.js';
 const VERT = .72, G2 = Math.PI / 360; // J.op.fov -> campo vertical; meio grau em radianos
 const facil = t => { t = lim(t, 0, 1); return t * t * (3 - 2 * t); };
@@ -54,7 +54,7 @@ export function passoCamera(dt) {
   } else {
     const parado = J.op.reduz, v = Math.hypot(a.vel.x, a.vel.z), and = a.chao ? lim(v / 5.3, 0, 1) : 0, solto = 1 - .9 * facil(a.ads);
     /* balanco preso ao passo de verdade: o mesmo contador que toca o som (a.passoD, a.pe). Embaixo logo depois do pe tocar, em cima no meio da passada */
-    const certa = (a.pe ? 1 : 0) + a.passoD; A.fase += v * dt / (a.agachado ? 1.25 : a.corre ? 1.75 : 1.45) * (a.chao ? 1 : 0); let e = (certa - A.fase) % 2; if (e > 1) e -= 2; else if (e < -1) e += 2; A.fase += e * (1 - Math.exp(-14 * dt));
+    const certa = (a.pe ? 1 : 0) + a.passoD; A.fase += v * dt / passada(a, v) * (a.chao ? 1 : 0); let e = (certa - A.fase) % 2; if (e > 1) e -= 2; else if (e < -1) e += 2; A.fase += e * (1 - Math.exp(-14 * dt));
     A.balanco = suave(A.balanco, parado ? 0 : and, 8, dt); A.treme = suave(A.treme, 0, 5, dt); const vl = (a.vel.x * Math.cos(a.yaw) - a.vel.z * Math.sin(a.yaw)) / 5.3; A.inclina = suave(A.inclina, parado ? 0 : -vl * .012, 8, dt);
     const b = A.balanco * solto, s = Math.sin(Math.PI * A.fase), x = s * .014 * b, y = -Math.cos(Math.PI * 2 * (A.fase - .06)) * .015 * b + A.queda.anda(dt), z = A.coice.anda(dt), tr = parado ? 0 : A.treme * (J.op.tremor ? 2.6 : 1), n = J.t * 6.283, rola = A.rola.anda(dt);
     olhoVis(a, c.position); c.position.y += y + tr * .005 * Math.sin(n * 11.3); const cy = Math.cos(a.yaw), sy = Math.sin(a.yaw), xt = x + tr * .005 * Math.sin(n * 8.7 + 1); c.position.x += cy * xt; c.position.z -= sy * xt;
