@@ -57,9 +57,29 @@ const punho = (inc, w, o = {}) => { const up = eixo(inc), fr = V(1, 0, 0).cross(
 /* mao que apoia por baixo de um guarda-mao. rol = quanto ela vem pelo lado; dia = diagonal dos dedos */
 const apoio = (w, o = {}) => { const r = (o.rol ?? 34) * g, dg = (o.dia ?? 42) * g, cr = V(-Math.cos(r), 0, -Math.sin(r)), Z = V(-Math.sin(r), 0, Math.cos(r)), Y = cr.multiplyScalar(Math.cos(dg)).add(V(0, Math.sin(dg), 0)); return { Y: Y.toArray(), Z: Z.toArray(), h: o.h || [0, 84, 0], w, pol: o.pol || [-.1, .05, .05, .15], lim: { 0: [.6, .5, .5] }, ...o }; };
 const faca = (o = {}) => { const a = (o.a ?? 20) * g, f = (o.f ?? 48) * g, Z = V(-Math.cos(a), 0, -Math.sin(a)), b = V(Math.sin(a), 0, -Math.cos(a)); return { Y: b.multiplyScalar(Math.cos(f)).add(V(0, Math.sin(f), 0)).toArray(), Z: Z.toArray(), h: [0, 78, 0], w: [0, -8, -2], ...o }; };
+/* arma longa: o punho e o gatilho sao os mesmos na familia toda; muda onde a mao esquerda apoia, o carregador e a alavanca. lx = meia largura da caixa */
+const mdL = (lx = 13.2) => ({ ...punho(.44, [0, .4, -37], { h: [-5, 68, 0], b: -22, s: 14, dir: [-.6, .8, 0] }), gat: [0, 62, -9], reto: [lx + 3, 80, 4], polAlvo: [-lx - 6.8, 14, -20] });
+const meL = (y, z, lx, o = {}) => ({ ...apoio([0, y, z], { rol: 20, dia: 50, ...o }), polAlvo: [lx + 1, y + 58, z + 3] });
+const pcL = (inc, y, z, lx = 11, o = {}) => punho(-inc, [0, y, z], { so: ['pente'], b: -8, s: 14, dir: [-1, .25, 0], polAlvo: [-lx - 1, y - 16, z + 26], ...o });
+/* alavanca de lado: dedos passam pela frente do botao e puxam para tras */
+const avL = (y, z, x) => ({ Y: [-.72, .66, -.2], Z: [-.52, -.62, -.58], h: [14, 122, 17], w: [x, y + 15, z + 3], ap: 0, palma: [3, 7, 10, 13], solto: [], pol: [.1, .1, .2, -.1], lim: { 0: [.4, .4, .5] } });
+const pisP = (o = {}) => ({ so: ['pente'], Y: [-.25, .85, .1], Z: [0, .2, .97], h: [2, 74, 10], w: [0, -5, -98], polAlvo: [12, -4, -86], ...o });
+const pistola = (top, lx) => ({ md: { ...punho(.31, [0, 13, -37]), gat: [0, 74, -6], reto: [lx + 2, 78, 8], polAlvo: [-lx - 2, 42, 1] }, me: { Y: [-.3, .84, -.45], Z: [-.95, -.2, .05], h: [-4, 84, 0], w: [0, 30, -36], maoD: true, polAlvo: [lx + 3.4, 74, -1] }, pente: pisP(), rack: { Y: [-.95, .28, -.05], Z: [0, 0, -1], h: [0, 84, 10], w: [0, 26, top], polAlvo: [lx - .6, -8, top - 13] } });
+const granada = (zt, r) => ({ md: { Y: [-.12, .95, .28], Z: [-.98, -.12, -.05], h: [0, 82, 2], w: [0, 0, -6], ap: 80, pol: [-.1, .2, .2, -.5], polAlvo: [-r * .45, r * .75, zt - 6] }, me: { fora: ['alavanca'], Y: [-.62, .74, -.25], Z: [-.55, -.35, -.75], h: [22, 150, 15], w: [17, 4, zt + 4], ap: 0, palma: [6, 9], pol: [.1, .1, .3, -.2] } });
 export const ROT = {
-  serra4: { md: { ...punho(.44, [0, .4, -37], { h: [-5, 68, 0], b: -22, s: 14, dir: [-.6, .8, 0] }), gat: [0, 62, -9], reto: [16, 80, 4], polAlvo: [-20, 14, -20] }, me: { ...apoio([0, 226, 42], { rol: 20, dia: 50 }), polAlvo: [21.5, 284, 44] }, pente: punho(-.16, [0, 132, -104], { b: -8, s: 14, dir: [-1, .25, 0], polAlvo: [-12, 116, -78] }), alav: { Y: [-.45, .8, .2], Z: [-.5, -.45, -.65], h: [20, 138, 20], w: [26, 172, 51], ap: 0, palma: [3, 7, 10, 13] } },
+  serra4: { md: { ...punho(.44, [0, .4, -37], { h: [-5, 68, 0], b: -22, s: 14, dir: [-.6, .8, 0] }), gat: [0, 62, -9], reto: [16, 80, 4], polAlvo: [-20, 14, -20] }, me: { ...apoio([0, 226, 42], { rol: 20, dia: 50 }), polAlvo: [21.5, 284, 44] }, pente: punho(-.16, [0, 132, -104], { b: -8, s: 14, dir: [-1, .25, 0], polAlvo: [-12, 116, -78] }), alav: avL(163, 51.5, 27) },
   cais9: { md: { ...punho(.31, [0, 13, -37]), gat: [0, 74, -6], reto: [15.5, 78, 8], polAlvo: [-15.5, 42, 1] }, me: { Y: [-.3, .84, -.45], Z: [-.95, -.2, .05], h: [-4, 84, 0], w: [0, 30, -36], maoD: true, polAlvo: [17, 74, -1] }, pente: { so: ['pente'], Y: [-.25, .85, .1], Z: [0, .2, .97], h: [2, 74, 10], w: [0, -5, -98], polAlvo: [12, -4, -86] }, rack: { Y: [-.95, .28, -.05], Z: [0, 0, -1], h: [0, 84, 10], w: [0, 26, 39], polAlvo: [13, -8, 26] } },
+  lume12: pistola(43, 14.4), orla5: pistola(37, 13.4),
+  giro: { md: mdL(12.8), me: meL(194, 30, 17, { dia: 44 }), pente: pcL(.1, 119, -112, 9.2), alav: avL(156, 46.5, 26) },
+  riacho: { md: mdL(13), me: meL(206, 34, 23), pente: pcL(0, 115, -96, 9.2), alav: avL(138, 45.5, 26) },
+  duna: { md: mdL(16.4), me: { ...meL(262, 18, 21), fora: ['bala'] }, cart: { so: ['bala'], Y: [-.42, .88, .12], Z: [-.1, -.1, 1], h: [6, 118, 14], w: [0, 132, -9], ap: 20, palma: [6, 9, 12], polAlvo: [10.8, 128, 3] } },
+  vetor6: { md: mdL(15.4), me: { ...meL(238, 30, 21), fora: ['alavanca'] }, pente: pcL(.34, 137, -100, 11.6), alav: avL(214, 55, 24) },
+  farol8: { md: mdL(), me: meL(250, 42, 21.4), pente: pcL(.06, 126, -92), alav: avL(156, 49.8, 27) },
+  arco: { md: mdL(17), me: meL(250, 27, 17), pente: pisP({ w: [0, 125, -70], polAlvo: [12.6, 128, -56] }), fer: { Y: [-.3, .84, -.45], Z: [-.86, -.1, -.5], h: [10, 98, 20], w: [60, -16, 23], ap: 40, palma: [3, 4, 7, 10], polAlvo: [50, -12, 33] } },
+  vigia: { md: mdL(13.6), me: meL(262, 42, 18.4), pente: pcL(0, 128.5, -82, 12), alav: avL(170, 50.9, 28) },
+  mastro: { md: mdL(19), me: meL(236, 26, 24), pente: { so: ['pente'], Y: [-.62, .78, .05], Z: [0, .08, 1], h: [0, 84, 8], w: [12, 128, -96], polAlvo: [50.5, 150, -78] }, alav: avL(158, 44, 31), tampa: { Y: [-.82, .5, -.25], Z: [-.1, -.2, -1], h: [0, 100, 14], w: [2, 146, 82], ap: 30, polAlvo: [21.8, 120, 70] } },
+  faca: { md: faca({ polAlvo: [-6, 38, 13] }) }, podio: { md: faca({ polAlvo: [-4, 38, 14] }) },
+  frag: granada(30, 30.6), fumaca: granada(50, 27.6), luz: granada(42, 26),
   prisma: { md: faca({ polAlvo: [-6, 38, 13] }) }
 };
 const pede = process.argv.slice(2), sa = existsSync(SAI) ? JSON.parse(readFileSync(SAI)) : {};

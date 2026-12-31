@@ -9,7 +9,7 @@
    . Sonda.em(p, alvo) -> luz do lugar: alvo.amb = Float32Array 18 (6 direcoes +x -x +y -y +z -z x RGB linear, irradiancia/pi), alvo.sol 0..1 (dados/mapa/sondas.json, mistura das 8 vizinhas).
    . skinDe(ator, arma) = id do item equipado que pode mesmo ser usado, ou '' (eu: J.op.skins; outros: a.skins).
    Skin so troca material e desenho: medidas, mira, pinos e tempos sao sempre os da arma basica.
-   MATERIAL: cada vertice diz a peca movel (_dados.x) e o material (_dados.y, tabela MAT). tMasc = oclusao, quina, fresta · tNor = relevo xy + tinta · tDet = micro relevos repetidos (camadas comuns a tudo).
+   MATERIAL: cada vertice diz a peca movel (_dados.x) e o material (_dados.y, tabela MAT). tMasc = oclusao, quina, fresta, tinta (alfa) · tNor = relevo x (cor) e y (alfa) · tDet = micro relevos repetidos (camadas comuns a tudo).
    Desenho das colecoes = conta no shader em milimetros da propria arma (nitido em qualquer zoom, sem baixar nada). */
 import * as THREE from 'three';
 import { E, J } from './base.js';
@@ -78,7 +78,7 @@ uniform samplerCube tCubo, tCubo2; uniform float uMixC; uniform vec2 uCL;
 uniform vec4 uBola[BOLAS];
 #endif
 float lumi(vec3 c) { return dot(c, vec3(.25, .65, .1)); }
-vec3 amb6(vec3 w) { vec3 q = w * w; return q.x * (w.x > 0. ? uAmb[0] : uAmb[1]) + q.y * (w.y > 0. ? uAmb[2] : uAmb[3]) + q.z * (w.z > 0. ? uAmb[4] : uAmb[5]); }
+vec3 amb6(vec3 w) { vec3 q = w * w, c = q.x * (w.x > 0. ? uAmb[0] : uAmb[1]) + q.y * (w.y > 0. ? uAmb[2] : uAmb[3]) + q.z * (w.z > 0. ? uAmb[4] : uAmb[5]); return mix(vec3(lumi(c)), c, .7); } // um pouco menos cor do chao: o metal nao vira marrom
 vec3 relevoV(vec3 P, vec3 N, vec2 uv, vec3 t) { vec3 a = dFdx(P), b = dFdy(P); vec2 c = dFdx(uv), d = dFdy(uv); vec3 p = cross(b, N), q = cross(N, a), T = p * c.x + q * d.x, B = p * c.y + q * d.y; float k = max(dot(T, T), dot(B, B)); return k < 1e-24 ? N : normalize((T * t.x + B * t.y) * inversesqrt(k) + N * t.z); }
 vec3 desX(vec2 s, float f) { vec2 n = (s * 2. - 1.) * f; return vec3(n, sqrt(max(.05, 1. - dot(n, n)))); }
 /* (oclusao, sombra do sol) das bolas da outra parte: mao sobre a arma, arma sobre a mao */
@@ -94,7 +94,7 @@ vec2 contato(vec3 P, vec3 N, vec3 L) { vec2 r = vec2(1.);
 float dggx(float nh, float a) { float a2 = a * a, d = nh * nh * (a2 - 1.) + 1.; return a2 / (PI * d * d + 1e-7); }
 vec3 reflete(vec3 R, float rug) {
 #ifdef CUBO
-  vec3 q = vec3(-R.x, R.yz); float l = min(6.3, .2 + rug * 6.6); vec3 c = textureLod(tCubo, q, l).rgb; if (uMixC > .01) c = mix(c, textureLod(tCubo2, q, l).rgb, uMixC); return min(c, vec3(8.));
+  vec3 q = R; float l = min(6.3, .2 + rug * 6.6); vec3 c = textureLod(tCubo, q, l).rgb; if (uMixC > .01) c = mix(c, textureLod(tCubo2, q, l).rgb, uMixC); return min(c, vec3(8.));
 #else
   vec3 c = amb6(R); float h = smoothstep(-.12, .22, R.y + (rug - .4) * .1 * sin(R.x * 5. + R.z * 3.)); return c * mix(.55, 1.5, h); // sem cubo: ceu claro em cima, chao escuro, borda macia
 #endif
@@ -148,11 +148,19 @@ uniform vec3 uVidro; uniform float uVarre;
 ${zona}
 #endif
 void main() {
+#ifdef LENTE
+  // lente da mira: escura e com reflexo vista de lado; com o olho no eixo ela some e fica so o reticulo, que acompanha a direcao do olhar (colimado)
+  if (fC.z > .5) { vec3 v0 = normalize(-vP), n0 = normalize(vN); float a0 = dot(v0, n0); if (a0 < 0.) { n0 = -n0; a0 = -a0; }
+    if (smoothstep(.93, .985, a0) > fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))) { vec2 r = (v0 - n0 * a0).xy / a0; float w = fwidth(r.x) + fwidth(r.y), l = length(r), k = max(smoothstep(.0026 + w * .5, .0026, l), smoothstep(.0016 + w * .5, .0010, abs(l - .027)) * step(.35, abs(r.x) / l)); k = max(k, smoothstep(.0014 + w * .5, .0008, abs(r.y)) * step(.034, abs(r.x)) * step(abs(r.x), .056)); k = max(k, smoothstep(.0014 + w * .5, .0008, abs(r.x)) * step(.034, r.y) * step(r.y, .056)); if (k < .25) discard; gl_FragColor = vec4(vec3(5., 1.5, .12) * k, 1.);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+      return; } }
+#endif
   vec3 N = normalize(vN), Ng = N, V = normalize(-vP), alb = fA.rgb; float met = fA.a, rug = fB.x, oc = 1., fr = 1., verniz = 0.;
 #ifdef MUNDO
   oc = vK.r; { float g = vK.g * fC.x; alb = mix(alb, met > .5 ? vec3(.38, .385, .39) : alb * 2.2 + .02, g * .6); rug = mix(rug, .34, g * .5); }
 #else
-  vec3 mk = texture2D(tMasc, vU).rgb; vec4 nn = texture2D(tNor, vU); oc = mk.r; fr = mk.b;
+  vec4 mk = texture2D(tMasc, vU), nn = texture2D(tNor, vU).raga; nn.b = mk.a; oc = mk.r; fr = mk.b;
   vec3 gr = texture(tDet, vec3(vT * 4.7, 0.)).rgb, g2 = texture(tDet, vec3(vT.yx * 11.3 + .37, 0.)).rgb; // manchas, riscos, dedos
   int cam = int(fB.y + .5); vec3 tn = desX(nn.rg, 1.);
   if (cam > 0) { vec3 d = texture(tDet, vec3(vT * fB.z, float(cam))).rgb, dn = desX(d.rg, fB.w); tn = normalize(vec3(tn.xy + dn.xy, tn.z)); float v = d.b - .5; rug *= 1. + v * .35 * fB.w; alb *= 1. + v * (cam == 4 ? .3 : .5) * fB.w;
@@ -175,7 +183,7 @@ void main() {
 #ifndef LEVE
     // vidro marinho laminado: 3 laminas abaixo da superficie, cada uma vista deslocada pelo angulo (paralaxe), com cor que engrossa
     vec3 dx = dFdx(vO), dy = dFdy(vO), px = dFdx(vP), py = dFdy(vP), vt = -V - Ng * dot(-V, Ng); vt /= max(.35, dot(V, Ng)) * 1.45; float m0 = dot(px, px), m1 = dot(px, py), m2 = dot(py, py), dt = max(m0 * m2 - m1 * m1, 1e-20); vec2 b = vec2(dot(vt, px), dot(vt, py)), k = vec2(b.x * m2 - b.y * m1, b.y * m0 - b.x * m1) / dt; vec3 pas = (dx * k.x + dy * k.y) * .001; // mm na arma por mm de fundo
-    vec3 c = vec3(0.), tr = vec3(1.); for (int i = 1; i < 4; i++) { float f = float(i) * .9; vec3 o = vO + pas * f; float s2 = fC.y > .5 ? -2. : zona(o, normalize(vR)); tr *= mix(vec3(1.), uVidro * 1.55 + .1, .5); float ln = smoothstep(.55, 0., abs(fract((o.z + o.y * .35) * .11 + float(i) * .31) - .5) * 9.), bd = smoothstep(-.1, -.9, s2), nv = .5 + .5 * sin(o.z * .21 + float(i) * 2.1 + sin(o.y * .9 + o.z * .07) * 1.4); c += tr * (.10 + .5 * ln + .22 * nv) * bd * uVidro; c += tr * uVidro * 2.2 * exp(-pow((o.z + uVarre) * .09, 2.)) * step(-900., uVarre) * (.6 + .4 * ln); }
+    vec3 c = vec3(0.), tr = vec3(1.); for (int i = 1; i < 4; i++) { float f = float(i) * .9; vec3 o = vO + pas * f; float s2 = fC.y > .5 ? -2. : zona(o, normalize(vR)); tr *= mix(vec3(1.), uVidro * 1.55 + .1, .5); float ln = smoothstep(.42, .5, abs(fract((o.z * .8 + o.y + float(i) * 4.3) * .034) - .5)), bd = smoothstep(-.1, -.9, s2), nv = .5 + .5 * sin(o.z * .11 + float(i) * 2.1 + sin(o.y * .5 + o.z * .05) * 1.6), bo = smoothstep(.985, 1., sin(o.z * 1.37 + float(i) * 5.) * sin(o.y * 2.3 + o.z * .4 + float(i))); c += tr * (.035 + .42 * ln + .30 * nv * nv + .7 * bo) * bd * uVidro; /* laminas: faixas largas, nevoa e bolhinhas */ c += tr * uVidro * 2.2 * exp(-pow((o.z + uVarre) * .09, 2.)) * step(-900., uVarre) * (.6 + .4 * ln); }
     alb = mix(alb, mix(c, alb * tr, .32), dentro); met *= 1. - dentro; rug = mix(rug, .55, dentro); N = normalize(mix(N, Ng, dentro * .85)); verniz = dentro;
 #else
     float fx = .5 + .5 * sin((vO.z + vO.y * .4) * .35), br = smoothstep(.35, 0., abs(fract(vO.z * .012 + vO.y * .03) - .5)); alb = mix(alb, uVidro * (.35 + .35 * fx) + br * .12, dentro); met *= 1. - .7 * dentro; rug = mix(rug, .2, dentro); // versao leve: faixa pintada
@@ -192,21 +200,22 @@ const pret = new THREE.CubeTexture();
 export const luzMao = { uAmb: { value: Array.from({ length: 6 }, () => new THREE.Color(.4, .4, .4)) }, uSolV: { value: new THREE.Vector3(1, 1, 1) }, uVM: { value: new THREE.Matrix3() }, tCubo: { value: pret }, tCubo2: { value: pret }, uMixC: { value: 0 }, uCL: { value: new THREE.Vector2(.3, .3) }, uProj: { value: new THREE.Matrix4() } };
 export const leve = () => J.qual === 'economico' || J.qual === 'competitivo';
 let det = null; export const pegaDet = () => det || (det = textura(D + 'detalhe.ktx2', { repete: true, aniso: 2 }).catch(() => null));
-const tabela = m => { const A = [], B = [], C = []; for (const k of MAT) { const v = m[k]; A.push(new THREE.Vector4(v[0], v[1], v[2], v[3])); B.push(new THREE.Vector4(v[4], v[5], v[6], v[7])); C.push(new THREE.Vector4(v[8], v[9] || 0, 0, 0)); /* y = 1: a peca inteira e de vidro */ } return { uA: { value: A }, uB: { value: B }, uC: { value: C } }; };
+const tabela = m => { const A = [], B = [], C = []; for (const k of MAT) { const v = m[k]; A.push(new THREE.Vector4(v[0], v[1], v[2], v[3])); B.push(new THREE.Vector4(v[4], v[5], v[6], v[7])); C.push(new THREE.Vector4(v[8], v[9] || 0, k === 'lente' ? 1 : 0, 0)); /* y = 1: a peca inteira e de vidro; z = 1: lente */ } return { uA: { value: A }, uB: { value: B }, uC: { value: C } }; };
 const todos = new Set();
 /* acerta as chaves do material para o perfil atual */
 export function perfilMat(m) { const d = m.defines, l = leve(), c = !l && !d.MUNDO && !d.VITRINE && luzMao.tCubo.value !== pret; let mudou = false; const poe = (k, v) => { if ((k in d) !== v) { if (v) d[k] = 1; else delete d[k]; mudou = true; } }; poe('LEVE', l); poe('CUBO', c); const b = d.MUNDO || d.VITRINE ? 0 : l ? 4 : 8; if (d.BOLAS !== b) { d.BOLAS = b; mudou = true; } if (mudou) m.needsUpdate = true; }
 export const refazPerfil = () => { for (const m of todos) perfilMat(m); }; E.on('nivel', refazPerfil);
 export function novoMat({ vert, frag, uniforms, defines = {}, lado = THREE.FrontSide }) { const m = new THREE.ShaderMaterial({ vertexShader: vert, fragmentShader: frag, lights: true, side: lado, defines: { BOLAS: 8, ...defines }, uniforms: { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...uniforms } }); todos.add(m); m.addEventListener('dispose', () => todos.delete(m)); perfilMat(m); return m; }
 export const bolas = () => ({ value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -9, 0, .01)) });
+const LUNETAS = ['farol8', 'arco', 'vigia'];
 export async function materialArma(d, skin, primeira = true) {
   const f = FAMILIA[skin], t = await pegaDet(), u = { ...luzMao, ...tabela({ ...BASE, ...d.mats, ...f?.mats }), uPeca: { value: Array.from({ length: NP }, () => new THREE.Matrix4()) }, tMasc: { value: d.tex.masc }, tNor: { value: d.tex.nor }, tDet: { value: t }, uVidro: { value: new THREE.Color(...PALETA.vidro) }, uVarre: { value: -9999 }, uBola: bolas() };
-  const def = {}; def[primeira ? 'PRIMEIRA' : 'VITRINE'] = 1; if (f?.def) def[f.def] = 1; return novoMat({ vert: VERT, frag: frag(ZONAS[f?.zona || '']), uniforms: u, defines: def });
+  const def = {}; def[primeira ? 'PRIMEIRA' : 'VITRINE'] = 1; if (f?.def) def[f.def] = 1; if (primeira && LUNETAS.includes(d.nome)) def.LENTE = 1; return novoMat({ vert: VERT, frag: frag(ZONAS[f?.zona || '']), uniforms: u, defines: def });
 }
 /* ===== arquivos ===== */
 const cache = new Map(); export const arqDe = (arma, skin) => FAMILIA[skin]?.arma || arma;
 /* geometria do GLB (quantizada, com escala no no) -> metros em Float32 */
-export function geoDe(o) { o.updateWorldMatrix(true, false); const g = o.geometry, p = g.attributes.position, n = p.count, f = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeBoundingSphere(); return g; }
+export function geoDe(o) { o.updateWorldMatrix(true, false); const g = o.geometry, p = g.attributes.position, n = p.count, f = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
 export const vet = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, new THREE.Vector3(v[0], v[2], -v[1])])); // Blender -> three
 const extras = (r, o) => Object.assign({}, r.scene.userData, o.parent?.userData, o.userData, o.geometry.userData);
 export function pegaArma(arma, skin = '') {
@@ -230,6 +239,6 @@ export function modeloMundo(arma, skin = '') {
 export async function vitrine(arma, skin) {
   skin ||= ''; const d = await pegaArma(arma, skin), mat = await materialArma(d, skin, false), g = new THREE.Group(), m = new THREE.Mesh(d.geo, mat), u = g.userData, amb = Array.from({ length: 6 }, () => new THREE.Color()); g.add(m); mat.uniforms.uAmb = { value: amb }; mat.uniforms.uSolV = { value: new THREE.Vector3(1, 1, 1) }; mat.uniforms.uVM = { value: new THREE.Matrix3() }; u.mat = mat; u.pinos = d.pinos; u.piv = d.piv; u.arma = arma; u.skin = skin;
   u.estudio = ({ amb: a, sol = 1 } = {}) => { const q = a || [[.5, .55, .6], [.35, .36, .38], [1.1, 1.12, 1.15], [.1, .1, .11], [.55, .55, .56], [.4, .42, .46]]; q.forEach((v, i) => amb[i].setRGB(...v)); mat.uniforms.uSolV.value.setScalar(sol); }; u.estudio();
-  m.onBeforeRender = (r, s, cam) => mat.uniforms.uVM.value.setFromMatrix4(cam.matrixWorld); u.solta = () => { g.removeFromParent(); mat.dispose(); }; return g;
+  m.onBeforeRender = (r, s, cam) => mat.uniforms.uVM.value.setFromMatrix4(cam.matrixWorld); u.solta = () => { g.removeFromParent(); mat.dispose(); }; if (d.piv.bala) mat.uniforms.uPeca.value[PECA.indexOf('bala')].makeScale(0, 0, 0); return g;
 }
 export const pronto = () => Promise.all([Sonda.carrega(), pegaDet(), pegaMundo()]);
