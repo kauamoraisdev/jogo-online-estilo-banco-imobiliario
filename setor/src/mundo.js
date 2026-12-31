@@ -5,6 +5,7 @@ import { gltf } from './carrega.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { J, V, lim } from './base.js';
 import { FIS } from './config.js';
+import { Mapa } from './mapa.js';
 export const MATS = ['concreto', 'metal', 'madeira', 'terra', 'vidro', 'areia', 'agua', 'tijolo', 'tecido'];
 const BLOCOS = [ // greybox: [material, cx,cy,cz, lx,ly,lz]
   ['concreto', 0, -.5, 0, 60, 1, 46], ['tijolo', 0, 3, -23.5, 60, 7, 1], ['tijolo', 0, 3, 23.5, 60, 7, 1], ['tijolo', -30.5, 3, 0, 1, 7, 48], ['tijolo', 30.5, 3, 0, 1, 7, 48],
@@ -15,8 +16,8 @@ export const Mundo = {
   async carrega(prog = () => {}) {
     let col, vis, dados;
     if (!J.q.has('blocos')) try { dados = await (await fetch('dados/mapa/mapa.json')).json(); col = (await gltf('dados/mapa/colisao.glb')).scene; prog(.2); vis = (await gltf('dados/mapa/visual.glb', e => e.total && prog(.2 + .7 * e.loaded / e.total))).scene; } catch (e) { console.warn('sem mapa, usando blocos', e.message); col = vis = null; }
-    if (!col) { col = new THREE.Group(); for (const [m, x, y, z, a, b, c] of BLOCOS) { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), new THREE.MeshStandardMaterial({ color: { concreto: '#8d8f90', metal: '#4d6a7d', madeira: '#8a6a45', areia: '#b59c6c', tijolo: '#8b5a48' }[m], roughness: .85 })); o.position.set(x, y, z); o.name = m; o.castShadow = o.receiveShadow = true; col.add(o); } vis = col.clone(); dados = { spawns: [[[-27, 0, -8, -1.57], [-27, 0, -3, -1.57], [-27, 0, 3, -1.57], [-27, 0, 8, -1.57], [-24, 0, -18, -1.57], [-24, 0, 18, -1.57]], [[27, 0, -8, 1.57], [27, 0, -3, 1.57], [27, 0, 3, 1.57], [27, 0, 8, 1.57], [24, 0, -18, 1.57], [24, 0, 18, 1.57]]] }; }
-    this.dados = dados; if (dados.sol) this.sol.fromArray(dados.sol).normalize(); this.grupo.add(vis); this.visual = vis; this.montaColisao(col); this.montaNav(); this.pronto = true; prog(1);
+    if (!col) { this.blocos = true; col = new THREE.Group(); for (const [m, x, y, z, a, b, c] of BLOCOS) { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), new THREE.MeshStandardMaterial({ color: { concreto: '#8d8f90', metal: '#4d6a7d', madeira: '#8a6a45', areia: '#b59c6c', tijolo: '#8b5a48' }[m], roughness: .85 })); o.position.set(x, y, z); o.name = m; o.castShadow = o.receiveShadow = true; col.add(o); } vis = col.clone(); dados = { spawns: [[[-27, 0, -8, -1.57], [-27, 0, -3, -1.57], [-27, 0, 3, -1.57], [-27, 0, 8, -1.57], [-24, 0, -18, -1.57], [-24, 0, 18, -1.57]], [[27, 0, -8, 1.57], [27, 0, -3, 1.57], [27, 0, 3, 1.57], [27, 0, 8, 1.57], [24, 0, -18, 1.57], [24, 0, 18, 1.57]]] }; }
+    this.dados = dados; if (!this.blocos) await Mapa.monta(vis, dados); if (dados.sol) this.sol.fromArray(dados.sol).normalize(); this.grupo.add(vis); this.visual = vis; this.montaColisao(col); this.montaNav(); this.pronto = true; prog(1);
   },
   montaColisao(col) {
     col.updateMatrixWorld(true); const pos = [], idx = [], mat = [], v = V(); let b = 0;
