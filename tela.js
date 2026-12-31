@@ -12,7 +12,7 @@
   const recado = t => { rec.textContent = t; rec.classList.add('on'); clearTimeout(recado.t); recado.t = setTimeout(() => rec.classList.remove('on'), 2600); };
 
   const eu = pega('eu') || { id: Math.random().toString(36).slice(2, 12), nome: '' }; guarda('eu', eu);
-  let sala = null, dono = false, X = null, V = null, fila = Promise.resolve(), naFila = 0, seq = Date.now(), pend = null, TAB = null, zoom = true, ultimo = 0, conectado = false, vistos = {};
+  let sala = null, dono = false, X = null, V = null, fila = Promise.resolve(), naFila = 0, seq = Date.now(), pend = null, TAB = null, zoom = true, ultimo = 0, conectado = false, vistos = {}, dentro = false;
   /* X = {e, n, lobby|S, hist:[[n,ev]...], ok:{id:[seq,erro]}} */
   const meu = S => S ? S.js.findIndex(p => p.id === eu.id) : -1, N = i => V.js[i]?.nome || '?', cor = i => CORJ[V.js[i]?.b ?? 0];
   const nomeLimpo = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12);
@@ -20,7 +20,7 @@
   /* ================= rede ================= */
   const publica = () => { X.t = Date.now(); guarda('sala', { cod: sala, dono, X }); if (sala !== 'SOLO') Rede.estado(X); };
   const muda = (ev = []) => { X.n++; if (ev.length) X.hist = [...(X.hist || []), [X.n, ev]].slice(-4); publica(); aplica(X); };
-  const recebeDono = (o, t) => { if (t.endsWith('/a')) return recebeAcao(o); if (!Number.isInteger(o.e) || (!o.S && !o.lobby)) return; if (o.e > X.e || (o.e === X.e && String(o.adm) > String(X.adm))) { dono = false; ultimo = Date.now(); pend = null; guarda('sala', { cod: sala }); aplica(o); liga(); recado('Outra pessoa assumiu a partida'); } };
+  const recebeDono = (o, t) => { if (!sala || !X) return; if (t.endsWith('/a')) return recebeAcao(o); if (!Number.isInteger(o.e) || (!o.S && !o.lobby)) return; if (o.e > X.e || (o.e === X.e && String(o.adm) > String(X.adm))) { dono = false; ultimo = Date.now(); pend = null; guarda('sala', { cod: sala }); aplica(o); liga(); recado('Outra pessoa assumiu a partida'); } };
   const recebeAcao = m => {                    // so no anfitriao
     if (!dono || typeof m.id !== 'string' || !Number.isInteger(m.q)) return; vistos[m.id] = Date.now();
     if (m.t === 'oi') return; if ((X.ok[m.id]?.[0] ?? -1) >= m.q) return Rede.estado(X);
@@ -46,7 +46,7 @@
   };
   const faz = a => { const m = { id: eu.id, q: ++seq, a }; if (dono) return recebeAcao(m); pend = { m, t: Date.now() }; Rede.acao(m); if (V) painel(); };
   const recebeEstado = o => {
-    if (dono) return; if (!Number.isInteger(o.n) || !Number.isInteger(o.e) || (!o.S && !o.lobby)) return; ultimo = Date.now();
+    if (dono || !sala) return; if (!Number.isInteger(o.n) || !Number.isInteger(o.e) || (!o.S && !o.lobby)) return; ultimo = Date.now();
     const k = o.ok?.[eu.id]; if (pend && k && k[0] >= pend.m.q) { if (k[1]) { recado(k[1]); Som.toca('erro'); } pend = null; if (V && !naFila) painel(); }
     if (X && (o.e < X.e || (o.e === X.e && (String(o.adm) < String(X.adm) || (o.adm === X.adm && o.n <= X.n))))) return; aplica(o);
   };
@@ -66,7 +66,7 @@
 
   const sozinho = () => { cria('SOLO'); for (let i = 0; i < 3; i++) faz({ t: 'maquina' }); };
   const cria = cod => { sala = cod || Array.from({ length: 4 }, () => LETRAS[um(24)]).join(''); dono = true; X = { e: Math.floor(Date.now() / 1000), n: 0, adm: eu.id, ok: {}, hist: [], lobby: { js: [{ id: eu.id, nome: eu.nome, b: um(8), bot: false }], op: { dinheiro: 1500, minutos: 0, prendas: true } } }; V = null; liga(); muda(); acordado(); };
-  const junta = c => { sala = c; dono = false; X = V = null; ultimo = 0; pend = null; guarda('sala', { cod: c }); app.replaceChildren(h('div.pag', {}, h('div', {}, h('h1', {}, 'Entrando...'), h('div.cx', {}, h('p', {}, `Procurando a sala ${c}. Se demorar, confira o código e a internet.`), h('button', { on: sai }, 'Voltar'))))); liga(); acordado(); };
+  const junta = c => { dentro = false; sala = c; dono = false; X = V = null; ultimo = 0; pend = null; guarda('sala', { cod: c }); app.replaceChildren(h('div.pag', {}, h('div', {}, h('h1', {}, 'Entrando...'), h('div.cx', {}, h('p', {}, `Procurando a sala ${c}. Se demorar, confira o código e a internet.`), h('button', { on: sai }, 'Voltar'))))); liga(); acordado(); };
   const sai = () => { if (dono && X?.lobby) Rede.apaga(); if (sala && !dono && X?.lobby) Rede.acao({ id: eu.id, q: ++seq, a: { t: 'sair' } }); const r = Rede; setTimeout(() => { if (!sala) r.sai(); }, 300); sala = null; X = V = null; dono = false; guarda('sala'); fecha(); Som.musica(false); location.hash = ''; inicio(); };
 
   /* ================= inicio e sala ================= */
@@ -81,11 +81,12 @@
   };
   const volta = () => { const s = pega('sala'); if (!s) return; if (s.dono && s.X) { sala = s.cod; dono = true; X = s.X; V = null; X.hist = []; liga(); muda(); acordado(); } else junta(s.cod); };
   const regras = () => abre(h('h2', {}, 'Como se joga'), h('ul.regras', {}, REGRAS.map(t => h('li', {}, t))), h('button.ok', { on: fecha }, 'Entendi'));
+  const tirar = p => { if (p.bot) return faz({ t: 'tira', id: p.id }); const v = vistos[p.id], s = v ? Math.round((Date.now() - v) / 1000) : null; abre(h('h2', {}, `Remover ${p.nome}?`), h('div.lin', {}, cara(p.b, '.gr f'), h('p', {}, s == null ? 'Ainda sem sinal deste celular.' : s > 22 ? `Este celular está sem sinal há ${s < 90 ? s + ' segundos' : Math.round(s / 60) + ' minutos'}.` : 'Este celular está conectado agora.')), h('p.dica', {}, 'A pessoa sai da sala e o boneco fica livre. Ela pode voltar com o código.'), h('div.lin', {}, h('button.mal', { id: 'tirar', on: () => { fecha(); faz({ t: 'tira', id: p.id }); } }, 'Remover'), h('button', { on: fecha }, 'Cancelar'))); };
   const lobby = () => {
     const L = X.lobby, adm = X.adm === eu.id, link = location.href.split('#')[0] + '#' + sala, op = (t, k, ls) => h('div', {}, h('p.dica', {}, t), h('div.seg', {}, ls.map(([v, n]) => h('button', { 'aria-pressed': String(L.op[k] === v), disabled: !adm, on: () => faz({ t: 'op', op: { [k]: v } }) }, n))));
     const y = app.querySelector('.pag')?.scrollTop || 0;
     app.replaceChildren(h('div.pag', {}, h('div', {}, sala !== 'SOLO' && h('div.cx', {}, h('p', { css: 'text-align:center' }, 'Código da sala'), h('div.cod.t', { id: 'cod' }, sala), h('button', { on: async () => { try { if (navigator.share) await navigator.share({ title: 'Quebrou, pagou', text: 'Entra na sala ' + sala, url: link }); else { await navigator.clipboard.writeText(link); recado('Link copiado'); } } catch {} } }, 'Chamar a turma')),
-      h('div.cx', {}, h('h2', {}, 'Escolha seu boneco'), h('div.grade', {}, BON.map((n, b) => { const p = L.js.find(q => q.b === b); return h('button' + (p ? p.id === eu.id ? '.meu' : '.dele' : ''), { on: () => p ? p.id !== eu.id && adm && p.bot ? faz({ t: 'tira', id: p.id }) : p.id !== eu.id && recado('Esse já é de ' + p.nome) : (eu.b = b, guarda('eu', eu), faz({ t: 'boneco', b })) }, h('img', { src: bon(b), alt: n }), h('span', {}, p ? p.nome : n), h('span', {}, p ? p.bot ? 'Máquina' : p.id === X.adm ? 'Criou' : 'Na sala' : 'Livre')); })), adm && h('button.leve', { id: 'maquina', disabled: L.js.length > 7, on: () => faz({ t: 'maquina' }) }, 'Pôr uma máquina')),
+      h('div.cx', {}, h('h2', {}, 'Escolha seu boneco'), h('div.grade', {}, BON.map((n, b) => { const p = L.js.find(q => q.b === b); return h('button' + (p ? p.id === eu.id ? '.meu' : '.dele' : ''), { on: () => p ? p.id === eu.id ? 0 : adm ? tirar(p) : recado('Esse já é de ' + p.nome) : (eu.b = b, guarda('eu', eu), faz({ t: 'boneco', b })) }, p && adm && p.id !== eu.id && h('i.x', { 'aria-label': 'Remover ' + p.nome }, ic('nao')), h('img', { src: bon(b), alt: n }), h('span', {}, p ? p.nome : n), h('span', {}, p ? p.bot ? 'Máquina' : p.id === X.adm ? 'Criou' : 'Na sala' : 'Livre')); })), adm && h('button.leve', { id: 'maquina', disabled: L.js.length > 7, on: () => faz({ t: 'maquina' }) }, 'Pôr uma máquina')),
       h('div.cx', {}, op('Fim da partida', 'minutos', [[0, 'Sobrar um'], [40, '40 min'], [80, '80 min']]), op('Dinheiro inicial', 'dinheiro', [[1000, '1.000'], [1500, '1.500'], [2500, '2.500']]), op('Cartas de prenda', 'prendas', [[true, 'Com prenda'], [false, 'Sem prenda']])),
       adm ? h('button.ok', { id: 'comecar', disabled: L.js.length < 2, on: () => faz({ t: 'comecar' }) }, L.js.length < 2 ? 'Esperando mais gente' : `Começar com ${L.js.length}`) : h('p', { css: 'color:#fff;text-align:center' }, 'Esperando quem criou a sala começar'), h('button', { on: sai }, 'Sair da sala'), h('div', { id: 'rede', hidden: true, css: 'position:static;max-width:none' }))));
     app.querySelector('.pag').scrollTop = y; rede();
@@ -123,7 +124,7 @@
   /* ================= eventos ================= */
   const aplica = o => {
     const velho = X && X !== o ? X : null, n0 = aplica.n ?? 0, e0 = aplica.e; X = o; aplica.n = o.n; aplica.e = o.e;
-    if (o.lobby) { V = null; aplica.pronto = 0; fila = Promise.resolve(); naFila = 0; fecha(); return lobby(); }
+    if (o.lobby) { const na = o.lobby.js.some(p => p.id === eu.id); if (!na && dentro && !dono) { dentro = false; sai(); return recado('Você foi removido da sala'); } dentro = na; V = null; aplica.pronto = 0; fila = Promise.resolve(); naFila = 0; if (velho?.S) fecha(); return lobby(); }
     if (!TAB) { fetch('tabuleiro.json').then(r => r.json()).then(t => { TAB = t; aplica.e = null; aplica(X); }).catch(() => setTimeout(() => aplica(X), 1000)); return; }
     const S = copia(o.S), evs = e0 === o.e || e0 == null && o.n < 4 ? (o.hist || []).filter(([n]) => n > n0 || !V).flatMap(([, ev]) => ev) : [];
     if (!V) { V = copia(o.S); montaJogo(); foco = V.js[V.vez].pos; poe(); placar(); camera(foco); Som.musica(!Som.mudo); }

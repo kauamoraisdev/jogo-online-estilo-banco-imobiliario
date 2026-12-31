@@ -86,3 +86,6 @@ button.ok{box-shadow:inset 0 -4px 0 #e39a10,0 4px 12px #03103840;background:#ffc
 button.item,button.item.on{box-shadow:none}button.item.on{outline:3px solid var(--am)}
 .esc{box-shadow:none}#recado{box-shadow:0 4px 14px #03103866}.rank div{background:#ffffff1c}
 #placar{background:linear-gradient(#0a2f7af2 72%,#0a2f7a00)}#painel .ac button:not(.ok):not(.mal){background:#ffffff30;box-shadow:none;text-shadow:none}
+.grade button .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#e23c34;color:#fff;display:grid;place-items:center}.grade .x .ic{margin:0}.grade .x svg{width:16px;height:16px;stroke-width:3.6}.grade .dele{filter:none}.grade .dele img{opacity:.6}
+/* iPhone instalado: a area util vem menor que a tela */
+@media(display-mode:standalone){html,body{height:100vh}body{bottom:auto}#folha{bottom:auto;height:100vh}}
