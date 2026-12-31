@@ -13,10 +13,16 @@ const estado = a => [a.id, r2(a.pos.x), r2(a.pos.y), r2(a.pos.z), Math.round(ang
 export const Rede = {
   eu: null, sala: null, cod: null, correio: null, pares: new Map(), papel: null, tE: 0, tQ: 0, tS: 0, visto: 0, ping: 0,
   meu() { return { id: this.eu, nome: limpaNome(J.op.nome) || 'Jogador', kit: J.op.arma1 }; },
-  liga(c) { this.sai(); this.eu = this.eu || cod(2) + Math.random().toString(36).slice(2, 6); this.cod = c; J.online = true; this.correio = new Correio('marezero/1/' + c + '/', this.eu, (t, o, de) => this.carta(t, o, de), l => E.emit('rede', { ligado: l })); this.correio.escuta('s'); this.correio.escuta(this.eu); this.visto = agora(); },
+  liga(c) { this.sai(); this.eu = this.eu || cod(2) + Math.random().toString(36).slice(2, 6); this.cod = c; J.online = true; const co = this.correio = new Correio('marezero/1/' + c + '/', this.eu, (t, o, de) => { if (this.correio === co) this.carta(t, o, de); }, l => { if (this.correio === co) E.emit('rede', { ligado: l }); }); /* carta atrasada de uma sala que ja deixei nao conta */ this.correio.escuta('s'); this.correio.escuta(this.eu); this.visto = agora(); },
   cria(cfg) { this.liga(cod(4)); this.papel = 'dono'; J.dono = true; this.sala = { ep: 1, dono: this.eu, cfg, fase: 'espera', gente: [this.meu()] }; this.publica(); return this.cod; },
   entra(c) { this.liga(c.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)); this.papel = 'convidado'; J.dono = false; this.tEntrou = agora(); },
   publica() { if (this.papel === 'dono') { this.sala.t = Date.now(); this.correio.manda('s', this.sala, true); this.tS = agora(); E.emit('sala', this.sala); } },
+  /* ---- sala: time, regras e remover. g.time = 0 | 1 | null (sorteado no comeco). So o dono grava; o convidado pede. ---- */
+  poeTime(id, t) { const s = this.sala, g = s?.gente.find(x => x.id === id); if (!g || ![0, 1, null].includes(t)) return false; if (this.papel !== 'dono') { if (id === this.eu) this.para(s.dono, { k: 'tm', t }); return id === this.eu; } if (s.fase !== 'espera' || (t !== null && s.gente.filter(x => x.id !== id && x.time === t).length >= 5)) return false; g.time = t; this.publica(); return true; },
+  regras(o) { if (this.papel !== 'dono') return false; Object.assign(this.sala.cfg, o); this.publica(); return true; },
+  remove(id) { const s = this.sala; if (this.papel !== 'dono' || id === this.eu || !s.gente.some(g => g.id === id)) return false; (s.fora = s.fora || []).push(id); this.para(id, { k: 'fora' }); const p = this.pares.get(id); this.pares.delete(id); setTimeout(() => p?.pc?.close(), 500); this.saiu(id); return true; },
+  /* quem nao escolheu time vai para o lado com menos gente */
+  times() { const n = [0, 0], l = this.sala.gente; for (const g of l) if (g.time === 0 || g.time === 1) n[g.time]++; return new Map(l.map(g => { let t = g.time; if (t !== 0 && t !== 1) { t = n[0] <= n[1] ? 0 : 1; n[t]++; } return [g.id, t]; })); },
   sai() { if (!this.correio) return; const c = this.correio, d = this.sala; if (this.papel === 'dono' && d) { if (d.gente.length < 2) c.apaga('s'); else this.todos({ k: 'tchau' }); } else if (d) this.para(d.dono, { k: 'tchau' }); for (const p of this.pares.values()) p.pc?.close(); this.pares.clear(); this.correio = null; setTimeout(() => c.fecha(), 400); this.sala = null; this.papel = null; J.online = false; J.dono = true; },
   /* ---- envio ---- */
   para(id, o, rapido) { const p = this.pares.get(id), dc = p && (rapido ? p.r : p.c); if (dc?.readyState === 'open') { if (rapido && dc.bufferedAmount > 4e4) return; try { dc.send(JSON.stringify(o)); return; } catch {} } if (rapido) { const t = agora(); if (p && t - (p.tM || 0) < .115) return; if (p) p.tM = t; } this.correio?.manda(id, o); },
@@ -36,10 +42,12 @@ export const Rede = {
   },
   oi() { const t = agora(); if (t - (this.tOi || 0) < .8) return; this.tOi = t; this.correio.manda(this.sala.dono, { k: 'oi', g: this.meu() }); },
   recebe(o, de) {
+    if (!this.correio) return;
     const p = this.pares.get(de); if (p) p.visto = agora(); if (de === this.sala?.dono) this.visto = agora(); const a = J.atores.get(o.id);
     if (this.papel === 'dono') switch (o.k) {
-      case 'oi': { const s = this.sala, i = s.gente.findIndex(g => g.id === de), g = { id: de, nome: limpaNome(o.g.nome) || 'Jogador', kit: o.g.kit in ARMAS ? o.g.kit : 'serra4' }; if (i < 0 && s.gente.length >= 10) return this.correio.manda(de, { k: 'cheia' }); if (i < 0) s.gente.push(g); else s.gente[i] = g; if (!this.pares.has(de)) this.pares.set(de, { id: de, visto: agora(), buf: [], of: 1e9 }); this.publica(); if (s.fase === 'jogo') this.poeNaPartida(g); break; }
+      case 'oi': { const s = this.sala, i = s.gente.findIndex(g => g.id === de), g = { id: de, nome: limpaNome(o.g.nome) || 'Jogador', kit: o.g.kit in ARMAS ? o.g.kit : 'serra4' }; if (s.fora?.includes(de)) return this.correio.manda(de, { k: 'fora' }); if (i < 0 && s.gente.length >= 10) return this.correio.manda(de, { k: 'cheia' }); if (i < 0) s.gente.push(g); else s.gente[i] = { ...s.gente[i], ...g }; if (!this.pares.has(de)) this.pares.set(de, { id: de, visto: agora(), buf: [], of: 1e9 }); this.publica(); if (s.fase === 'jogo') this.poeNaPartida(g); break; }
       case 'tchau': this.saiu(de); break;
+      case 'tm': if (o.t === 0 || o.t === 1 || o.t === null) this.poeTime(de, o.t); break;
       case 'u': { const b = J.atores.get(de); if (b) { this.guarda(b, o.e, o.t); b.quer = !!(o.e[6] & 64) && !!(o.e[6] & 1); } break; }
       case 'co': { const b = J.atores.get(de), I = Partida.int; if (b && I && typeof o.i === 'string') { o.d ? I.devolve(b, o.i) : I.compra(b, o.i); this.bolsa(b); } break; }
       case 'h': { const b = J.atores.get(o.id), at = J.atores.get(de); if (b && at && Partida.fase === 'jogando' && J.t >= b.prote && o.d > 0 && o.d < 400) Partida.fere(b, o.d, at, o.arma, o.parte, V(...o.dir)); break; }
@@ -48,6 +56,7 @@ export const Rede = {
       case 'kit': { const b = J.atores.get(de), g = this.sala.gente.find(x => x.id === de); if (o.a in ARMAS) { if (b) b.kit[0] = o.a; if (g) g.kit = o.a; } break; }
       case 'pi': this.para(de, { k: 'po', t: o.t }, true); break;
     } else switch (o.k) {
+      case 'fora': if (de === this.sala?.dono || !this.sala) { this.sai(); Partida.fase !== 'parada' && Partida.encerra(); E.emit('removido', {}); } break;
       case 'cheia': E.emit('aviso-sala', 'A sala está cheia.'); break;
       case 'tchau': if (de === this.sala?.dono) { this.sala.gente = this.sala.gente.filter(g => g.id !== de); this.visto = -99; } break;
       case 'ini': Object.assign(Partida, { modo: o.p.modo, meta: o.p.meta, nivel: o.p.nivel, total: o.p.total, placar: [0, 0], resta: o.p.resta, fase: 'contagem', conta: o.p.conta }); for (const id of [...J.atores.keys()]) tiraAtor(id); Partida.int = Partida.novaInt(); this.quadro(o.q); this.sala.fase = 'jogo'; E.emit('partida', { fase: 'contagem' }); for (const [id, s] of o.r) { const b = J.atores.get(id); if (b) nasce(b, s); } break;
@@ -65,9 +74,9 @@ export const Rede = {
   },
   saiu(id) { const s = this.sala; s.gente = s.gente.filter(g => g.id !== id); this.pares.get(id)?.pc?.close(); this.pares.delete(id); if (J.atores.has(id)) { E.emit('saiu', { nome: J.atores.get(id).nome }); tiraAtor(id); Partida.completa(); this.mandaQuadro(); } this.publica(); },
   /* ---- partida ---- */
-  comeca() { const s = this.sala; s.fase = 'jogo'; J.dono = true; Partida.comeca(s.cfg, s.gente.map(g => ({ id: g.id, nome: g.nome, time: g.time, eu: g.id === this.eu, kit: [g.kit || 'serra4', 'cais9', 'faca'] }))); this.publica(); this.mandaIni(); },
+  comeca() { const s = this.sala, tm = this.times(); s.fase = 'jogo'; J.dono = true; Partida.comeca(s.cfg, s.gente.map(g => ({ id: g.id, nome: g.nome, time: tm.get(g.id), eu: g.id === this.eu, kit: [g.kit || 'serra4', 'cais9', 'faca'] }))); this.publica(); this.mandaIni(); },
   mandaIni(so) { const o = { k: 'ini', p: { modo: Partida.modo, meta: Partida.meta, nivel: Partida.nivel, total: Partida.total, resta: Partida.resta, conta: Partida.conta }, q: this.tabela(), r: [...J.atores.values()].filter(a => a.vivo).map(a => [a.id, [a.pos.x, a.pos.y, a.pos.z, a.yaw]]) }; so ? this.para(so, o) : this.todos(o); if (so) this.para(so, { k: 'p', f: Partida.fase, conta: Partida.conta }); },
-  poeNaPartida(g) { if (!J.atores.has(g.id)) { const a = novoAtor(g.id, g.nome, -1, 'remoto'); a.time = -1; if (Partida.times()) { const n = [0, 0]; for (const b of J.atores.values()) if (b !== a && b.tipo !== 'bot') n[b.time]++; a.time = n[0] <= n[1] ? 0 : 1; const bot = [...J.atores.values()].find(b => b.tipo === 'bot' && b.time === a.time); if (bot && J.atores.size > Partida.total) tiraAtor(bot.id); } a.kit = [g.kit, 'cais9', 'faca']; Partida.completa(); Partida.int ? Partida.int.entrou(a) : Partida.poe(a); this.mandaQuadro(); } this.mandaIni(g.id); if (Partida.int) { this.para(g.id, { k: 'rd', e: Partida.int.foto(J.t) }); this.bolsa(J.atores.get(g.id)); } },
+  poeNaPartida(g) { if (!J.atores.has(g.id)) { const a = novoAtor(g.id, g.nome, -1, 'remoto'); a.time = -1; if (Partida.times()) { const n = [0, 0]; for (const b of J.atores.values()) if (b !== a && b.tipo !== 'bot') n[b.time]++; a.time = (g.time === 0 || g.time === 1) && n[g.time] < 5 ? g.time : n[0] <= n[1] ? 0 : 1; const bot = [...J.atores.values()].find(b => b.tipo === 'bot' && b.time === a.time); if (bot && J.atores.size > Partida.total) tiraAtor(bot.id); } a.kit = [g.kit, 'cais9', 'faca']; Partida.completa(); Partida.int ? Partida.int.entrou(a) : Partida.poe(a); this.mandaQuadro(); } this.mandaIni(g.id); if (Partida.int) { this.para(g.id, { k: 'rd', e: Partida.int.foto(J.t) }); this.bolsa(J.atores.get(g.id)); } },
   volta() { if (this.papel !== 'dono') return; this.sala.fase = 'espera'; Partida.encerra(); this.todos({ k: 'p', f: 'parada', conta: 0 }); this.publica(); },
   tabela() { return { pl: Partida.placar, l: [...J.atores.values()].map(a => [a.id, a.nome, a.time, a.tipo === 'bot' ? 1 : 0, a.kills, a.mortes, a.assist, a.kit[0]]) }; },
   mandaQuadro() { this.tQ = agora(); this.todos({ k: 'q', q: this.tabela() }); },

@@ -12,7 +12,7 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | 12 armas equilibradas | mz-combate | simulado com atirador de erro escolhido, não medido em pessoas (`Relatorios/equilibrio.md`) |
 | Mesmo resultado em 30, 60, 90 e 120 fps (partida com 8 atores e 200 sequências ao acaso) | mz-combate | testado localmente (`testes/combate.mjs`) |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
-| Sala por código até 8, troca de dono | diretor | testado localmente com 3 clientes |
+| Sala por código até 10, troca de dono, escolher time, dono remove jogador | diretor | testado localmente com 3 clientes (`testes/sala.mjs`, `testes/sala-gerir.mjs`); 8 a 10 clientes ainda não |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
 | Terminal Bruma, versão 1 (cores simples, colisão, rotas, objetivos) | mz-mapa | testado localmente; caminho até A 42,6 m ataque x 27 m defesa, até B 34,2 x 28,8 m (medido pelo mz-mapa); arte e luz assada em andamento |
 | Toque com vários dedos, câmera, sensibilidades, pulo e tiro com memória | mz-controles | testado localmente (`testes/controles.mjs`, `testes/controles-regras.mjs`) |
