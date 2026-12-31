@@ -1,0 +1,6 @@
+/* Comprime o GLB ja quantizado por mapa_base.glb (so meshopt; guarda UV2 e cor de vertice sem uso aparente).  node blender/mapa_glb.mjs entrada.glb saida.glb */
+import {createRequire} from 'module';import fs from 'fs';
+const M='/home/user/_material/npm/node_modules/',rq=createRequire(M+'x.js'),im=n=>import(rq.resolve(n));const {NodeIO}=await im('@gltf-transform/core'),{ALL_EXTENSIONS,EXTMeshoptCompression}=await im('@gltf-transform/extensions'),F=await im('@gltf-transform/functions'),{MeshoptEncoder,MeshoptDecoder}=await im('meshoptimizer');
+await MeshoptEncoder.ready;await MeshoptDecoder.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.encoder':MeshoptEncoder,'meshopt.decoder':MeshoptDecoder});const d=await io.read(process.argv[2]);
+await d.transform(F.reorder({encoder:MeshoptEncoder,target:'size'}));d.createExtension(EXTMeshoptCompression).setRequired(true).setEncoderOptions({method:EXTMeshoptCompression.EncoderMethod.QUANTIZE});await io.write(process.argv[3],d);
+let t=0,v=0;for(const m of d.getRoot().listMeshes())for(const p of m.listPrimitives()){t+=p.getIndices().getCount()/3;v+=p.getAttribute('POSITION').getCount()}console.log(process.argv[3].split('/').pop(),(fs.statSync(process.argv[3]).size/1e6).toFixed(2)+' MB',d.getRoot().listMeshes().length,'malhas',t,'tri',v,'vert');

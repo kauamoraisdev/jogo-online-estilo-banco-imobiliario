@@ -12,7 +12,8 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | 12 armas em dados | diretor | implementado sem teste de equilíbrio |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
 | Sala por código até 8, troca de dono | diretor | testado localmente com 3 clientes |
-| Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente (`testes/rodada.mjs`); no jogo e em sala com 2 clientes (`testes/intervencao.mjs`), com 1 erro aberto: convidado nascer sem arma principal (depende de `atores.js`) |
+| Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
+| Terminal Bruma, versão 1 (cores simples, colisão, rotas, objetivos) | mz-mapa | testado localmente; caminho até A 42,6 m ataque x 27 m defesa, até B 34,2 x 28,8 m (medido pelo mz-mapa); arte e luz assada em andamento |
 | HUD editável e perfis | mz-hud | planejado |
 | Treino, bots | mz-bots | planejado |
 | Telas e configurações | mz-menus | versão provisória |
