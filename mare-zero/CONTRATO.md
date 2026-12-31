@@ -60,3 +60,11 @@ Coordenadas: metros, Y para cima, frente do ator = -Z girado por `yaw`. `a.pos` 
 Eventos: `rodada {fase, n, time?, lado?, motivo?, trocou?, extra?, vence?}` · `objetivo {id, tipo, obj, passo: 'comeca'|'para'|'ativou'}` · `compra {a, i?, v?, devolveu?}`.
 O dinheiro dos outros nunca chega ao celular do convidado: não tente mostrar o do adversário.
 Testes: `testes/rodada.mjs` (regras no Node, 1 s) e `testes/intervencao.mjs` (no jogo e em sala).
+
+## Combate (atores.js, combate.js, config.js: mz-combate)
+Eventos novos: `ferrolho {a,arma,id,bomba,ini,abre,ejeta,fecha,fim}` (segundos a partir do evento; a cápsula sai em `ejeta`) · `ferrolho-fim {a,arma,id,corta}` · `granada-pino {a,id,tipo,pino,solta,volta,pavio}` · `granada-solta {a,id,tipo,dur}` · `granada-fim {a,id,tipo,corta}` · `fumaca {f,por}` · `fumaca-fim {f}` · `estouro {p,por,n,mat}` (clarão no mundo) · `clarao {a,forca,dur,p}` (quem foi cegado). `explosao` é só da explosiva.
+Ator: `estado` também pode ser `'granada'`; campos `ferrolho {id,t0,tIni,tFecha,t1}`, `gran {id,tipo,tPino,tSolta,tFim,fora}`, `granadas {frag,fumaca,luz}`, `colete` 0–100, `capacete`, `silencio`, `calor`, `solto`, `aereo`.
+combate.js: `enxerga(a,b)` (parede e fumaça; use sempre este, nunca só `Mundo.visivel`), `bloqueia(a,b)`, `cegueira(a)` 0–1, `limpaCombate()`, `fumacas[] {id,p,r,t0,t1,por,bolas:[{x,y,z,r}]}` com `cresce(f)` e `densidade(f)`: o desenho segue EXATAMENTE essas bolas, em todos os perfis.
+atores.js: `protege`, `danoFinal`, `temGranada(a,tipo)`, `pedeGranada`, `munDe`, `capsulas`. Correndo, a cabeça avança 13 cm: a animação acompanha.
+config.js: `GRANADAS`, `MATERIAL`, `FILA`; por arma `ciclo`, `colete`, `fura`, `corpo`, `coice` (tranco só visual).
+Colisão do mapa: sólidos fechados, porque a grossura conta quando a bala atravessa.

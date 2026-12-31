@@ -9,7 +9,8 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 |---|---|---|
 | Relógio fixo de 120 passos/s, igual em 30/60/120 fps | diretor | testado localmente (`testes/recarga.mjs`) |
 | Recarga com confirmação única e cancelamento | diretor | testado localmente (0,50 / 1,62 / 1,64 / após o fim) |
-| 12 armas em dados | diretor | implementado sem teste de equilíbrio |
+| 12 armas equilibradas | mz-combate | simulado com atirador de erro escolhido, não medido em pessoas (`Relatorios/equilibrio.md`) |
+| Mesmo resultado em 30, 60, 90 e 120 fps (partida com 8 atores e 200 sequências ao acaso) | mz-combate | testado localmente (`testes/combate.mjs`) |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
 | Sala por código até 8, troca de dono | diretor | testado localmente com 3 clientes |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
@@ -23,7 +24,11 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Telas e configurações | mz-menus | versão provisória |
 
 ## Agora
-Em andamento: mz-mapa (arte e luz), mz-combate (equilíbrio), mz-hud.
+Em andamento: mz-mapa (arte e luz), mz-hud, mz-bots (bots, treino, Eco do Duelo).
 
 ## Próximo passo
-Abrir mz-bots e mz-menus conforme sobrar vaga; depois M1B.
+Abrir mz-menus quando a mz-hud entregar; depois M1B.
+
+## A decidir depois de testar no celular
+- Serra-4 contra colete cheio passa da meta de 0,40 s de longe (0,42 s a 45 m; 0,50 s a 70 m).
+- Atirar logo ao nascer acaba com a proteção de quem nasceu.
