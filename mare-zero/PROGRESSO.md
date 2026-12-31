@@ -14,7 +14,7 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
 | Sala por código até 10, troca de dono, escolher time, dono remove jogador | diretor | testado localmente com 3 clientes (`testes/sala.mjs`, `testes/sala-gerir.mjs`); 8 a 10 clientes ainda não |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
-| Terminal Bruma, versão 1 (cores simples, colisão, rotas, objetivos) | mz-mapa | testado localmente; caminho até A 42,6 m ataque x 27 m defesa, até B 34,2 x 28,8 m (medido pelo mz-mapa); arte e luz assada em andamento |
+| Terminal Bruma, arte e luz assada finais | mz-mapa | testado localmente (`testes/bots-nav.mjs` 10 de 10, fotos em Alto e Econômico): 15,5 MB, 196 mil triângulos; até A 42,6 m ataque x 26,9 m defesa, até B 36,0 x 29,2 m (medido pelo mz-mapa); fps em aparelho não medido |
 | Toque com vários dedos, câmera, sensibilidades, pulo e tiro com memória | mz-controles | testado localmente (`testes/controles.mjs`, `testes/controles-regras.mjs`) |
 | Giroscópio | mz-controles | simulado (sensor virtual); falta iPhone e Android reais |
 | Teclado, mouse e controle Bluetooth | mz-controles | implementado sem teste |
@@ -27,7 +27,7 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Telas e configurações | mz-menus | versão provisória |
 
 ## Agora
-Em andamento: mz-mapa (arte e luz), mz-arte-armas, mz-menus.
+Em andamento: mz-arte-armas, mz-menus, mz-arte-corpo.
 
 ## Próximo passo
 Com os menus prontos fecha o M1: revisão por mz-qa e mz-desempenho e pedido de autorização para colocar no link. Depois mz-arte-corpo, mz-efeitos, mz-som, mz-arte-luz.
@@ -38,3 +38,4 @@ Com os menus prontos fecha o M1: revisão por mz-qa e mz-desempenho e pedido de 
 - Nível fácil favorece o ataque (65%); quatro ajustes tentados não mudaram acima do acaso.
 - Montar a navegação leva 0,5 a 1,2 s aqui: guardar pronta no arquivo do mapa (mz-desempenho).
 - Picos de `passoBots` (99% até 3 a 7 ms) sem causa provada: medir em celular.
+- Mapa: céu provisório e cinza (mz-arte-luz troca), sombra em blocos na sala sob o mezanino, estande de treino vazio, defesa chega em A 2,5 a 3 s antes do ataque (acompanhar em partida real).

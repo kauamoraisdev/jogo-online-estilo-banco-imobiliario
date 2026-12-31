@@ -90,7 +90,17 @@ def exporta():
         at, F = solda(at, F); F = F[(F[:, 0] != F[:, 1]) & (F[:, 1] != F[:, 2]) & (F[:, 0] != F[:, 2])]; tot += len(F); ms.append(dict(nome=f'{fam}-{reg}-{m}', material=fam, esc=e, attrs=at, idx=F))
     glb(TMP + '/visual.glb', ms); subprocess.run(['node', AQ + '/mapa_glb.mjs', TMP + '/visual.glb', SAI + '/visual.glb'], check=True)
 def colisao(s):
-    ms = []
+    # confere: toda peca e um solido fechado (cada aresta usada 1 vez em cada sentido) com as faces para fora (a grossura conta quando a bala atravessa)
+    ms = []; n = vir = 0; ruins = []
+    for mat, l in s.col.items():
+        for i, (v, f) in enumerate(l):
+            q = v[f]; vol = np.einsum('ij,ij->i', q[:, 0], np.cross(q[:, 1], q[:, 2])).sum() / 6; ar = {}
+            for a_, b_, c_ in f.tolist():
+                for e in ((a_, b_), (b_, c_), (c_, a_)): ar[e] = ar.get(e, 0) + 1
+            if any(k != 1 or (b_, a_) not in ar for (a_, b_), k in ar.items()): ruins.append((mat, np.round(v.mean(0), 1).tolist()))
+            if vol < 0: l[i] = (v, f[:, ::-1]); vir += 1
+            n += 1
+    print('colisao:', n, 'solidos, viradas', vir, 'abertas', len(ruins), ruins[:6]); assert not ruins
     for mat, l in s.col.items():
         P, F, k = [], [], 0
         for v, f in l: P.append(v); F.append(f + k); k += len(v)
@@ -103,7 +113,7 @@ def dados(s):
              zonas=[dict(nome='galeria', min=[-14, 0, -4.5], max=[20, 3.6, 1]), dict(nome='oficina', min=[-10, 0, 1], max=[20, 9.2, 20]), dict(nome='treino', min=list(T['min']), max=list(T['max'])), dict(nome='patio', min=[-33, 0, -24], max=[33, 30, 24])],
              reverb=[dict(min=[-14, 0, -4.5], max=[20, 3.6, 1], tipo='corredor'), dict(min=[-2.1, 0, 15.6], max=[8.7, 3, 20], tipo='sala'), dict(min=[-10, 0, 1], max=[20, 9.2, 20], tipo='galpao'), dict(min=list(T['min']), max=list(T['max']), tipo='corredor'), dict(min=[-33, 0, -24], max=[33, 30, 24], tipo='rua')],
              sons=[dict(p=[0, 0, -30], tipo='mar'), dict(p=[-25, 0, -30], tipo='mar'), dict(p=[25, 0, -30], tipo='mar'), dict(p=[4.3, 12, -15], tipo='cabo'), dict(p=[4.3, 20, -34], tipo='guindaste'), dict(p=[3.2, 1.6, -1.75], tipo='zumbido'), dict(p=[5, 1.4, 9.5], tipo='zumbido'), dict(p=[14, 6.2, 14], tipo='ventilacao'), dict(p=[-6, .1, -3.8], tipo='goteira'), dict(p=[16, .1, 2.4], tipo='goteira'), dict(p=[-12, .1, 21], tipo='goteira'), dict(p=[17, 2.4, -20.3], tipo='metal'), dict(p=[-20, 5, -10], tipo='vento')],
-             camerasRevisao=[dict(nome='Mãos sobre a Prisma', p=[-7.4, 1.66, -7.2], yaw=-1.0, pitch=-.12), dict(nome='Botas sobre uma rampa', p=[-5.0, .9, 10.4], yaw=2.45, pitch=.02), dict(nome='Entrada da oficina', p=[-15.6, 1.66, 7.2], yaw=-1.62, pitch=0), dict(nome='Corredor de grades', p=[-13.0, 1.66, -1.0], yaw=-1.6, pitch=-.03), dict(nome='Curva com fumaça', p=[-20.6, 1.66, -20.6], yaw=-1.75, pitch=0), dict(nome='Pátio molhado', p=[14.6, 1.66, -7.6], yaw=.95, pitch=-.1)],
+             camerasRevisao=[dict(nome='Mãos sobre a Prisma', p=[-7.4, 1.66, -7.2], yaw=-1.0, pitch=-.12), dict(nome='Botas sobre uma rampa', p=[-5.0, .9, 10.4], yaw=2.45, pitch=.02), dict(nome='Entrada da oficina', p=[-15.6, 1.66, 7.2], yaw=-1.62, pitch=0), dict(nome='Corredor de grades', p=[-13.0, 1.66, -1.0], yaw=-1.6, pitch=-.03), dict(nome='Curva com fumaça', p=[-18.0, 1.66, -20.9], yaw=-1.68, pitch=0), dict(nome='Pátio molhado', p=[14.6, 1.66, -7.6], yaw=.95, pitch=-.1)],
              treino=dict(min=list(T['min']), max=list(T['max']), jogador=r(T['jogador']), alvos=[dict(p=list(a[:3]), dist=a[3], yaw=round(math.pi / 2, 4)) for a in T['alvos']]), limites=dict(min=[-33, -1, -24], max=[33, 12, 24]))
     json.dump(D, open(SAI + '/mapa.json', 'w'), ensure_ascii=False, separators=(',', ':'))
 if __name__ == '__main__':

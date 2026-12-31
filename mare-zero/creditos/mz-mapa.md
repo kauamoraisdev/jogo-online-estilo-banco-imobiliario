@@ -4,7 +4,7 @@ Tudo abaixo permite uso comercial e modificação. As peças foram reduzidas, re
 
 ## Modelos
 - **Poly Haven** (vários autores, polyhaven.com) — **CC0 1.0** — página de cada um: `https://polyhaven.com/a/<nome>`
-  Barrel_02, barrel_03, cardboard_box_01, concrete_road_barrier, concrete_road_barrier_02, covered_car, drill_press_01, hand_truck, hanging_industrial_lamp, industrial_pastic_container, industrial_wall_lamp, lifebuoy, metal_jerrycan, metal_office_desk, metal_tool_chest, ocean_buoy, old_military_compressor, old_tyre, plastic_crate_02, plastic_monobloc_chair_01, portable_generator, portable_welding_cart, power_box_01, propane_tank, security_camera_01, tool_cart, trashbag, utility_box_01, utility_box_02, wooden_crate_02, wooden_ladder, worn_metal_rack
+  Barrel_02, barrel_03, cardboard_box_01, cement_bag, concrete_road_barrier, concrete_road_barrier_02, covered_car, drill_press_01, hand_truck, hanging_industrial_lamp, industrial_pastic_container, industrial_wall_lamp, lifebuoy, metal_jerrycan, metal_office_desk, metal_tool_chest, ocean_buoy, old_military_compressor, old_tyre, plastic_crate_02, plastic_monobloc_chair_01, portable_generator, portable_welding_cart, power_box_01, propane_tank, security_camera_01, tool_cart, trashbag, utility_box_01, utility_box_02, wooden_crate_02, wooden_ladder, worn_metal_rack
 - **Portable light tower** — Mint.gg — **CC0 1.0** — baixado do repositório `00dust81-hub/complete-3d-combat-pack` (pasta `04_Arctic_Base_Map/models`, licença conferida no arquivo `SOURCES_AND_LICENSES.md` do pacote)
 
 ## Texturas

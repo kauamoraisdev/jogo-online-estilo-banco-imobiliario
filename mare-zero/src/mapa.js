@@ -7,6 +7,7 @@
    . O sol e a primeira DirectionalLight da cena (cor x intensidade; o assado foi feito com '#fff0d6' x 3.4 e direcao dados.sol). A sombra dela so escurece a parte do sol, entao nao ha sombra dupla.
    . As malhas do mapa ficam com castShadow = false (a sombra delas ja esta assada). So soldados, armas e objetos soltos devem ter castShadow = true.
    . PointLight (clarao de tiro, explosao) funciona no mapa: ate as que existirem na cena (sem sombra). Neblina e tom de cor sao os da cena/renderer.
+   . Exposicao: o conjunto foi acertado com AgX, toneMappingExposure 1.15 e uLuz 1.8 (sombra legivel em tela pequena, nada estourado). Se mudar a exposicao, compense em Mapa.uniforms.uLuz.value.
    . Ceu usado no assado: Poly Haven kloppenheim_06_puresky, girado para o sol cair em dados.sol. Irradiancia horizontal do ceu 1.35, do sol 3.4 (de frente).
    . Soldados e arma: dados/mapa/sondas.json (grade 2 m x 3 alturas, 6 direcoes RGB + sol; o proprio arquivo explica a conta).
    Mapa.uniforms (compartilhados por todos os materiais do mapa): uLuz (ganho da luz assada), uMolhado (0 seco .. 1 normal), uReflexo (0..1), uTempo (s), uCeu (cor do ceu para vidro/mar/agua).
@@ -14,7 +15,7 @@
 import * as THREE from 'three';
 import { textura } from './carrega.js';
 import { E, J } from './base.js';
-const D = 'dados/mapa/', U = { uLuz: { value: 1 }, uMolhado: { value: 1 }, uReflexo: { value: 0 }, uTempo: { value: 0 }, uCeu: { value: new THREE.Color(.62, .74, .86) }, uSol: { value: new THREE.Vector3(.41, .4, -.8) } };
+const D = 'dados/mapa/', U = { uLuz: { value: 1.8 }, uMolhado: { value: 1 }, uReflexo: { value: 0 }, uTempo: { value: 0 }, uCeu: { value: new THREE.Color(.62, .74, .86) }, uSol: { value: new THREE.Vector3(.41, .4, -.8) } };
 const VERT = /* glsl */`
 #include <common>
 #include <fog_pars_vertex>
@@ -90,7 +91,7 @@ float sombra() {
 }
 vec3 reflexo(vec3 R, float rug, float f0oc) {
 #ifdef CUBO
-  vec3 inv = 1. / (R + vec3(equal(R, vec3(0.))) * 1e-5), a = (uC1 - vP) * inv, b = (uC0 - vP) * inv, m = max(a, b); float d = max(.05, min(min(m.x, m.y), m.z)); vec3 q = vP + R * d - uCP; return textureLod(tCubo, vec3(-q.x, q.yz), rug * 6.5).rgb * uReflexo;
+  vec3 inv = 1. / (R + vec3(equal(R, vec3(0.))) * 1e-5), a = (uC1 - vP) * inv, b = (uC0 - vP) * inv, m = max(a, b); float d = max(.05, min(min(m.x, m.y), m.z)); vec3 q = vP + R * d - uCP; return textureLod(tCubo, vec3(-q.x, q.yz), min(6.5, .7 + rug * 6.)).rgb * uReflexo;
 #else
   return vec3(0.);
 #endif
@@ -109,7 +110,7 @@ vec3 ilumina(vec3 alb, float met, float rug, vec3 N, vec3 Ng, vec3 luz, float sv
 #ifdef CUBO
   vec3 R = reflect(-V, N); R.y = mix(R.y, abs(R.y), step(.9, Ng.y)); vec4 rr = rug * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); vec2 ab = vec2(-1.04, 1.04) * (min(rr.x * rr.x, exp2(-9.28 * nv)) * rr.x + rr.y) + rr.zw; vec3 Fr = F0 * ab.x + ab.y; float oc = clamp(lumi(luz) / uCL * 1.6 + brilhoExtra, .06, 1.); cor += reflexo(R, rug, 0.) * Fr * oc;
 #else
-  cor += F0 * luz * met * 1.2 + luz * pow(1. - nv, 5.) * (1. - rug) * .6;
+  cor += F0 * luz * met * .9 + luz * pow(1. - nv, 5.) * (1. - rug) * .6;
 #endif
   return cor; }
 `;
@@ -132,8 +133,8 @@ void main() {
     vec4 e = texture(tCor, vec3(mat2(.829, .559, -.559, .829) * uv * .61 + .27, 0.)); float w = smoothstep(.35, .65, d1.r); alb = mix(alb, e.rgb * 1.02, w); rug = mix(rug, e.a, w);
     vec2 g = (vP.xz + vec2(1.1, .6)) / 4.25, f = abs(fract(g) - .5), fw = fwidth(g); vec2 r = smoothstep(vec2(.5) - vec2(.0022) - fw, vec2(.5) - vec2(.0012), f); float jt = max(r.x, r.y) * clamp(.006 / max(fw.x, fw.y), .25, 1.); vec2 id = floor(g); float tj = fract(sin(dot(id, vec2(12.99, 78.23))) * 437.5); alb *= .88 + .24 * tj; alb *= 1. - .72 * jt; alt -= jt * .5; }
   if (k == 1) { vec2 g = vP.xz / vec2(5., 4.75) + vec2(0., .2), f = abs(fract(g) - .5), fw = fwidth(g); vec2 r = smoothstep(vec2(.499) - fw, vec2(.4995), f); alb *= 1. - .5 * max(r.x, r.y) * clamp(.004 / max(fw.x, fw.y), .2, 1.); alb = mix(alb, alb * vec3(1.35, 1.3, 1.2), smoothstep(.55, .9, d1.r) * .5); }
-  if (k == 2) { float fe = smoothstep(.70, .86, d2.g * .6 + d1.r * .45); alb = mix(alb, vec3(.13, .055, .025), fe * .8); met *= 1. - fe; rug = mix(rug, .85, fe); }
-  alb *= vCor.rgb; if (k == 2) alb *= 2.1; alb *= mix(.52, 1.08, smoothstep(.1, .9, d1.r)) * mix(.84, 1.08, d2.r) * (k == 0 ? .86 : 1.); alb *= 1. - .30 * smoothstep(.60, .85, d2.r * .5 + d1.g * .5); alb *= 1. - m.g * .45;
+  if (k == 2) { float fe = smoothstep(.70, .86, d2.g * .6 + d1.r * .45); alb = mix(alb, vec3(.17, .085, .045), fe * .6); met *= 1. - fe; rug = mix(rug, .85, fe); }
+  alb *= vCor.rgb; if (k == 2) alb = alb * 2.8 + .045; alb *= mix(.52, 1.08, smoothstep(.1, .9, d1.r)) * mix(.84, 1.08, d2.r) * (k == 0 ? .74 : 1.); alb *= 1. - .30 * smoothstep(.60, .85, d2.r * .5 + d1.g * .5); alb *= 1. - m.g * .45;
   // agua: umidade geral + poca nas partes baixas (altura do proprio cimento desenha a margem)
   float um = m.r * uMolhado, po = um + (.5 - alt) * .30 + (d2.r - .5) * .22, poca = smoothstep(.70, .80, po), mol = smoothstep(.06, .66, um + (.5 - alt) * .25); alb *= mix(1., .42, mol); alb = mix(alb, alb * vec3(.80, .82, .80), poca); rug = mix(rug, k == 2 ? rug * .7 : max(.30, rug * .52), mol); rug = mix(rug, .035, poca); met *= 1. - poca;
 #ifndef SIMPLES
@@ -151,14 +152,14 @@ void main() {
 #else
   vec3 tn = vec3(0., 0., 1.); float msc = pint ? 1. - smoothstep(.1, .3, abs(c.r - c.b)) : 1.;
 #endif
-  vec3 alb = c.rgb * (pint ? mix(vec3(1.), vCor.rgb, msc) : vCor.rgb); float rug = clamp(c.a * vDados.z * 2., .08, 1.), met = vDados.y;
+  vec3 alb = c.rgb * (pint ? mix(vec3(1.), vCor.rgb, msc) : vCor.rgb); alb += .035 * (1. - smoothstep(.0, .14, lumi(alb))); float rug = clamp(c.a * vDados.z * 2., .08, 1.), met = vDados.y;
   alb *= mix(.80, 1.10, d1.r); // manchas largas
   alb *= mix(1., .55, smoothstep(.0, .55, 1. - tn.z) * float(metal)); // fundo da ondulacao mais sujo
   if (metal) { // lascas e ferrugem: quinas (desg) e pontos espalhados
     float lim = d2.g * .72 + d1.g * .28 + desg * .34 + (vP.y < .5 ? (.5 - vP.y) * .16 : 0.), fe = smoothstep(.86, .93, lim), bo = smoothstep(.80, .86, lim) - fe; vec3 fer = mix(vec3(.24, .105, .046), vec3(.105, .050, .028), d2.r); alb = mix(alb, fer, fe * (met > .5 ? .7 : 1.)); alb = mix(alb, alb * 1.4 + .05, bo * .5); rug = mix(rug, .9, fe); met *= 1. - fe;
     alb *= 1. - .22 * smoothstep(.45, .95, d1.b) * (1. - abs(Ng.y)); }
   else if (k == 0 || k == 1) { alb = mix(alb, vec3(.42, .40, .36), smoothstep(.78, .9, desg * .55 + d2.g * .45) * .7); alb *= 1. - .30 * smoothstep(.35, .95, d1.b) * (1. - abs(Ng.y)); }
-  else if (k == 5) { alb = mix(alb, vec3(lumi(alb)) * vec3(1.02, 1., .90), .66) * mix(.8, 1.25, d2.r); }
+  else if (k == 5) { alb = mix(alb, vec3(lumi(alb)) * vec3(1.20, 1., .74), .78) * mix(.8, 1.25, d2.r); }
 #ifdef LM
   vec4 lm = texture2D(tLuz, vUv2); vec3 m = texture2D(tMasc, vUv2).rgb; alb *= 1. - m.g * .42; float um = m.r * uMolhado; vec3 luz = lm.rgb * lm.rgb * 2.; float sv = lm.a;
 #else
@@ -179,7 +180,7 @@ void main() { vec4 c = texture2D(tCorP, vUv0); vec3 N = normalize(vN), Ng = N, a
 #ifndef SIMPLES
   vec4 n = texture2D(tNorP, vUv0); met = n.b; N = relevo(N, vUv0, desN(n, 1.));
 #endif
-  float sat = max(alb.r, max(alb.g, alb.b)) - min(alb.r, min(alb.g, alb.b)); alb = mix(alb, vec3(lumi(alb)) * vec3(1.05, 1., .93) + .012, .18 + .55 * sat); alb *= mix(vec3(1.), vec3(.6, .57, .52), smoothstep(.45, 0., vP.y) * .5); if (!gl_FrontFacing) { N = -N; Ng = -Ng; } gl_FragColor = vec4(ilumina(alb, met, max(.12, c.a), N, Ng, vLuz.rgb * vLuz.rgb * 2., vLuz.a, 0.), 1.);` + FIM + '}';
+  float sat = max(alb.r, max(alb.g, alb.b)) - min(alb.r, min(alb.g, alb.b)); alb.b = min(alb.b, alb.g * 2.0 + .035); alb = mix(alb, vec3(lumi(alb)) * vec3(1.05, 1., .93) + .012, .18 + .85 * sat); alb = max(alb, vec3(.024)); alb *= mix(vec3(1.), vec3(.6, .57, .52), smoothstep(.45, 0., vP.y) * .5); if (!gl_FrontFacing) { N = -N; Ng = -Ng; } gl_FragColor = vec4(ilumina(alb, met, max(.12, c.a), N, Ng, vLuz.rgb * vLuz.rgb * 2., vLuz.a, 0.), 1.);` + FIM + '}';
 const DECAL = PARS + /* glsl */`
 uniform sampler2D tCorP;
 void main() { vec4 c = texture2D(tCorP, vUv0); float a = c.a * vCor.a; vec4 lm = texture2D(tLuz, vUv2); vec3 m = texture2D(tMasc, vUv2).rgb, N = normalize(vN); float um = m.r * uMolhado, po = N.y > .9 ? smoothstep(.62, .82, um) : 0.; a *= 1. - po * .72; if (a < .01) discard; vec3 alb = c.rgb * vCor.rgb * (1. - .4 * smoothstep(.1, .6, um)) * (1. - m.g * .3); gl_FragColor = vec4(ilumina(alb, 0., mix(.75, .4, um), N, N, lm.rgb * lm.rgb * 2., lm.a, 0.), a);` + FIM + '}';
@@ -210,7 +211,7 @@ void main() { vec3 N = normalize(vN); float dis = length(cameraPosition - vP); v
 #ifdef USE_FOG
   vec3 f0 = gl_FragColor.rgb;
   #include <fog_fragment>
-  gl_FragColor.rgb = mix(f0, gl_FragColor.rgb, .90 - .18 * smoothstep(5., 60., vP.y));
+  gl_FragColor.rgb = mix(f0, gl_FragColor.rgb * vec3(.84, .87, .90), .86 - .18 * smoothstep(5., 60., vP.y)); // silhueta sempre um pouco mais escura que o ceu
 #endif
 }`;
 const AGUA = PARS + /* glsl */`
@@ -231,8 +232,8 @@ void main() { vec3 V = normalize(cameraPosition - vP); float d = length(cameraPo
 const CEUV = /* glsl */`varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position, 1.); gl_Position = p.xyww; }`;
 const CEUF = /* glsl */`
 #include <common>
-varying vec3 vD; uniform vec3 uSol; uniform sampler2D tDet; uniform float uTempo;
-void main() { vec3 d = normalize(vD); float h = max(d.y, 0.), s = max(dot(d, uSol), 0.), az = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), 0.); vec3 c = mix(vec3(.78, .80, .80), vec3(.30, .46, .68), smoothstep(.0, .55, pow(h, .7))); c = mix(c, vec3(1.25, .98, .72), exp(-h * 7.) * (.25 + .6 * az * az)); vec2 q = d.xz / (h + .16); float n = texture2D(tDet, q * .11 + uTempo * .0004).r * .62 + texture2D(tDet, q * .31 - uTempo * .0003).r * .28 + texture2D(tDet, q.yx * .83).r * .10, nu = smoothstep(.40, .74, n) * smoothstep(.01, .16, h); vec3 cn = mix(vec3(.50, .54, .60), vec3(1.05, .98, .92), smoothstep(.80, .42, n) * .7 + .3 * s); c = mix(c, cn, nu * .82); c += vec3(1.5, 1.05, .62) * (pow(s, 28.) * .35 + pow(s, 260.) * 1.6) + vec3(22., 17., 11.) * smoothstep(.99965, .99985, s) * (1. - nu * .7); gl_FragColor = vec4(c, 1.);
+varying vec3 vD; uniform vec3 uSol; uniform sampler2D tDet; uniform float uTempo, uDisco;
+void main() { vec3 d = normalize(vD); float h = max(d.y, 0.), s = max(dot(d, uSol), 0.), az = max(dot(normalize(d.xz + 1e-5), normalize(uSol.xz)), 0.); vec3 c = mix(vec3(.78, .80, .80), vec3(.30, .46, .68), smoothstep(.0, .55, pow(h, .7))); c = mix(c, vec3(1.25, .98, .72), exp(-h * 7.) * (.25 + .6 * az * az)); vec2 q = d.xz / (h + .16); float n = texture2D(tDet, q * .11 + uTempo * .0004).r * .62 + texture2D(tDet, q * .31 - uTempo * .0003).r * .28 + texture2D(tDet, q.yx * .83).r * .10, nu = smoothstep(.40, .74, n) * smoothstep(.01, .16, h); vec3 cn = mix(vec3(.50, .54, .60), vec3(1.05, .98, .92), smoothstep(.80, .42, n) * .7 + .3 * s); c = mix(c, cn, nu * .82); c += vec3(1.5, 1.05, .62) * (pow(s, 28.) * .35 + pow(s, 260.) * mix(.5, 1.6, uDisco)) + vec3(22., 17., 11.) * uDisco * (smoothstep(.99990, .99997, s) + .10 * pow(s, 2200.)) * (1. - nu * .7); gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
@@ -249,7 +250,7 @@ export const Mapa = {
     const mats = new Map(), fazer = (fam, reg, lm) => { const ch = fam + '.' + reg + '.' + lm; if (mats.has(ch)) return mats.get(ch); const [frag, def] = FAM[fam], z = this.cubos[ZONA[reg] ?? 2], pis = fam === 'chao', u = { ...THREE.UniformsUtils.clone(THREE.UniformsLib.lights), ...THREE.UniformsUtils.clone(THREE.UniformsLib.fog), ...U, tCubo: z.u, uC0: { value: z.min }, uC1: { value: z.max }, uCP: { value: z.centro }, uCL: z.lum, tCor: { value: pis ? T.chao_c : T.parede_c }, tNor: { value: pis ? T.chao_n : T.parede_n }, tDet: { value: T.detalhe }, tLuz: { value: T['luz_' + lm] }, tMasc: { value: T['mascara_' + lm] }, tCorP: { value: fam === 'dec' ? T.decalques_c : fam === 'grade' ? T.grade_c : T.props_c }, tNorP: { value: T.props_n } };
       const transp = fam === 'dec' || fam === 'grade' || fam === 'vidro', m = new THREE.ShaderMaterial({ name: ch, vertexShader: VERT, fragmentShader: frag, uniforms: u, defines: { ...def }, lights: true, fog: true, vertexColors: true, transparent: transp, depthWrite: !transp, side: fam === 'props' ? THREE.DoubleSide : THREE.FrontSide, ...(fam === 'dec' ? { polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 } : {}) }); m.familia = fam; mats.set(ch, m); this.mats.push(m); return m; };
     vis.traverse(a => { if (!a.isMesh) return; const [fam, reg, lm] = a.name.split('-'); a.material = fazer(FAM[a.material.name] ? a.material.name : fam, reg, +lm || 0); a.castShadow = false; a.receiveShadow = !(fam === 'fundo' || fam === 'agua' || fam === 'luz'); a.matrixAutoUpdate = false; a.updateMatrix(); a.renderOrder = { chao: 0, parede: -1, metal: -1, props: -1, fundo: 2, agua: 3, dec: 4, grade: 6, vidro: 5 }[fam] || 0; this.malhas.push(a); });
-    const ceu = this.domo = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.ShaderMaterial({ name: 'ceu-reserva', vertexShader: CEUV, fragmentShader: CEUF, uniforms: { uSol: U.uSol, uTempo: U.uTempo, tDet: { value: T.detalhe } }, side: THREE.BackSide, depthWrite: false })); ceu.frustumCulled = false; ceu.renderOrder = 1; vis.add(ceu);
+    const ceu = this.domo = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 16), new THREE.ShaderMaterial({ name: 'ceu-reserva', vertexShader: CEUV, fragmentShader: CEUF, uniforms: { uSol: U.uSol, uTempo: U.uTempo, uDisco: { value: 1 }, tDet: { value: T.detalhe } }, side: THREE.BackSide, depthWrite: false })); ceu.frustumCulled = false; ceu.renderOrder = 1; vis.add(ceu);
     this.vis = vis; this.nivel(); E.on('nivel', () => this.nivel());
   },
   /* economico: sem relevo nem reflexo; competitivo: sem reflexo em cubo */
@@ -258,9 +259,9 @@ export const Mapa = {
   /* reflexo parado de cada zona: 1 foto em cubo por zona, tirada uma vez */
   assaCubos(r = J.render, cena = J.cena) {
     if (!this.vis || J.qual === 'economico' || J.qual === 'competitivo') return; const esconde = []; cena.traverse(o => { if ((o.isMesh || o.isPoints || o.isSprite) && o.visible) { let p = o; while (p && p !== this.vis) p = p.parent; if (!p && !o.userData.ceu) { esconde.push(o); o.visible = false; } } });
-    const tm = r.toneMapping, sh = r.shadowMap.enabled; U.uReflexo.value = 0; for (const z of this.cubos) z.u.value = CINZA;
+    const tm = r.toneMapping, sh = r.shadowMap.enabled; U.uReflexo.value = 0; const disco = this.domo.material.uniforms.uDisco; disco.value = 0; for (const z of this.cubos) z.u.value = CINZA; // sem o disco do sol: o brilho dele ja vem da luz direta
     for (const z of this.cubos) { const rt = z.rt ||= new THREE.WebGLCubeRenderTarget(128, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter }), cam = new THREE.CubeCamera(.1, 300, rt); cam.position.copy(z.centro); cam.update(r, cena); const b = new Uint16Array(4), f = THREE.DataUtils.fromHalfFloat; let s = 0; for (let i = 0; i < 6; i++) { r.readRenderTargetPixels(rt, 64, 40, 1, 1, b, i); s += Math.min(2, f(b[1])); } z.lum.value = Math.max(.02, s / 6); }
-    for (const z of this.cubos) { z.textura = z.u.value = z.rt.texture; } r.toneMapping = tm; r.shadowMap.enabled = sh; U.uReflexo.value = 1; for (const o of esconde) o.visible = true; this.nivel();
+    for (const z of this.cubos) { z.textura = z.u.value = z.rt.texture; } r.toneMapping = tm; r.shadowMap.enabled = sh; U.uReflexo.value = 1; disco.value = 1; for (const o of esconde) o.visible = true; this.nivel();
   },
   passo(dt) { if (this.domo) { const f = J.cena?.background; if (f && !f.isColor) this.domo.visible = false; }
     U.uTempo.value = (U.uTempo.value + dt) % 3600; if (!this.fez && this.vis?.parent?.parent && J.cena && !Mapa.adia) { this.fez = true; this.assaCubos(); } }

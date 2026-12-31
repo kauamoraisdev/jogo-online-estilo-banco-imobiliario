@@ -35,7 +35,7 @@ def matriz(nomes, saida, canais, t, srgbf, uastc, ql=200, rdo=1.0):
     for n in nomes: a = np.load(f'{TMP}/lad_{n}.npy').astype('f4')[..., canais]; p = f'{TMP}/cam_{saida}_{n}.png'; Image.fromarray((a.clip(0, 1) * 255 + .5).astype(np.uint8)).resize((t, t), Image.LANCZOS if a.shape[-1] == 3 else Image.BOX).save(p); fs.append(p)
     op = ['--encode', 'uastc', '--uastc_quality', '2', '--uastc_rdo_l', str(rdo), '--zcmp', '18'] if uastc else ['--encode', 'etc1s', '--clevel', '2', '--qlevel', str(ql)]
     q = f'{SAI}/{saida}.ktx2'; subprocess.run([TK + 'bin/toktx', '--t2', '--layers', str(len(fs)), '--genmipmap', '--assign_oetf', 'srgb' if srgbf else 'linear', '--assign_primaries', 'bt709' if srgbf else 'none', *op, q, *fs], check=True, env={**os.environ, 'LD_LIBRARY_PATH': TK + 'lib'}); print(saida, len(fs), 'camadas', t, round(os.path.getsize(q) / 1e3), 'KB', flush=True)
-def matrizes(): matriz(CHAO, 'chao_c', slice(0, 4), 1024, True, False, 220); matriz(CHAO, 'chao_n', slice(4, 7), 1024, False, False, 245); matriz(PAREDE, 'parede_c', slice(0, 4), 1024, True, False, 200); matriz(PAREDE, 'parede_n', slice(4, 7), 512, False, True, rdo=2.5)
+def matrizes(): matriz(CHAO, 'chao_c', slice(0, 4), 1024, True, False, 220); matriz(CHAO, 'chao_n', slice(4, 7), 1024, False, False, 245); matriz(PAREDE, 'parede_c', slice(0, 4), 1024, True, False, 150); matriz(PAREDE, 'parede_n', slice(4, 7), 512, False, True, rdo=3.5)
 nor01 = lambda d: (d - np.percentile(d, 2)) / max(1e-3, np.percentile(d, 98) - np.percentile(d, 2))
 def normal_de(h, k):
     gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * k; gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * k; z = 1 / np.sqrt(gx * gx + gy * gy + 1); return np.dstack([-gx * z * .5 + .5, gy * z * .5 + .5, z * .5 + .5])
@@ -128,7 +128,9 @@ def tri(sim):
 def estencil(w, h, linhas, cor, gasto, sem, peso=700):
     im, d = quadro(w * 2, h * 2)
     for t, tam, y in linhas: centro(d, w * 2, y * 2, t, fonte(tam * 2, peso), cor + (255,))
-    return gasta(np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255, gasto, sem)
+    a = np.asarray(im.resize((w, h), Image.LANCZOS), np.float32) / 255; r = gasta(a, gasto, sem); peq = [y for _, t, y in linhas if t < 40]
+    if peq and gasto: y = int(min(peq)); r[y:] = gasta(a, gasto * .35, sem)[y:] # letra miuda gasta menos: tem que continuar legivel
+    return r
 def decalques():
     A = Atlas(2048); D = M + 'ambientcg-decals/'; D2 = M + 'ambientcg-decals-2/'; AM = (228, 172, 30); BR = (226, 226, 218); PET = (22, 66, 80); PR = (28, 30, 32)
     def ac(b, n, corf=None, ganho=1.0, corte=None, w=None, h=None, esc=1.0):

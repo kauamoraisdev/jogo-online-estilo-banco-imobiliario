@@ -110,8 +110,9 @@ def limites(s):
     s.parede('z', 33.15, -24, 24, 0, 1.6, .3, matA='reboco', tA=PET, dens=16); s.parede('z', 33.15, -24, 24, 1.6, 6.8, .2, matA='telha', tA=(.80, .83, .84), dens=12, topo=False)
 
 def oeste(s):
-    H = 3.2; W = dict(matA='concreto', dens=18)
+    H = 3.2; W = dict(matA='concreto', dens=18, faixa=(1.05, 'concreto', (.22, .50, .60), 'concreto', (.22, .50, .60)))
     s.parede('z', -23, 3, 20, 0, H, .25, vaos=[(5.5, 8.5, 0, H)], **W); s.parede('x', 3, -33, -23.1, 0, H, .25, vaos=[(-28.5, -25.5, 0, H)], **W); s.parede('x', 20.15, -33, -23.1, 0, H, .25, vaos=[(-30.5, -27.5, 0, H)], **W)
+    s.parede('z', -20.5, 4.2, 9.3, 0, H, .25, **W) # anteparo: sem ele o nascimento do ataque era visto de porta a porta da oficina (50 m) e do canto do patio (64 m)
     # guarita
     with s.em(-31.4, 0, 4.9): s.parede('x', 1.2, -1.5, 1.5, 0, 2.7, .15, vaos=[(-.9, .9, 1.0, 2.1)], matA='reboco', tA=BRAN, faixa=(1.0, 'reboco', PET, 'reboco', PET)); s.parede('z', 1.42, -1.7, 1.12, 0, 2.7, .15, vaos=[(-1.2, .5, 1.0, 2.1)], matA='reboco', tA=BRAN, faixa=(1.0, 'reboco', PET, 'reboco', PET)); s.caixa('concreto', -1.7, 2.7, -1.8, 1.75, 2.85, 1.55, bis=.02, tinta=BRAN, col='concreto'); s.colcaixa('vidro', -.9, 1, 1.15, .9, 2.1, 1.25); s.colcaixa('vidro', 1.37, 1, -1.2, 1.47, 2.1, .5)
     # patio de conteineres
@@ -274,7 +275,7 @@ def leste(s):
     peca(s, 'caixote', 24.6, 1.6, 0); peca(s, 'barreira', 22.0, 9.6, pi / 2); peca(s, 'barreira', 25.0, -8.0, .2); peca(s, 'barreira', 24.6, -20.4, pi / 2); peca(s, 'tambores', 32.0, -8.2, 0); peca(s, 'caixote', 22.6, 18.8, .2)
 
 def oeste_coberturas(s):
-    for x, z, g in ((-24.4, -13.4, .2), (-13.2, 3.4, .1), (-19.6, 3.6, pi / 2 - .2), (-26.6, -21.4, 1.3)): peca(s, 'barreira', x, z, g)
+    for x, z, g in ((-24.4, -13.4, .2), (-13.2, 3.4, .1), (-16.9, 3.0, pi / 2 - .5), (-26.6, -21.4, 1.3)): peca(s, 'barreira', x, z, g)
     peca(s, 'caixote', -24.6, -3.8, .4); peca(s, 'caixote', -23.2, -4.2, 1.2); peca(s, 'tambores', -17.4, -4.6, .3); peca(s, 'caixote', -12.4, 14.6, .1); peca(s, 'tambores', -21.6, 16.8, 1.2); peca(s, 'boia', -22.6, -21.6, 1.1)
 
 TREINO = dict(min=(-20, 0, 26), max=(17, 4.6, 34), jogador=(-15.4, 0, 30, -pi / 2), alvos=[(-5.4, 0, 28.2, 10), (-5.4, 0, 31.8, 10), (4.6, 0, 29.2, 20), (4.6, 0, 31.4, 20), (14.0, 0, 30.2, 30)])

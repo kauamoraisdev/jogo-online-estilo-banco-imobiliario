@@ -123,6 +123,8 @@ def oeste_vestido(s):
     for z in np.arange(3.4, 20, 2.76):
         if not 5.2 < z < 8.8: s.caixa('concreto', -23.2, 0, z - .14, -22.8, 3.2, z + .14, bis=.02, dens=16)
     s.caixa('concreto', -23.22, 3.2, 8.5, -22.78, 3.32, 20.2, bis=.02, dens=12); s.caixa('concreto', -23.22, 3.2, 3, -22.78, 3.32, 5.5, bis=.02, dens=12)
+    for z in (4.36, 6.75, 9.14): s.caixa('concreto', -20.7, 0, z - .14, -20.3, 3.2, z + .14, bis=.02, dens=16)
+    s.caixa('concreto', -20.72, 3.2, 4.15, -20.28, 3.32, 9.35, bis=.02, dens=12); [sujeira_parede(s, 'z', -20.5 + .125 * q, 4.3, 9.2, 3.2, q, h=1.5) for q in (-1, 1)]; s.dec('p_pat', (-20.625, 2.3, 5.55), O, 1.5, .44); s.dec('p_ofi', (-20.625, 2.3, 7.95), O, 1.5, .44); s.dec('reboco1', (-20.375, 1.5, 7.9), LE, 1.3, 1.3)
     # nascimento do ataque: posto de vistoria
     s.prop('carro', -29.7, 0, 18.4, pi / 2 + .06); s.colcaixa('metal', -31.9, 0, 17.5, -27.5, 1.4, 19.3); s.prop('mesa', -24.1, 0, 17.6, pi / 2); s.colcaixa('metal', -24.6, 0, 16.6, -23.6, .8, 18.6); s.prop('cadeira', -25.0, 0, 18.2, 1.2); s.prop('papelao', -24.1, .79, 17.1, .4, .7); s.prop('galao', -24.2, .79, 18.1, .4, .8); pilha(s, -24.0, 12.4, 6, .1); s.prop('saco', -23.6, 0, 10.2, 0); s.prop('saco', -23.7, 0, 9.6, 2); s.prop('camera', -22.85, 2.95, 8.9, pi / 2); s.prop('quadro1', -32.7, 0, 7.2, pi / 2); s.colcaixa('metal', -33, 0, 6.9, -32.4, 1.12, 7.5); caixa_quadro(s, -32.99, 1.6, 14.4, LE, .6, .8, .22, nome='p_tensao'); extintor(s, -33.0, .75, 13.6, LE); s.dec('p_ext', (-33.0, 1.75, 13.6), LE, .3, .41)
     with s.em(-31.4, 0, 4.9): # guarita
@@ -170,7 +172,7 @@ def oficina_vestida(s):
     # luminarias
     for x in (-7, -1, 11, 17):
         for z in (6.6, 13.2): s.prop('lampada', x, 6.75, z, 0, 1.15); s.esfera('luz', (x, 5.22, z), .075, 8, 4, (.9, .82, .66))
-    for x in (-4.4, 1.0, 7.2, 14.4): tubo_luz(s, (x, 3.5, 1.5), 'x', 1.25, 1.0); [s.barra('galv', (x + d, 3.55, 1.13), (x + d, 3.55, 1.5), .02, tinta=GALV) for d in (-.5, .5)]
+    for x in (-4.6, 2.5, 7.6, 14.4): tubo_luz(s, (x, 3.5, 1.5), 'x', 1.25, 1.0); [s.barra('galv', (x + d, 3.55, 1.13), (x + d, 3.55, 1.5), .02, tinta=GALV) for d in (-.5, .5)]
     # posto do motor
     with s.em(13.6, 0, 6.2): s.prop('carrinho', -1.4, 0, 1.55, .2); s.colcaixa('metal', -2.0, 0, 1.2, -.8, .9, 1.9); s.prop('caixa_pl', 1.2, 0, 1.3, .3); s.tubo('cabo', [(1.6, .7, 0), (2.4, .05, .3), (3.4, .02, -.5), (4.6, .02, -2.8), (5.4, .02, -4.6)], .02, 5, tinta=(.5, .32, .05))
     s.prop('compressor', 18.7, 0, 2.6, .1, 1.1); s.colcaixa('metal', 18.35, 0, 1.6, 19.1, 1.3, 3.6); s.prop('solda', 18.9, 0, 5.2, -pi / 2); s.colcaixa('metal', 18.5, 0, 4.7, 19.4, 1.5, 5.7); s.prop('gas', 19.3, 0, 7.0, 0); s.prop('gas', 19.3, 0, 7.6, 1); s.colcaixa('metal', 19.0, 0, 6.7, 19.7, .95, 7.9); fardo_canos(s, -3.6, 1.75, 0, 3.2, 3, .08); s.prop('carrinho_m', 6.0, 0, 1.6, 0); s.prop('estante_m', 4.9, 0, 1.55, 0); s.colcaixa('metal', 4.4, 0, 1.2, 5.4, 2, 1.9); s.prop('papelao', 4.7, .62, 1.55, .1, .8); s.prop('engradado', 5.1, 1.2, 1.55, 0, .75)
@@ -193,6 +195,7 @@ def oficina_vestida(s):
     s.prop('mesa', 6.6, 0, 16.35, 0); s.colcaixa('madeira', 5.6, 0, 15.9, 7.6, .79, 16.85); s.prop('cadeira', 6.4, 0, 17.4, .2); s.prop('estante_m', -1.7, 0, 18.9, pi / 2); s.prop('estante_m', -1.7, 0, 17.9, pi / 2); s.colcaixa('metal', -2.0, 0, 17.4, -1.4, 2, 19.4); s.prop('papelao', -1.7, .62, 18.9, 1.5, .75); s.prop('papelao', -1.7, 1.2, 17.9, 1.6, .75); s.prop('quadro_p', 1.5, 1.6, 19.86, pi, 1.2); s.dec('papel', (2.1, 1.65, 19.875), N, .24, .31, .04); s.dec('papel', (2.4, 1.6, 19.875), N, .24, .31, -.03); s.dec('p_epi', (5.6, 1.75, 19.875), N, .56, .35); s.dec('p_saida', (3.9, 2.6, 19.875), N, .7, .26); s.dec('p_saida', (.9, 2.55, 15.54), N, .6, .22); caixav(s, 'cabo', 6.1, .79, 16.2, 6.55, 1.12, 16.24, tinta=(.04, .04, .05)); caixav(s, 'cabo', 6.05, .79, 16.45, 6.6, .81, 16.62, tinta=(.07, .07, .07)); sujeira_parede(s, 'x', 19.875, -2, 8.6, 2.9, -1, h=1.2, forca=.5)
     # mezanino
     s.prop('caixa_m', -6.2, 3.2, 19.3, pi / 2); s.prop('caixa_m', -4.9, 3.2, 19.3, pi / 2); caixote(s, 1.2, 19.0, .05, 3.2, 1.2, 1.0, 1.0); caixote(s, 8.6, 18.9, -.1, 3.2, 1.3, 1.1, 1.0); s.prop('papelao', 2.6, 3.2, 19.2, .3); s.prop('bombona', 12.2, 3.2, 19.3, 0); s.colcaixa('madeira', -6.9, 3.2, 18.9, -4.2, 3.7, 19.8); s.prop('estante_m', 5.0, 3.2, 19.4, pi); s.colcaixa('metal', 4.5, 3.2, 19.0, 5.5, 5.2, 19.87); s.prop('engradado', 5.0, 3.82, 19.4, 0, .75); s.prop('papelao', 4.9, 4.4, 19.4, .1, .75)
+    for x in (-4.6, .6, 5.8, 11.0): tubo_luz(s, (x, 6.05, 19.62), 'x', 1.25, 1.0); [s.barra('galv', (x + d, 6.1, 19.62), (x + d, 6.1, 19.95), .02, tinta=GALV) for d in (-.5, .5)] # luz do mezanino
     for x in (-5, 1, 7, 12.6): tubo_luz(s, (x, 2.86 if x < -2.1 or x > 8.7 else 2.86, 15.35), 'x', 1.25, .7)
     s.dec('p_carga', (3.3, 3.1, 15.2), N, .01, .01)
 
@@ -259,8 +262,15 @@ def fundo(s):
             L_, B_ = 92, 13; P = [(-L_, 2), (-L_ + 6, 0), (L_ - 12, 0), (L_, 13), (-L_, 11)]
             for sg in (-1, 1): pts = [(a, b, sg * B_ * (.2 if a == L_ else 1)) for a, b in P]; s.face('fundo', pts if sg > 0 else pts[::-1], (.13, .20, .27)); pts = [(a, b, sg * (B_ + .05) * 1) for a, b in ((-L_ + 1, 0), (L_ - 14, 0), (L_ - 11, 2.6), (-L_, 2.6))]; s.face('fundo', pts if sg > 0 else pts[::-1], (.36, .13, .09))
             s.face('fundo', [(-L_, 11, B_), (-L_, 11, -B_), (-L_ + 6, 0, -B_), (-L_ + 6, 0, B_)][::-1], (.13, .20, .27)); cs = [(.40, .16, .10), (.13, .28, .34), (.62, .62, .58), (.16, .25, .40), (.60, .42, .10), (.25, .27, .28)]
-            for i in range(11): x = -L_ + 32 + i * 13.0; h = 11 + 2.6 * R.randrange(3, 7); cx(x, 11, -B_, x + 12.2, h, B_, cs[R.randrange(6)]); cx(x, h, -B_, x + 12.2, h + 2.6, B_ - R.choice((0, 5, 9)), cs[R.randrange(6)])
-            cx(-L_ + 10, 11, -B_, -L_ + 24, 36, B_, (.78, .79, .77)); cx(-L_ + 8, 32, -B_ - 2, -L_ + 25, 35, B_ + 2, (.78, .79, .77)); cx(-L_ + 3, 11, -4, -L_ + 9, 38, 4, (.12, .26, .32))
+            for i in range(11): # pilhas: um conteiner por retangulo (so a face que se ve do porto), com fresta escura entre eles
+                x = -L_ + 32 + i * 13.0; m = R.randrange(3, 7); cx(x, 11, -B_, x + 12.2, 11 + 2.6 * m, B_ - .3, (.10, .11, .12), 'xXYZ')
+                for j in range(m):
+                    for q in (0, 1):
+                        if j < m - 1 or R.random() < .72: c = cs[R.randrange(6)]; k = R.uniform(.72, 1.05); a = x + q * 6.15; y = 11 + 2.6 * j; s.face('fundo', [(a, y + .12, B_), (a + 5.95, y + .12, B_), (a + 5.95, y + 2.5, B_), (a, y + 2.5, B_)], tuple(v * k for v in c))
+            cx(-L_ + 10, 11, -B_, -L_ + 24, 36, B_, (.70, .71, .69)); cx(-L_ + 8, 32, -B_ - 2, -L_ + 25, 35, B_ + 2, (.74, .75, .73)); cx(-L_ + 3, 11, -4, -L_ + 9, 38, 4, (.12, .26, .32)); cx(-L_ + 15, 36, -2, -L_ + 16.2, 45, 2, (.6, .6, .58))
+            for j in range(7): # janelas do castelo e da ponte
+                for q in range(6): a = -L_ + 11 + q * 2.2; y = 12.6 + j * 2.7; s.face('fundo', [(a, y, B_ + .06), (a + 1.1, y, B_ + .06), (a + 1.1, y + 1.0, B_ + .06), (a, y + 1.0, B_ + .06)], (.10, .13, .15))
+            s.face('fundo', [(-L_ + 8.6, 33, B_ + 2.06), (-L_ + 24.4, 33, B_ + 2.06), (-L_ + 24.4, 34.3, B_ + 2.06), (-L_ + 8.6, 34.3, B_ + 2.06)], (.09, .12, .14))
         # galpoes e silos vizinhos, atras dos muros
         G = [(-70, -34.6, -52, -20, 9, (.55, .57, .55)), (-74, -20, -36, 6, 9, (.46, .44, .40)), (-66, 12, -38, 40, 9.5, (.40, .47, .48)), (35, -22, 62, 6, 8.6, (.52, .54, .53)), (39, 12, 70, 44, 9.5, (.44, .42, .38)), (-24, 44, 8, 66, 9, (.50, .51, .49)), (16, 40, 46, 62, 10, (.42, .47, .49)), (-60, 52, -30, 80, 15, (.45, .45, .42))]
         for x0, z0, x1, z1, h, c in G:

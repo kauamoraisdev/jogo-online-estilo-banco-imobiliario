@@ -85,12 +85,28 @@ def assa(o, spp, imagem=None):
     else:
         me = o.data; at = me.color_attributes.get('saida') or me.color_attributes.new('saida', 'FLOAT_COLOR', 'CORNER'); me.color_attributes.active_color = at; b.target = 'VERTEX_COLORS'; bpy.ops.object.bake(type='DIFFUSE', pass_filter={'DIRECT', 'INDIRECT'}); at = me.color_attributes['saida']; r = np.empty(len(me.loops) * 4, 'f4'); at.data.foreach_get('color', r); r = r.reshape(-1, 4)
     print('  assado', o.name, spp, 'amostras', round(time.time() - t, 1), 's', flush=True); return r
+def amostras(P, N_, F):
+    """quadradinho de 0,6 mm por vertice, puxado para o meio das faces dele (ponta de barra enterrada em outra peca nao sai preta)"""
+    n = len(P); c = np.zeros((n, 3)); k = np.zeros(n); g = P[F].mean(1)
+    for i in range(3): np.add.at(c, F[:, i], g); np.add.at(k, F[:, i], 1)
+    N_ = N_ / np.linalg.norm(N_, axis=1, keepdims=True).clip(1e-6); d = c / k.clip(1)[:, None] - P; d[k == 0] = 0; d -= N_ * (d * N_).sum(1, keepdims=True); L_ = np.linalg.norm(d, axis=1, keepdims=True); d *= np.minimum(.35, .16 / L_.clip(1e-6)); Q_ = P + d + N_ * .003
+    u = np.cross(N_, np.where(np.abs(N_[:, 1:2]) < .9, [[0., 1, 0]], [[1., 0, 0]])); u /= np.linalg.norm(u, axis=1, keepdims=True).clip(1e-6); v = np.cross(N_, u); e = .0003
+    V = np.stack([Q_ - u * e - v * e, Q_ + u * e - v * e, Q_ + u * e + v * e, Q_ - u * e + v * e], 1).reshape(-1, 3); f = (np.array([[0, 1, 2], [0, 2, 3]])[None] + np.arange(n)[:, None, None] * 4).reshape(-1, 3); m = len(V); return objeto('amostras', [(V, np.repeat(N_, 4, 0), f, np.full((m, 3), .5), np.zeros((m, 2)), 'difuso')])
 def por_vertice(r, F, n): s = np.zeros((n, 3)); c = np.zeros(n); np.add.at(s, F.ravel(), r[:, :3]); np.add.at(c, F.ravel(), 1); return s / c.clip(1)[:, None]
 def oidn(a):
     h, w = a.shape[:2]; D = bpy.data.scenes.new('dn'); R = D.render; R.engine = 'CYCLES'; c = D.cycles; c.samples = 1; c.use_denoising = True; c.denoiser = 'OPENIMAGEDENOISE'; c.denoising_input_passes = 'RGB'; c.pixel_filter_type = 'BOX'; c.use_adaptive_sampling = False; c.max_bounces = 0; cam = bpy.data.cameras.new('c'); cam.type = 'ORTHO'; cam.ortho_scale = 1; co = bpy.data.objects.new('c', cam); co.location = (.5, .5 * h / w, 1); D.collection.objects.link(co); D.camera = co; R.resolution_x = w; R.resolution_y = h; R.resolution_percentage = 100; R.use_compositing = False
     im = bpy.data.images.new('dn_i', w, h, float_buffer=True); im.colorspace_settings.name = 'Non-Color'; b = np.ones((h, w, 4), 'f4'); b[..., :3] = a; im.pixels.foreach_set(b.ravel()); im.update(); m = bpy.data.materials.new('dn'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); i = t.nodes.new('ShaderNodeTexImage'); i.image = im; i.interpolation = 'Closest'; e = t.nodes.new('ShaderNodeEmission'); o = t.nodes.new('ShaderNodeOutputMaterial'); t.links.new(i.outputs[0], e.inputs[0]); t.links.new(e.outputs[0], o.inputs[0])
     me = bpy.data.meshes.new('p'); me.from_pydata([(0, 0, 0), (1, 0, 0), (1, h / w, 0), (0, h / w, 0)], [], [(0, 1, 2, 3)]); u = me.uv_layers.new(); [setattr(u.data[k], 'uv', v) for k, v in enumerate(((0, 0), (1, 0), (1, 1), (0, 1)))]; me.materials.append(m); D.collection.objects.link(bpy.data.objects.new('p', me)); f = TMP + '/dn.exr'; R.filepath = f; s = R.image_settings; s.file_format = 'OPEN_EXR'; s.color_mode = 'RGB'; s.color_depth = '32'
     bpy.ops.render.render(write_still=True, scene=D.name); r = bpy.data.images.load(f); q = np.empty(w * h * 4, 'f4'); r.pixels.foreach_get(q); bpy.data.images.remove(r); bpy.data.images.remove(im); bpy.data.scenes.remove(D); return q.reshape(h, w, 4)[..., :3].copy()
+def alisa(a, ident, raio=3, esp=1.7):
+    """bilateral em log, sem passar de uma ilha para outra: tira o granulado que o OIDN deixa nas ilhas pequenas e escuras; sombra nitida em lugar claro fica"""
+    lg = np.log(np.maximum(a, 1e-4)); m = lg.mean(-1); lu = a.mean(-1); sg = np.interp(nd.gaussian_filter(lu, 4), [.02, .10, .35], [.60, .32, .09]).astype('f4'); num = np.zeros_like(a); den = np.zeros(a.shape[:2], 'f4')
+    for _ in (0, 1):
+        num[:] = 0; den[:] = 0; m = nd.gaussian_filter(m, .6) if _ == 0 else np.log(np.maximum(sai, 1e-4)).mean(-1)
+        for dy in range(-raio, raio + 1):
+            for dx in range(-raio, raio + 1): v = lambda q: np.roll(q, (dy, dx), (0, 1)); w = (v(ident) == ident) * np.exp(-(dx * dx + dy * dy) / (2 * esp * esp) - .5 * ((v(m) - m) / sg) ** 2); num += v(a) * w[..., None]; den += w
+        sai = num / den[..., None]
+    return sai.astype('f4')
 def espalha(a, ok, n=6):
     """preenche texel invalido com o vizinho valido mais perto (na mesma ilha ou margem)"""
     i = nd.distance_transform_edt(~ok, return_distances=False, return_indices=True); return a[i[0], i[1]]
@@ -101,11 +117,21 @@ if 'lm' in ETAPAS:
         for m, n in (('sol', AM[0]), ('luz', AM[1]), ('dentro', 8), ('chuva', max(8, AM[0]))): modo(m); r[m] = assa(o, n, im)
         cob = r['luz'][..., 3] > .5; np.savez(f'{TMP}/lm_{k}.npz', sol=r['sol'][..., :3].astype('f2'), luz=r['luz'][..., :3].astype('f4'), dentro=r['dentro'][..., 1].astype('f2'), chuva=r['chuva'][..., 1].astype('f2'), cob=cob)
 if 'vl' in ETAPAS:
-    n = len(oVL.data.vertices); modo('sol'); a = por_vertice(assa(oVL, 32), F_VL, n); modo('luz'); b = por_vertice(assa(oVL, AM[2]), F_VL, n); np.savez(TMP + '/vl.npz', sol=a, luz=b)
+    oAM, F_AM = amostras(np.concatenate([p[0] for p in VL]), np.concatenate([p[1] for p in VL]), F_VL); n = len(oAM.data.vertices); r = lambda q: por_vertice(assa(oAM, q), F_AM, n).reshape(-1, 4, 3).mean(1); modo('sol'); a = r(16); modo('luz'); b = r(max(16, AM[2] // 5)); modo('dentro'); c = r(8); np.savez(TMP + '/vl.npz', sol=a, luz=b, dentro=c[:, 1]); bpy.data.objects.remove(oAM)
 if 'sondas' in ETAPAS:
     n = len(oSO.data.vertices); modo('sol'); a = por_vertice(assa(oSO, 64), F_SO, n); modo('luz'); b = por_vertice(assa(oSO, max(512, AM[2] * 2)), F_SO, n); modo('dentro'); c = por_vertice(assa(oSO, 64), F_SO, n); r = lambda x: x.reshape(7, len(PS), 4, 3).mean(2); np.savez(TMP + '/sondas.npz', sol=r(a), luz=r(b), dentro=r(c))
 if 'grava' in ETAPAS:
     sc = SOL_E / math.pi * SOL_COR; V = np.concatenate([p[0] for p in VL]); Nv = np.concatenate([p[1] for p in VL]); z = np.load(TMP + '/vl.npz'); ndl = (Nv @ L.SOL); vis = np.clip(z['sol'][:, 1] / sc[1] / np.maximum(ndl, .06), 0, 1) * (ndl > 0)
+    # vertice dentro de outra peca: pega a luz dos vizinhos da mesma malha; ilha toda enterrada pega o vertice valido mais perto
+    ok = z['dentro'] < .3; lu = z['luz'].copy(); ed_ = np.concatenate([F_VL[:, [0, 1]], F_VL[:, [1, 2]], F_VL[:, [2, 0]]]); ed_ = np.concatenate([ed_, ed_[:, ::-1]]); n_ruim = int((~ok).sum())
+    for _ in range(12):
+        e = ed_[ok[ed_[:, 1]] & ~ok[ed_[:, 0]]]
+        if not len(e): break
+        c = np.bincount(e[:, 0], minlength=len(V)); g = c > 0
+        for q in range(3): lu[g, q] = np.bincount(e[:, 0], lu[e[:, 1], q], len(V))[g] / c[g]
+        vis[g] = np.bincount(e[:, 0], vis[e[:, 1]], len(V))[g] / c[g] * (ndl[g] > 0); ok = ok | g
+    if (~ok).any(): from scipy.spatial import cKDTree; j = np.flatnonzero(ok)[cKDTree(V[ok]).query(V[~ok])[1]]; lu[~ok] = lu[j]; vis[~ok] = vis[j] * (ndl[~ok] > 0)
+    print('vertices dentro de solido', n_ruim, 'de', len(V)); z = dict(luz=lu)
     # media entre vertices na mesma posicao e normal parecida (tira ruido e escuro de encontro de pecas)
     ch = np.round(np.concatenate([V * 50, Nv * 2], 1)).astype(np.int64); _, inv = np.unique(ch, axis=0, return_inverse=True); inv = inv.ravel(); ct = np.bincount(inv); lz = np.stack([np.bincount(inv, z['luz'][:, c]) / ct for c in range(3)], -1)[inv]; vis = (np.bincount(inv, vis) / ct)[inv]; out = np.concatenate([np.sqrt(np.clip(abre(lz) / MAXL, 0, 1)), vis[:, None]], 1); k = 0
     for i, n in IV: np.save(f'{TMP}/vl_{i}.npy', out[k:k + n].astype('f4')); k += n
@@ -114,11 +140,11 @@ if 'grava' in ETAPAS:
     z = np.load(TMP + '/sondas.npz'); lz, so_, de = z['luz'], z['sol'][6][:, 1] / sc[1], z['dentro'][:6].mean((0, 2)); G3 = (len(GY), len(GZ), len(GX)); ruim = (de > .30).reshape(G3); ix = nd.distance_transform_edt(ruim, sampling=(9, 1, 1), return_distances=False, return_indices=True); arr = np.concatenate([np.sqrt(np.clip(abre(lz[:6]) / MAXL, 0, 1)).transpose(1, 0, 2).reshape(-1, 18), np.clip(so_, 0, 1)[:, None]], 1).reshape(*G3, 19)[ix[0], ix[1], ix[2]]
     json.dump(dict(leia='grade [y][z][x]; 19 bytes por sonda: 6 direcoes (+x -x +y -y +z -z) x RGB = raiz(irradiancia/pi / max)*255, depois sol 0..255. cor = max*(b/255)^2; multiplique por albedo', origem=[float(GX[0]), float(GY[0]), float(GZ[0])], passo=[2, 0, 2], alturas=GY.tolist(), n=[len(GX), len(GY), len(GZ)], max=MAXL, b64=base64.b64encode((arr * 255 + .5).astype('u1').tobytes()).decode()), open(SAI + '/sondas.json', 'w')); print('sondas', G3, 'dentro de solido', int(ruim.sum()))
     for k in (0, 1):
-        z = np.load(f'{TMP}/lm_{k}.npz'); cob = z['cob']; ok = cob & (z['dentro'] < .22); luz = z['luz'].astype('f4'); sol = z['sol'][..., 1].astype('f4') / sc[1]; chuva = z['chuva'].astype('f4'); Nm = np.zeros((TAM, TAM, 3), 'f4'); Pm = np.zeros((TAM, TAM, 3), 'f4')
+        z = np.load(f'{TMP}/lm_{k}.npz'); cob = z['cob']; ok = cob & (z['dentro'] < .22); luz = z['luz'].astype('f4'); sol = z['sol'][..., 1].astype('f4') / sc[1]; chuva = z['chuva'].astype('f4'); ident = np.zeros((TAM, TAM), 'i4'); Nm = np.zeros((TAM, TAM, 3), 'f4'); Pm = np.zeros((TAM, TAM, 3), 'f4')
         print('lm', k, 'cobertura', round(cob.mean(), 3), 'dentro', round((cob & ~ok).sum() / cob.sum(), 3)); reg = MP.pickle.load(open(TMP + '/ilhas.pkl', 'rb'))[k]
-        for x, y, w, h, o, du, dv, n in reg: J, I = np.meshgrid(np.arange(x, x + w) + .5, np.arange(y, y + h) + .5); Pm[y:y + h, x:x + w] = o + (J - x)[..., None] * du + (I - y)[..., None] * dv; Nm[y:y + h, x:x + w] = n
-        nl = Nm @ np.array(L.SOL, 'f4'); sol = np.where(nl > .01, np.clip(sol / np.maximum(nl, .04), 0, 1), 0); luz, sol, chuva = (espalha(q, ok) for q in (luz, sol, chuva)); luz = np.maximum(oidn(luz), 0) if 'cru' not in ARG else luz; sol = np.clip(oidn(np.repeat(sol[..., None], 3, -1))[..., 1], 0, 1); chuva = np.clip(oidn(np.repeat(chuva[..., None], 3, -1))[..., 1], 0, 1); longe = nd.distance_transform_edt(~cob) > 7
+        for x, y, w, h, o, du, dv, n in reg: J, I = np.meshgrid(np.arange(x, x + w) + .5, np.arange(y, y + h) + .5); Pm[y:y + h, x:x + w] = o + (J - x)[..., None] * du + (I - y)[..., None] * dv; Nm[y:y + h, x:x + w] = n; ident[y:y + h, x:x + w] = x + y * TAM + 1
+        nl = Nm @ np.array(L.SOL, 'f4'); sol = np.where(nl > .01, np.clip(sol / np.maximum(nl, .04), 0, 1), 0); luz, sol, chuva = (espalha(q, ok) for q in (luz, sol, chuva)); luz = alisa(np.maximum(oidn(luz), 0), ident) if 'cru' not in ARG else luz; sol = np.clip(oidn(np.repeat(sol[..., None], 3, -1))[..., 1], 0, 1); chuva = np.clip(oidn(np.repeat(chuva[..., None], 3, -1))[..., 1], 0, 1); longe = nd.distance_transform_edt(~cob) > 7
         # umidade: exposicao a chuva + baixadas do piso (ruido em posicao do mundo) ; sujeira: cantos escuros
         t = 1024; rn = lambda s, m, sem: ruido(t, m, sem, .9)[(Pm[..., 2] * s % t).astype(int), (Pm[..., 0] * s % t).astype(int)]; bx = rn(14, (2, 24), 71) * .72 + rn(37, (2, 60), 72) * .28; piso = (Nm[..., 1] > .9) & (Pm[..., 1] < .3); dentro = (Pm[..., 0] > -9.9) & (Pm[..., 0] < 19.9) & (Pm[..., 2] > 1.1) & (Pm[..., 2] < 19.9); gal = (Pm[..., 0] > -14) & (Pm[..., 0] < 20) & (Pm[..., 2] > -4.5) & (Pm[..., 2] < 1.1); ch = nd.gaussian_filter(chuva, 9 * TAM / 2048); poca = np.clip((bx - .58) / .14, 0, 1); um = np.where(piso, np.clip(ch * (.20 + .28 * np.clip((bx - .36) / .3, 0, 1) + .75 * poca) + np.where(dentro | gal, np.clip((bx - .72) * 3, 0, .6), 0), 0, 1), np.clip(ch * .45 + .25 * np.clip(chuva, 0, 1) * (Pm[..., 1] < 4), 0, .6)); L_ = luz.mean(-1); suj = np.clip(1 - L_ / nd.gaussian_filter(L_, 26).clip(1e-3), 0, 1); ms = np.dstack([um, suj, bx]); ms[longe] = .3
-        E = np.dstack([np.sqrt(np.clip(abre(luz) / MAXL, 0, 1)), sol]); E[longe] = [.3, .3, .3, .5]; print('  luz media', luz[ok].mean(0), 'p99', np.percentile(luz[ok], 99), 'sol', sol[ok].mean()); ktx(E, f'luz_{k}.ktx2', uastc=True, rdo=1.5); ktx(np.asarray(Image.fromarray((ms.clip(0, 1) * 255).astype('u1')).resize((1024, 1024), Image.BOX), 'f4') / 255, f'mascara_{k}.ktx2', ql=160)
+        E = np.dstack([np.sqrt(np.clip(abre(luz) / MAXL, 0, 1)), sol]); E[longe] = [.3, .3, .3, .5]; print('  luz media', luz[ok].mean(0), 'p99', np.percentile(luz[ok], 99), 'sol', sol[ok].mean()); ktx(E, f'luz_{k}.ktx2', uastc=True, rdo=6); ktx(np.asarray(Image.fromarray((ms.clip(0, 1) * 255).astype('u1')).resize((1024, 1024), Image.BOX), 'f4') / 255, f'mascara_{k}.ktx2', ql=160)
         Image.fromarray((np.clip(E[..., :3] * 1.0, 0, 1) * 255).astype('u1')).resize((1024, 1024), Image.BOX).save(f'{TMP}/luz_{k}.png'); Image.fromarray((sol * 255).astype('u1')).resize((1024, 1024), Image.BOX).save(f'{TMP}/sol_{k}.png'); Image.fromarray((ms.clip(0, 1) * 255).astype('u1')).resize((1024, 1024), Image.BOX).save(f'{TMP}/masc_{k}.png')
