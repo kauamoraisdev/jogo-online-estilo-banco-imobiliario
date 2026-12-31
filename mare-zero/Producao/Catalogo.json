@@ -1,0 +1,486 @@
+{
+  "versao": 1,
+  "estado": "especificacao_criativa",
+  "colecoes": [
+    {
+      "id": "MZ01",
+      "nome": "Maré de Vidro",
+      "material": "vidro marinho laminado sobre aço escovado, cabo azul profundo",
+      "paletas": [
+        "Original",
+        "verde-garrafa",
+        "âmbar"
+      ],
+      "grafismo": "faixas translúcidas estreitas junto às junções e marcas de profundidade no carregador",
+      "inspecao_faca": "a mão inclina a lâmina e uma linha de luz percorre as camadas, com um toque de vidro abafado",
+      "modo_leve": "a luz vira uma faixa pintada, sem refração",
+      "itens": [
+        {
+          "id": "MZ01-F",
+          "base": "Faca",
+          "modelo": "Faca de mergulho Prisma"
+        },
+        {
+          "id": "MZ01-A1",
+          "base": "Cais-9",
+          "modelo": "Cais-9 | Maré de Vidro"
+        },
+        {
+          "id": "MZ01-A2",
+          "base": "SMG Giro",
+          "modelo": "SMG Giro | Maré de Vidro"
+        },
+        {
+          "id": "MZ01-A3",
+          "base": "Serra-4",
+          "modelo": "Serra-4 | Maré de Vidro"
+        },
+        {
+          "id": "MZ01-A4",
+          "base": "Precisão Arco",
+          "modelo": "Precisão Arco | Maré de Vidro"
+        }
+      ]
+    },
+    {
+      "id": "MZ02",
+      "nome": "Carbono de Pista",
+      "material": "fibra de carbono acetinada, titânio preto e costura vermelha",
+      "paletas": [
+        "Original",
+        "gelo",
+        "mostarda"
+      ],
+      "grafismo": "trama diagonal, número de série recortado e filete de tinta junto ao guarda-mão",
+      "inspecao_faca": "as duas talas articuladas desenham um arco curto e assentam com dois cliques secos",
+      "modo_leve": "animação preservada, trama em textura única",
+      "itens": [
+        {
+          "id": "MZ02-F",
+          "base": "Faca",
+          "modelo": "Canivete borboleta Pódio"
+        },
+        {
+          "id": "MZ02-A1",
+          "base": "Lume-12",
+          "modelo": "Lume-12 | Carbono de Pista"
+        },
+        {
+          "id": "MZ02-A2",
+          "base": "Escopeta Duna",
+          "modelo": "Escopeta Duna | Carbono de Pista"
+        },
+        {
+          "id": "MZ02-A3",
+          "base": "Vetor-6",
+          "modelo": "Vetor-6 | Carbono de Pista"
+        },
+        {
+          "id": "MZ02-A4",
+          "base": "Precisão Vigia",
+          "modelo": "Precisão Vigia | Carbono de Pista"
+        }
+      ]
+    },
+    {
+      "id": "MZ03",
+      "nome": "Sal Negro",
+      "material": "aço azulado com gravação de ondas, anel de cerâmica fosca",
+      "paletas": [
+        "Original",
+        "cobre",
+        "pérola"
+      ],
+      "grafismo": "curvas batimétricas do porto cruzam o corpo sem atingir as miras",
+      "inspecao_faca": "o punho gira para enquadrar o anel e o relevo recebe luz lateral, com um roçar de luva",
+      "modo_leve": "ondas em mapa de cor e relevo leve",
+      "itens": [
+        {
+          "id": "MZ03-F",
+          "base": "Faca",
+          "modelo": "Karambit Ressaca"
+        },
+        {
+          "id": "MZ03-A1",
+          "base": "Orla-5",
+          "modelo": "Orla-5 | Sal Negro"
+        },
+        {
+          "id": "MZ03-A2",
+          "base": "SMG Riacho",
+          "modelo": "SMG Riacho | Sal Negro"
+        },
+        {
+          "id": "MZ03-A3",
+          "base": "Farol-8",
+          "modelo": "Farol-8 | Sal Negro"
+        },
+        {
+          "id": "MZ03-A4",
+          "base": "Apoio Mastro",
+          "modelo": "Apoio Mastro | Sal Negro"
+        }
+      ]
+    },
+    {
+      "id": "MZ04",
+      "nome": "Oficina 77",
+      "material": "alumínio usinado, borracha cinza e esmalte laranja gasto",
+      "paletas": [
+        "Original",
+        "oliva",
+        "azul de serviço"
+      ],
+      "grafismo": "peças numeradas, marcas de inspeção e tinta descascada só nas bordas de contato",
+      "inspecao_faca": "a mão aproxima o selo gravado e o polegar limpa uma mancha de graxa, com atrito de tecido",
+      "modo_leve": "mancha na textura e brilho fixo",
+      "itens": [
+        {
+          "id": "MZ04-F",
+          "base": "Faca",
+          "modelo": "Faca utilitária Torno"
+        },
+        {
+          "id": "MZ04-A1",
+          "base": "Cais-9",
+          "modelo": "Cais-9 | Oficina 77"
+        },
+        {
+          "id": "MZ04-A2",
+          "base": "Escopeta Duna",
+          "modelo": "Escopeta Duna | Oficina 77"
+        },
+        {
+          "id": "MZ04-A3",
+          "base": "Farol-8",
+          "modelo": "Farol-8 | Oficina 77"
+        },
+        {
+          "id": "MZ04-A4",
+          "base": "Precisão Arco",
+          "modelo": "Precisão Arco | Oficina 77"
+        }
+      ]
+    },
+    {
+      "id": "MZ05",
+      "nome": "Porcelana Azul",
+      "material": "cerâmica branca sobre estrutura metálica com padrões geométricos azul-cobalto",
+      "paletas": [
+        "Original",
+        "vinho",
+        "jade"
+      ],
+      "grafismo": "módulos de azulejaria autoral continuam entre a carcaça e o carregador",
+      "inspecao_faca": "uma rotação lenta alinha dois desenhos na tela, seguida pelo som curto de uma peça se acomodando",
+      "modo_leve": "atlas opaco com linhas largas legíveis",
+      "itens": [
+        {
+          "id": "MZ05-F",
+          "base": "Faca",
+          "modelo": "Adaga Azulejo"
+        },
+        {
+          "id": "MZ05-A1",
+          "base": "Lume-12",
+          "modelo": "Lume-12 | Porcelana Azul"
+        },
+        {
+          "id": "MZ05-A2",
+          "base": "SMG Riacho",
+          "modelo": "SMG Riacho | Porcelana Azul"
+        },
+        {
+          "id": "MZ05-A3",
+          "base": "Serra-4",
+          "modelo": "Serra-4 | Porcelana Azul"
+        },
+        {
+          "id": "MZ05-A4",
+          "base": "Precisão Vigia",
+          "modelo": "Precisão Vigia | Porcelana Azul"
+        }
+      ]
+    },
+    {
+      "id": "MZ06",
+      "nome": "Frente Fria",
+      "material": "aço jateado, cabo cinza glacial e polímero translúcido",
+      "paletas": [
+        "Original",
+        "lilás",
+        "grafite"
+      ],
+      "grafismo": "placas foscas com gravação de isóbaras e pequenos pontos de esmalte branco",
+      "inspecao_faca": "o reflexo difuso atravessa uma janela do cabo enquanto a luva desliza, com estalo suave",
+      "modo_leve": "janela opaca azul-clara e reflexo pré-calculado",
+      "itens": [
+        {
+          "id": "MZ06-F",
+          "base": "Faca",
+          "modelo": "Tanto Neve"
+        },
+        {
+          "id": "MZ06-A1",
+          "base": "Orla-5",
+          "modelo": "Orla-5 | Frente Fria"
+        },
+        {
+          "id": "MZ06-A2",
+          "base": "SMG Giro",
+          "modelo": "SMG Giro | Frente Fria"
+        },
+        {
+          "id": "MZ06-A3",
+          "base": "Vetor-6",
+          "modelo": "Vetor-6 | Frente Fria"
+        },
+        {
+          "id": "MZ06-A4",
+          "base": "Apoio Mastro",
+          "modelo": "Apoio Mastro | Frente Fria"
+        }
+      ]
+    },
+    {
+      "id": "MZ07",
+      "nome": "Cobre Vivo",
+      "material": "cobre oxidado nas bordas, latão polido e couro escuro",
+      "paletas": [
+        "Original",
+        "bronze naval",
+        "níquel"
+      ],
+      "grafismo": "trilhas de cobre em baixo-relevo contornam os encaixes e terminam em isoladores verdes",
+      "inspecao_faca": "um pequeno indicador mecânico oscila por inércia e volta ao centro com um tique",
+      "modo_leve": "ponteiro animado simples, sem luz dinâmica",
+      "itens": [
+        {
+          "id": "MZ07-F",
+          "base": "Faca",
+          "modelo": "Canivete de resgate Dínamo"
+        },
+        {
+          "id": "MZ07-A1",
+          "base": "Cais-9",
+          "modelo": "Cais-9 | Cobre Vivo"
+        },
+        {
+          "id": "MZ07-A2",
+          "base": "SMG Riacho",
+          "modelo": "SMG Riacho | Cobre Vivo"
+        },
+        {
+          "id": "MZ07-A3",
+          "base": "Vetor-6",
+          "modelo": "Vetor-6 | Cobre Vivo"
+        },
+        {
+          "id": "MZ07-A4",
+          "base": "Precisão Arco",
+          "modelo": "Precisão Arco | Cobre Vivo"
+        }
+      ]
+    },
+    {
+      "id": "MZ08",
+      "nome": "Noite de Chuva",
+      "material": "aço grafite molhado e faixa refletiva violeta estreita",
+      "paletas": [
+        "Original",
+        "âmbar",
+        "azul-piscina"
+      ],
+      "grafismo": "gotas acompanham o acabamento de pintura automotiva, com linhas de pista nas laterais",
+      "inspecao_faca": "uma gota desliza com a mudança de inclinação e a pulseira da luva range",
+      "modo_leve": "gotas imóveis na textura e faixa sem emissão",
+      "itens": [
+        {
+          "id": "MZ08-F",
+          "base": "Faca",
+          "modelo": "Baioneta Asfalto"
+        },
+        {
+          "id": "MZ08-A1",
+          "base": "Lume-12",
+          "modelo": "Lume-12 | Noite de Chuva"
+        },
+        {
+          "id": "MZ08-A2",
+          "base": "SMG Giro",
+          "modelo": "SMG Giro | Noite de Chuva"
+        },
+        {
+          "id": "MZ08-A3",
+          "base": "Farol-8",
+          "modelo": "Farol-8 | Noite de Chuva"
+        },
+        {
+          "id": "MZ08-A4",
+          "base": "Precisão Vigia",
+          "modelo": "Precisão Vigia | Noite de Chuva"
+        }
+      ]
+    },
+    {
+      "id": "MZ09",
+      "nome": "Carta Náutica",
+      "material": "madeira selada, latão e rosa dos ventos desenhada para o porto fictício",
+      "paletas": [
+        "Original",
+        "nogueira",
+        "ébano"
+      ],
+      "grafismo": "grave um trecho diferente do porto em cada arma para formar a carta ao reunir as quatro",
+      "inspecao_faca": "a mão enquadra uma pequena bússola decorativa que balança sem fornecer direção de jogo, com batida metálica",
+      "modo_leve": "mostrador ilustrado em vez de peça móvel",
+      "itens": [
+        {
+          "id": "MZ09-F",
+          "base": "Faca",
+          "modelo": "Faca de marinheiro Meridiano"
+        },
+        {
+          "id": "MZ09-A1",
+          "base": "Orla-5",
+          "modelo": "Orla-5 | Carta Náutica"
+        },
+        {
+          "id": "MZ09-A2",
+          "base": "Escopeta Duna",
+          "modelo": "Escopeta Duna | Carta Náutica"
+        },
+        {
+          "id": "MZ09-A3",
+          "base": "Serra-4",
+          "modelo": "Serra-4 | Carta Náutica"
+        },
+        {
+          "id": "MZ09-A4",
+          "base": "Apoio Mastro",
+          "modelo": "Apoio Mastro | Carta Náutica"
+        }
+      ]
+    },
+    {
+      "id": "MZ10",
+      "nome": "Eclipse Mineral",
+      "material": "pedra vulcânica polida no cabo, aço fumê e veios de resina dourada",
+      "paletas": [
+        "Original",
+        "prata",
+        "malaquita"
+      ],
+      "grafismo": "fissuras de resina atravessam placas escuras, com distribuição própria por arma",
+      "inspecao_faca": "uma faixa dourada se revela apenas contra a luz e termina num som grave de metal",
+      "modo_leve": "veios pintados com máscara simples",
+      "itens": [
+        {
+          "id": "MZ10-F",
+          "base": "Faca",
+          "modelo": "Kukri Caldeira"
+        },
+        {
+          "id": "MZ10-A1",
+          "base": "Cais-9",
+          "modelo": "Cais-9 | Eclipse Mineral"
+        },
+        {
+          "id": "MZ10-A2",
+          "base": "SMG Giro",
+          "modelo": "SMG Giro | Eclipse Mineral"
+        },
+        {
+          "id": "MZ10-A3",
+          "base": "Serra-4",
+          "modelo": "Serra-4 | Eclipse Mineral"
+        },
+        {
+          "id": "MZ10-A4",
+          "base": "Precisão Arco",
+          "modelo": "Precisão Arco | Eclipse Mineral"
+        }
+      ]
+    },
+    {
+      "id": "MZ11",
+      "nome": "Aeropostal",
+      "material": "alumínio claro, couro conhaque e tinta azul-marinho",
+      "paletas": [
+        "Original",
+        "bordô",
+        "creme"
+      ],
+      "grafismo": "rebites rasos, faixas de identificação e emblemas de uma companhia aérea fictícia",
+      "inspecao_faca": "a mão mostra uma plaqueta de bagagem que balança, desacelera e toca o cabo uma vez",
+      "modo_leve": "plaqueta fixa com sombra pintada",
+      "itens": [
+        {
+          "id": "MZ11-F",
+          "base": "Faca",
+          "modelo": "Faca de piloto Altímetro"
+        },
+        {
+          "id": "MZ11-A1",
+          "base": "Lume-12",
+          "modelo": "Lume-12 | Aeropostal"
+        },
+        {
+          "id": "MZ11-A2",
+          "base": "Escopeta Duna",
+          "modelo": "Escopeta Duna | Aeropostal"
+        },
+        {
+          "id": "MZ11-A3",
+          "base": "Vetor-6",
+          "modelo": "Vetor-6 | Aeropostal"
+        },
+        {
+          "id": "MZ11-A4",
+          "base": "Precisão Vigia",
+          "modelo": "Precisão Vigia | Aeropostal"
+        }
+      ]
+    },
+    {
+      "id": "MZ12",
+      "nome": "Sinal de Aurora",
+      "material": "titânio anodizado em petróleo, violeta e dourado, empunhadura de borracha preta",
+      "paletas": [
+        "Original",
+        "esmeralda",
+        "pôr do sol"
+      ],
+      "grafismo": "degradê de interferência com zonas neutras na mira e números discretos de lote",
+      "inspecao_faca": "a mudança de ângulo revela três tons em sequência e o fecho termina em clique curto",
+      "modo_leve": "degradê estático calibrado para manter o contraste",
+      "itens": [
+        {
+          "id": "MZ12-F",
+          "base": "Faca",
+          "modelo": "Faca dobrável Horizonte"
+        },
+        {
+          "id": "MZ12-A1",
+          "base": "Orla-5",
+          "modelo": "Orla-5 | Sinal de Aurora"
+        },
+        {
+          "id": "MZ12-A2",
+          "base": "SMG Riacho",
+          "modelo": "SMG Riacho | Sinal de Aurora"
+        },
+        {
+          "id": "MZ12-A3",
+          "base": "Farol-8",
+          "modelo": "Farol-8 | Sinal de Aurora"
+        },
+        {
+          "id": "MZ12-A4",
+          "base": "Apoio Mastro",
+          "modelo": "Apoio Mastro | Sinal de Aurora"
+        }
+      ]
+    }
+  ]
+}

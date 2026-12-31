@@ -1,0 +1,1 @@
+{"name":"Maré Zero","short_name":"Maré Zero","start_url":"./","scope":"./","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"landscape","background_color":"#0b0d0f","theme_color":"#0b0d0f","icons":[{"src":"icone.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]}
