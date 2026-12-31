@@ -24,7 +24,7 @@ const barra = document.querySelector('#carga i'), prog = v => barra.style.transf
 let ant = 0, acum = 0, par = 0;
 /* um passo do relogio fixo (config PASSO). Bots e granadas andam a cada 2 passos. */
 export function simula() {
-  J.t += PASSO; J.n = (J.n || 0) + 1; for (const a of J.atores.values()) a.ant0.copy(a.pos); passoJogador(PASSO); if ((par ^= 1)) { passoBots(PASSO * 2); passoCombate(PASSO * 2); } Partida.passo(PASSO);
+  J.t += PASSO; J.n = (J.n || 0) + 1; for (const a of J.atores.values()) a.ant0.copy(a.pos); if (J.eu) J.eu.quer = !!C.interage && J.eu.vivo; passoJogador(PASSO); if ((par ^= 1)) { passoBots(PASSO * 2); passoCombate(PASSO * 2); } Partida.passo(PASSO);
 }
 function quadro(t) {
   requestAnimationFrame(quadro); t /= 1000; const bruto = t - ant; if (bruto <= 0 || (J.op.fpsMax && bruto < 1 / J.op.fpsMax - .002)) return; ant = t; const dt = J.dt = Math.min(bruto, .1); J.quadro++; if (Render.perdeu) return; const p = parado();

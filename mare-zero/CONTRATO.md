@@ -50,3 +50,13 @@ Coordenadas: metros, Y para cima, frente do ator = -Z girado por `yaw`. `a.pos` 
 **carrega.js**: `gltf(url)`, `textura(url,{srgb,repete})`. Compressão: `node ferramentas/comprime.mjs` (leia o cabeçalho).
 Áreas de acerto = `partes(a)` em atores.js (cápsulas fixas por estado). O desenho do soldado tem que coincidir com elas.
 **mapa.json**: `{spawns:[[[x,y,z,yaw]...],[...]], sol:[x,y,z], menu:[x,y,z,yaw,pitch], reverb:[{min:[x,y,z],max:[x,y,z],tipo:'galpao'|'corredor'|'sala'|'rua'}], sons:[{p:[x,y,z],tipo:'zumbido'|'goteira'|'vento'|...}]}`. `colisao.glb`: malhas simples com nome começando pelo material.
+
+## Modos de partida (partida.js, intervencao.js: diretor)
+`Partida.comeca({modo, nivel, total, meta?, min?}, humanos)` · `Partida.reinicia()` · `Partida.encerra()`. Modos: `treino` (sem fim e sem relógio, `total` = 1 + bots), `equipes`, `todos`, `intervencao` (5v5). Duelo contra bot = `equipes` com `total: 2, meta: 10`.
+`Partida.fase`: `parada | contagem | compra | jogando | intervalo | fim`. Só em `jogando` há dano. Em `compra` ninguém anda nem atira, mas olha, troca e inspeciona. Em `intervalo` anda e olha.
+**Intervenção** = `Partida.int` (null nos outros modos): `rodada`, `atq` (time que ataca), `lado(a)` 0 ataque / 1 defesa, `fase` (`compra | acao | transmissao | intervalo | fim`), `resta(J.t)` segundos, `placar[time]`, `obj {k:'A'|'B', t0, t1}` transmissão ativa, `acao {id, tipo:'ativa'|'interrompe', obj, t0, t1}` barra de progresso (progresso = (J.t-t0)/(t1-t0)), `opcao(a)` o que o botão interagir faria agora (ou null: esconda o botão), `dec {time, lado, motivo}` + `MOTIVOS[motivo]` texto, `par` (par extra 1 a 3), `historico`, `vence` (time ou -1 = empate técnico).
+**Compra**: `Partida.compra(item)` e `Partida.compra(item, true)` (devolver) retornam null ou o texto do motivo. `Partida.int.pode(J.eu, item)` diz se o botão fica ativo. Itens: chaves de `ARMAS` com `custo` e `ECON.itens` (colete, capacete, frag, fumaca, luz). Carteira em `J.eu.grana`, `J.eu.compras`, `J.eu.kit` (posição 0 pode ser null), `J.eu.colete`, `J.eu.capacete`, `J.eu.granadas {frag,fumaca,luz}`. No convidado a resposta chega pela rede: atualize no evento `compra`, nunca antes.
+**Interagir**: segurar põe `C.interage`/`a.quer = true` (bots: `a.quer`). `Partida.ocupado(a)`: ativando ou interrompendo, sem andar nem atirar.
+Eventos: `rodada {fase, n, time?, lado?, motivo?, trocou?, extra?, vence?}` · `objetivo {id, tipo, obj, passo: 'comeca'|'para'|'ativou'}` · `compra {a, i?, v?, devolveu?}`.
+O dinheiro dos outros nunca chega ao celular do convidado: não tente mostrar o do adversário.
+Testes: `testes/rodada.mjs` (regras no Node, 1 s) e `testes/intervencao.mjs` (no jogo e em sala).

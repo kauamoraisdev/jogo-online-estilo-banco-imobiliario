@@ -12,9 +12,13 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | 12 armas em dados | diretor | implementado sem teste de equilíbrio |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
 | Sala por código até 8, troca de dono | diretor | testado localmente com 3 clientes |
+| Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente (`testes/rodada.mjs`); no jogo e em sala com 2 clientes (`testes/intervencao.mjs`), com 1 erro aberto: convidado nascer sem arma principal (depende de `atores.js`) |
 | HUD editável e perfis | mz-hud | planejado |
 | Treino, bots | mz-bots | planejado |
 | Telas e configurações | mz-menus | versão provisória |
 
+## Agora
+Rodada 1 em andamento: mz-mapa, mz-controles, mz-combate.
+
 ## Próximo passo
-Rodada 1: mz-mapa, mz-controles, mz-combate.
+Integrar a rodada 1, repetir `testes/intervencao.mjs` e abrir a rodada 2: mz-hud, mz-menus, mz-bots.
