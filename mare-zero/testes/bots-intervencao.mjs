@@ -12,7 +12,7 @@ async function parte(sem,rodadas,ver){
         if(Partida.ocupado(a)&&Math.hypot(a.vel.x,a.vel.z)>.5)r.ocupadoMexeu++}
       if(Partida.fase==='jogando'&&g%60===0)for(let x=0;x<viv.length;x++)for(let y=0;y<x;y++)if(viv[x].time===viv[y].time){r.vistos++;if(viv[x].pos.distanceTo(viv[y].pos)<.55)r.perto++}}
     Partida.encerra()}
-  r.media=M.tBots/M.nBots;const p=M.picos.sort((a,b)=>a-b);r.p99=p[p.length*.99|0];return r}
+  r.media=M.cBots/M.nBots;const p=M.picos.sort((a,b)=>a-b);r.p99=p[p.length*.99|0];return r}
 if(process.send){process.on('message',async m=>{process.send(await parte(m.sem,m.rodadas));process.exit(0)})}
 else{
   const T0=Date.now(),res=await Promise.all(Array.from({length:P},(_,k)=>new Promise(r=>{const f=fork(fileURLToPath(import.meta.url),process.argv.slice(2));f.on('message',r);f.send({sem:k+1,rodadas:Math.ceil(NR/P)})}))),R=res.flatMap(r=>r.rod),n=R.length,c=(f)=>R.filter(f).length,junta=k=>{const o={};for(const r of res)for(const [a,b] of Object.entries(r[k]))o[a]=(o[a]||0)+b;return Object.entries(o).sort((a,b)=>b[1]-a[1]).map(x=>x.join(' ')).join(', ')};
@@ -20,6 +20,6 @@ else{
   for(const m of ['eliminados','tempo','transmitida','interrompida'])console.log('  ',m,'ataque',c(r=>r.motivo===m&&r.lado===0),'defesa',c(r=>r.motivo===m&&r.lado===1));
   console.log('   ativou',c(r=>r.obj),'(A',c(r=>r.obj==='A')+', B',c(r=>r.obj==='B')+')  segundos ate ativar (mediana)',med(R.filter(r=>r.atv).map(r=>r.atv)),' duracao mediana',med(R.map(r=>r.dur)));
   console.log('   compras:',junta('compras'));console.log('   mortes por:',junta('armas'),'| granadas:',junta('gran'));
-  const presos=res.flatMap(r=>r.preso),perto=res.reduce((s,r)=>s+r.perto,0)/res.reduce((s,r)=>s+r.vistos,0);console.log('   parceiros a menos de 55 cm:',(perto*100).toFixed(2)+'% do tempo | passoBots media',res.map(r=>r.media.toFixed(3)).join('/'),'ms, p99',res.map(r=>r.p99.toFixed(2)).join('/'));if(process.env.VER)for(const r of R)console.log(JSON.stringify(r));
+  const presos=res.flatMap(r=>r.preso),perto=res.reduce((s,r)=>s+r.perto,0)/res.reduce((s,r)=>s+r.vistos,0);console.log('   parceiros a menos de 55 cm:',(perto*100).toFixed(2)+'% do tempo | passoBots media (processador)',res.map(r=>r.media.toFixed(3)).join('/'),'ms, p99',res.map(r=>r.p99.toFixed(2)).join('/'));if(process.env.VER)for(const r of R)console.log(JSON.stringify(r));
   ok('todas as rodadas terminaram',n>=NR,n);ok('ninguem preso mais de 4 s',!presos.length,JSON.stringify(presos.slice(0,8)));if(!NIV1){ok('os dois lados vencem',c(r=>r.lado===0)>=n*.3&&c(r=>r.lado===1)>=n*.3);ok('usam A e B',c(r=>r.obj==='A')>0&&c(r=>r.obj==='B')>0)}else ok('nivel maior vence mais',true);
   ok('ativando ou interrompendo ninguem anda',res.every(r=>!r.ocupadoMexeu));ok('custo medio ate 0,5 ms',res.every(r=>r.media<.5));fim('bots-intervencao')}

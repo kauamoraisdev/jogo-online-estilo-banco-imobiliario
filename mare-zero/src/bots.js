@@ -127,7 +127,7 @@ function podeJogar(a, i, tipo) { return !i.jog && a.estado === 'pronta' && temGr
 /* pede o arremesso. seguro = confere parceiros e a si mesmo */
 function joga(a, i, tipo, x, y, z) {
   const d = Math.hypot(x - a.pos.x, z - a.pos.z); if (d > 27 || d < (tipo === 'frag' ? 8 : 4.5)) return false;
-  if (tipo === 'luz') for (let k = 0; k < nV; k++) { const b = vivos[k]; if (b === a || inimigo(a, b)) continue; if (Math.hypot(b.pos.x - x, b.pos.z - z) < 10 && (b.tipo !== 'bot' || Math.abs(ang(rumo(b, x, z) - b.yaw)) < 1.2) && Mundo.visivel(olho(b, dA), dB.set(x, y + .4, z))) return false; }
+  if (tipo === 'luz') for (let k = 0; k < nV; k++) { const b = vivos[k]; if (b === a || inimigo(a, b)) continue; if (Math.hypot(b.pos.x - x, b.pos.z - z) < (b.tipo === 'bot' ? 14 : 18) && Math.abs(ang(rumo(b, x, z) - b.yaw)) < (b.tipo === 'bot' ? 2.2 - i.nv.esperto : 2) && Mundo.visivel(olho(b, dA), dB.set(x, y + .4, z))) return false; }
   if (!arco(a, tipo, x, y, z)) return false; i.jog = { tipo, yaw: arcoR.yaw, pitch: arcoR.pitch, t: J.t, foi: false, x, y, z }; i.tGran = J.t + entre(i, 6, 12); daEq(a).tGran = J.t + entre(i, 1.2, 2.5); return true;
 }
 /* ===== decisoes (algumas vezes por segundo) ===== */
@@ -230,7 +230,7 @@ function ataque(e, I) {
     let ocup = false; for (const a of bots) if (a.ia.jog) ocup = true; if (!corre && J.t - e.tEntra < 2.6) { if (e.fum < 2) for (const a of bots) { const i = a.ia; if (lutando(a) || i.jog) continue; if (e.fum < 2 && podeJogar(a, i, 'fumaca') && R(i) < i.nv.gran) { const r = tt.rotas[0][i.rota], v = r?.de, x = r?.expoe ?? tt.c, n = N(), f = entre(i, .35, .6); if (v && joga(a, i, 'fumaca', n.x[x] * (1 - f) + n.x[v.i] * f, n.y[x], n.z[x] * (1 - f) + n.z[v.i] * f)) { e.fum++; break; } } if (podeJogar(a, i, 'luz') && R(i) < i.nv.gran * .5) { const n = N(); if (joga(a, i, 'luz', n.x[tt.c], n.y[tt.c], n.z[tt.c])) { e.fum++; break; } } } return; } if (ocup && J.t - e.tEntra < 4) return; e.fase = 'entra'; e.tEntra = J.t; for (const a of bots) a.ia.ot = '';
   }
   /* entrar: um vai ativar, os outros tomam lugares que olham para as entradas da defesa */
-  if (J.t - e.tEntra < 12) clareia(e, k, 2); const mao = escolheMao(e, k, corre ? 0 : 5), outros = e.tmp || (e.tmp = []); outros.length = 0; for (const a of bots) if (a !== mao) outros.push(a); if (mao) { mao.ia.vgk = ''; manda(mao, 'ativa', posto(mao, k)); } if (resta < 9) for (const a of outros) manda(a, 'ativa', posto(a, k)); else distribui(e, outros, k, 1, 'cobre', 11);
+  const mao = escolheMao(e, k, corre ? 0 : 5), outros = e.tmp || (e.tmp = []); outros.length = 0; for (const a of bots) if (a !== mao) outros.push(a); if (mao) { mao.ia.vgk = ''; manda(mao, 'ativa', posto(mao, k)); } if (resta < 9) for (const a of outros) manda(a, 'ativa', posto(a, k)); else distribui(e, outros, k, 1, 'cobre', 11);
   /* travou nesse lado e ainda ha tempo: tenta o outro */
   if (!e.trocou && J.t - e.tEntra > 20 && resta > 44 && bots.length > 1 && e.amea[k] >= 2) { e.trocou = 1; e.k = k === 'A' ? 'B' : 'A'; if (!T(e.k)) e.k = k; e.fase = 'junta'; e.t0 = J.t - 20; e.ritmo = 0; for (const a of bots) { a.ia.ot = ''; a.ia.rota = Math.floor(R(e) * (T(e.k).rotas[0].length || 1)); } }
 }
@@ -242,7 +242,7 @@ function defesa(e, I) {
     /* junta quem esta vivo a uns 15 m e entra junto; nao espera se o tempo apertar */
     const pressa = resta < 17 || e.nIni === 0 || J.t - e.tEntra > 11; if (!pressa && perto < Math.min(bots.length, 3) && dmin > 9) { for (const a of bots) { const r = T(k).rotas[1]; if (a.ia.ot !== 'junta') { const q = r[a.ia.papel % (r.length || 1)]; manda(a, 'junta', lugarPerto(a, q ? q.entra : c, 5, 5), c); } } return; }
     if (e.fum < 1) for (const a of bots) if (!lutando(a) && podeJogar(a, a.ia, 'fumaca') && longe(a, c) < 20 && longe(a, c) > 6 && R(a.ia) < a.ia.nv.gran * .6) { if (joga(a, a.ia, 'fumaca', N().x[c], N().y[c], N().z[c])) { e.fum = 1; break; } }
-    if (resta > 11) clareia(e, k, 1); const mao = escolheMao(e, k, resta > 14 ? 4 : 0), outros = e.tmp || (e.tmp = []); outros.length = 0; for (const a of bots) if (a !== mao) outros.push(a); if (mao) { mao.ia.vgk = ''; manda(mao, 'interrompe', posto(mao, k)); } distribui(e, outros, k, 0, 'cobre', 11); return;
+    if (resta > 11) clareia(e, k, 2); const mao = escolheMao(e, k, resta > 14 ? 4 : 0), outros = e.tmp || (e.tmp = []); outros.length = 0; for (const a of bots) if (a !== mao) outros.push(a); if (mao) { mao.ia.vgk = ''; manda(mao, 'interrompe', posto(mao, k)); } distribui(e, outros, k, 0, 'cobre', 11); return;
   }
   /* guarda dividida; roda para onde houver sinal forte */
   for (const k in Mundo.tat) { const outro = k === 'A' ? 'B' : 'A'; if (!T(outro)) continue; const forte = e.amea[k] >= 2 || J.t - e.alerta[k] < 6 || (e.amea[k] >= 1 && (e.nIni <= 3 || J.t - e.t0 > 20)); if (forte && e.amea[outro] === 0) { let ficam = 0; for (const a of bots) { const i = a.ia; if (i.site !== k && !lutando(a)) { if (ficam < 1 && !i.meio && e.nIni > 1 && bots.length > 2) { ficam++; continue; } if (!i.tRoda) i.tRoda = J.t + entre(i, .3, 1.5) * (i.meio ? .4 : 1); if (J.t > i.tRoda) { i.site = k; i.ot = ''; i.tRoda = 0; } } } } }

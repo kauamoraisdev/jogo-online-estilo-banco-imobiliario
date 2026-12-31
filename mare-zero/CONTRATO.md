@@ -68,3 +68,6 @@ combate.js: `enxerga(a,b)` (parede e fumaça; use sempre este, nunca só `Mundo.
 atores.js: `protege`, `danoFinal`, `temGranada(a,tipo)`, `pedeGranada`, `munDe`, `capsulas`. Correndo, a cabeça avança 13 cm: a animação acompanha.
 config.js: `GRANADAS`, `MATERIAL`, `FILA`; por arma `ciclo`, `colete`, `fura`, `corpo`, `coice` (tranco só visual).
 Colisão do mapa: sólidos fechados, porque a grossura conta quando a bala atravessa.
+
+## Treino e Eco do Duelo (mz-bots)
+Contratos completos no topo de `src/treino.js` e `src/eco.js`. Treino: `Treino.lista`, `Treino.exercicio(id, {nivel, lugar, arma})` (abre o treino se preciso), `reinicia()`, `arma(k)`, `resumo()`, `marca(id,nivel)`, `frase(id,valor)`; para redesenhar basta ouvir `treino {tipo:'placar'}`. Eco: `Eco.ultimo`, `Eco.lista`, `Eco.livre`, `Eco.desenha(canvas, eco, t?)`, `Eco.toca(canvas, eco, o)` → `{para()}`, `Eco.podeRepetir(eco)`, `Eco.repete(eco)`; mostre `eco.dica` pronta. Marca de bala: pule os acertos com `h.placa` (a placa se mexe).

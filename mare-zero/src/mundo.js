@@ -46,7 +46,12 @@ export const Mundo = {
   nasceEm: null, // treino.js troca os lugares: (time) => [x,y,z,yaw] ou null
   spawn(time, atores) { // o ponto do time mais longe dos inimigos; sem times, qualquer lugar espalhado do mapa que ninguem esteja vendo
     const t = this.nasceEm?.(time, atores); if (t) return t; let l = time < 0 || this.dados.spawns.length < 2 ? this.dados.spawns.flat() : this.dados.spawns[time]; if (time < 0 && this.interesse?.length) l = l.concat(this.interesse.map(i => [this.N.x[i], this.N.y[i], this.N.z[i], this.rumoAberto(i)])); let m = l[0], mv = -1e9;
-    for (const s of l) { let d = 99, visto = 0; for (const a of atores) if (a.vivo) { const e = Math.hypot(a.pos.x - s[0], a.pos.z - s[2]); d = Math.min(d, time >= 0 && a.time === time ? e * 4 + 3 : e); if (time < 0 && e < 45 && this.visivel(tq.set(a.pos.x, a.pos.y + 1.6, a.pos.z), tu.set(s[0], s[1] + 1.4, s[2]))) visto = 14; } d = Math.min(d, 40) - visto + Math.random() * 6; if (d > mv) { mv = d; m = s; } } return m;
+    /* sorteio de quem nasce (a mesma conta de atores.js), nunca Math.random: efeitos visuais tambem usam Math.random e mudariam o lugar.
+       Um sorteio so por nascimento, espalhado pelos lugares: o tamanho da lista (muda com o modo) nao mexe no resto da partida */
+    let quem = null, x = 0, n = 0; for (const a of J.atores.values()) if (!atores.includes(a)) { quem = a; break; }
+    if (quem?.rs) { x = quem.rs; x ^= x << 13; x ^= x >>> 17; x ^= x << 5; quem.rs = x = x >>> 0 || 1; } else x = Math.random() * 4294967296 >>> 0;
+    const sorte = () => { let h = x ^ Math.imul(++n, 0x9E3779B1); h = Math.imul(h ^ h >>> 15, 0x85EBCA6B); h = Math.imul(h ^ h >>> 13, 0xC2B2AE35); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+    for (const s of l) { let d = 99, visto = 0; for (const a of atores) if (a.vivo) { const e = Math.hypot(a.pos.x - s[0], a.pos.z - s[2]); d = Math.min(d, time >= 0 && a.time === time ? e * 4 + 3 : e); if (time < 0 && e < 45 && this.visivel(tq.set(a.pos.x, a.pos.y + 1.6, a.pos.z), tu.set(s[0], s[1] + 1.4, s[2]))) visto = 14; } d = Math.min(d, 40) - visto + sorte() * 6; if (d > mv) { mv = d; m = s; } } return m;
   },
   rumoAberto(i) { let m = 0, v = -1; for (let k = 0; k < 8; k++) if (this.N.ab[i * 8 + k] > v) { v = this.N.ab[i * 8 + k]; m = k; } return Math.atan2(-DX[m], -DZ[m]); },
   /* ===== navegacao (mz-bots) =====

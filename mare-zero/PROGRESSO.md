@@ -20,15 +20,20 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Teclado, mouse e controle Bluetooth | mz-controles | implementado sem teste |
 | Colete, fumaça e clarão como regra (bots, mira e radar respeitam) | mz-combate, diretor | testado localmente (`testes/colete.mjs`, `testes/fumaca.mjs`); fumaça ainda sem desenho e sem som |
 | HUD editável e perfis | mz-hud | em andamento |
-| Treino, bots | mz-bots | planejado |
+| Bots: visão, som, cobertura, granadas, compra e objetivo | mz-bots | testado localmente, bot x bot (`testes/bots-*.mjs`): ninguém preso, ataque vence 54% no médio, 53% no difícil e 65% no fácil |
+| Treino: 4 exercícios, placar, melhor marca, reiniciar | mz-bots | testado localmente (`testes/treino.mjs`); falta entrada no menu |
+| Eco do Duelo (replay dos últimos 6 s e dica) | mz-bots | testado localmente; falta tela no menu |
 | Telas e configurações | mz-menus | versão provisória |
 
 ## Agora
-Em andamento: mz-mapa (arte e luz), mz-hud, mz-bots (bots, treino, Eco do Duelo).
+Em andamento: mz-mapa (arte e luz), mz-hud (fechamento), mz-arte-armas (Prisma, Cais-9, Serra-4, mãos, depois o resto do arsenal).
 
 ## Próximo passo
-Abrir mz-menus quando a mz-hud entregar; depois M1B.
+Abrir mz-menus quando a mz-hud entregar (falta entrada do treino e tela do Eco). Depois mz-arte-corpo, mz-efeitos, mz-som, mz-arte-luz.
 
 ## A decidir depois de testar no celular
 - Serra-4 contra colete cheio passa da meta de 0,40 s de longe (0,42 s a 45 m; 0,50 s a 70 m).
 - Atirar logo ao nascer acaba com a proteção de quem nasceu.
+- Nível fácil favorece o ataque (65%); quatro ajustes tentados não mudaram acima do acaso.
+- Montar a navegação leva 0,5 a 1,2 s aqui: guardar pronta no arquivo do mapa (mz-desempenho).
+- Picos de `passoBots` (99% até 3 a 7 ms) sem causa provada: medir em celular.
