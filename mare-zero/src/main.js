@@ -19,7 +19,10 @@ import { Som } from './som.js';
 import { Ambiente } from './ambiente.js';
 import { Rede } from './rede.js';
 import { Desempenho } from './desempenho.js';
-import { passoHud } from './hud.js';
+import * as Hud from './hud.js';
+import { Treino } from './treino.js';
+import { Eco } from './eco.js';
+const { passoHud } = Hud;
 import { inicio, solo, entra, parado } from './menu.js';
 const barra = document.querySelector('#carga i'), prog = v => barra.style.transform = 'scaleX(' + Math.min(1, v) + ')';
 let ant = 0, acum = 0, par = 0;
@@ -37,6 +40,6 @@ setInterval(() => { if (document.hidden && J.online && J.fase === 'jogo') { cons
 async function abre() {
   try { await Render.inicia(); prog(.05); await Mundo.carrega(v => prog(.05 + v * .55)); J.cena.add(Mundo.grupo); await Render.ambiente(); await Luz.inicia(); prog(.65); await Promise.all([Corpo.inicia(), Arma1p.inicia(), Efeitos.inicia(), Som.inicia(), Ambiente.inicia()].map(p => p.then(() => prog(.65 + (abre.n = (abre.n || 0) + 1) * .06)))); Desempenho.inicia(); await J.render.compileAsync?.(J.cena, J.camera).catch(() => {}); prog(1); }
   catch (e) { console.error(e); document.querySelector('#carga p').textContent = 'Não deu para abrir neste aparelho: ' + e.message; return; }
-  inicio(); requestAnimationFrame(t => { ant = t / 1000; quadro(t + 16); }); const c = document.querySelector('#carga'); c.style.opacity = 0; setTimeout(() => c.remove(), 600); if (J.q.has('sala')) entra(J.q.get('sala')); else if (J.q.has('solo')) solo(); window.MZ = { J, E, Partida, Rede, Mundo, Render, Corpo, Arma1p, Efeitos, Som, Ambiente, Desempenho, Luz, Mapa, simula, C, Combate, Bots }; document.documentElement.dataset.pronto = 1;
+  inicio(); requestAnimationFrame(t => { ant = t / 1000; quadro(t + 16); }); const c = document.querySelector('#carga'); c.style.opacity = 0; setTimeout(() => c.remove(), 600); if (J.q.has('sala')) entra(J.q.get('sala')); else if (J.q.has('solo')) solo(); window.MZ = { J, E, Partida, Rede, Mundo, Render, Corpo, Arma1p, Efeitos, Som, Ambiente, Desempenho, Luz, Mapa, simula, C, Combate, Bots, Hud, Treino, Eco }; document.documentElement.dataset.pronto = 1;
 }
 abre();
