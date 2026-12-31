@@ -33,7 +33,7 @@ export function simula() {
 function quadro(t) {
   requestAnimationFrame(quadro); t /= 1000; const bruto = t - ant; if (bruto <= 0 || (J.op.fpsMax && bruto < 1 / J.op.fpsMax - .002)) return; ant = t; const dt = J.dt = Math.min(bruto, .1); J.quadro++; if (Render.perdeu) return; const p = parado();
   if (!p) { lePassos(); if (J.fase === 'jogo') { olhar(dt); acum = Math.min(acum + dt, .1); while (acum >= PASSO) { acum -= PASSO; simula(); } const f = acum / PASSO; Rede.passo(dt); for (const a of J.atores.values()) a.tipo === 'remoto' || a.pos.distanceToSquared(a.ant0) > 1 ? a.vis.copy(a.pos) : a.vis.lerpVectors(a.ant0, a.pos, f); passoCamera(dt); } else { J.t += dt; camMenu(J.t); Rede.passo(dt); } Corpo.passo(dt); Arma1p.passo(dt); Efeitos.passo(dt); }
-  Som.passo(dt); Ambiente.passo(dt); passoHud(dt); Luz.passo(dt); Mapa.passo(dt); Render.passo(dt); Desempenho.passo(bruto); Render.desenha();
+  Som.passo(dt); Ambiente.passo(dt); passoHud(dt); Luz.passo(dt); Mapa.passo(dt); Render.passo(dt); Desempenho.passo(bruto); J.palco ? J.palco(dt) : Render.desenha();
 }
 /* se a aba ficar escondida o dono da sala continua mandando estado (o navegador deixa 1x por segundo) */
 setInterval(() => { if (document.hidden && J.online && J.fase === 'jogo') { const n = performance.now() / 1000; let k = Math.min(20, Math.floor((n - (J.oculto || n)) / .05)); J.oculto = n; k *= 6; while (k-- > 0) simula(); Rede.passo(.05); } else J.oculto = performance.now() / 1000; }, 500);

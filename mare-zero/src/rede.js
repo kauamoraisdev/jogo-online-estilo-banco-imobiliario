@@ -1,7 +1,7 @@
 /* Sala online ate 8. Um celular (dono) manda na partida; os outros falam direto com ele por WebRTC. Se a operadora nao deixar ligar direto, vai pelo correio (MQTT), com menos quadros.
    Se o dono sair ou congelar, o proximo da lista assume sozinho. Cada celular decide o proprio movimento e os proprios acertos. */
 import { E, J, V, ang, mix, lim, rnd } from './base.js';
-import { ARMAS } from './config.js';
+import { ARMAS, PRIMARIAS, SECUNDARIAS } from './config.js';
 import { Correio } from './mqtt.js';
 import { Partida } from './partida.js';
 import { novoAtor, tiraAtor, nasce, passos, troca } from './atores.js';
@@ -12,7 +12,7 @@ const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.
 const estado = a => [a.id, r2(a.pos.x), r2(a.pos.y), r2(a.pos.z), Math.round(ang(a.yaw + a.recY) * 1000), Math.round((a.pitch + a.recP) * 1000), (a.vivo ? 1 : 0) | (a.agachado ? 2 : 0) | (a.mirando ? 4 : 0) | (a.chao ? 8 : 0) | (a.estado === 'recarregando' ? 16 : 0) | (a.corre ? 32 : 0) | (a.quer ? 64 : 0) | (a.silencio ? 128 : 0), KA.indexOf(a.arma), Math.round(a.vida)];
 export const Rede = {
   eu: null, sala: null, cod: null, correio: null, pares: new Map(), papel: null, tE: 0, tQ: 0, tS: 0, visto: 0, ping: 0,
-  meu() { return { id: this.eu, nome: limpaNome(J.op.nome) || 'Jogador', kit: J.op.arma1 }; },
+  meu() { return { id: this.eu, nome: limpaNome(J.op.nome) || 'Jogador', kit: PRIMARIAS.includes(J.op.arma1) ? J.op.arma1 : 'serra4', kit2: SECUNDARIAS.includes(J.op.arma2) ? J.op.arma2 : 'cais9' }; },
   liga(c) { this.sai(); this.eu = this.eu || cod(2) + Math.random().toString(36).slice(2, 6); this.cod = c; J.online = true; const co = this.correio = new Correio('marezero/1/' + c + '/', this.eu, (t, o, de) => { if (this.correio === co) this.carta(t, o, de); }, l => { if (this.correio === co) E.emit('rede', { ligado: l }); }); /* carta atrasada de uma sala que ja deixei nao conta */ this.correio.escuta('s'); this.correio.escuta(this.eu); this.visto = agora(); },
   cria(cfg) { this.liga(cod(4)); this.papel = 'dono'; J.dono = true; this.sala = { ep: 1, dono: this.eu, cfg, fase: 'espera', gente: [this.meu()] }; this.publica(); return this.cod; },
   entra(c) { this.liga(c.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4)); this.papel = 'convidado'; J.dono = false; this.tEntrou = agora(); },
@@ -45,7 +45,7 @@ export const Rede = {
     if (!this.correio) return;
     const p = this.pares.get(de); if (p) p.visto = agora(); if (de === this.sala?.dono) this.visto = agora(); const a = J.atores.get(o.id);
     if (this.papel === 'dono') switch (o.k) {
-      case 'oi': { const s = this.sala, i = s.gente.findIndex(g => g.id === de), g = { id: de, nome: limpaNome(o.g.nome) || 'Jogador', kit: o.g.kit in ARMAS ? o.g.kit : 'serra4' }; if (s.fora?.includes(de)) return this.correio.manda(de, { k: 'fora' }); if (i < 0 && s.gente.length >= 10) return this.correio.manda(de, { k: 'cheia' }); if (i < 0) s.gente.push(g); else s.gente[i] = { ...s.gente[i], ...g }; if (!this.pares.has(de)) this.pares.set(de, { id: de, visto: agora(), buf: [], of: 1e9 }); this.publica(); if (s.fase === 'jogo') this.poeNaPartida(g); break; }
+      case 'oi': { const s = this.sala, i = s.gente.findIndex(g => g.id === de), g = { id: de, nome: limpaNome(o.g.nome) || 'Jogador', kit: PRIMARIAS.includes(o.g.kit) ? o.g.kit : 'serra4', kit2: SECUNDARIAS.includes(o.g.kit2) ? o.g.kit2 : 'cais9' }; if (s.fora?.includes(de)) return this.correio.manda(de, { k: 'fora' }); if (i < 0 && s.gente.length >= 10) return this.correio.manda(de, { k: 'cheia' }); if (i < 0) s.gente.push(g); else s.gente[i] = { ...s.gente[i], ...g }; if (!this.pares.has(de)) this.pares.set(de, { id: de, visto: agora(), buf: [], of: 1e9 }); this.publica(); if (s.fase === 'jogo') this.poeNaPartida(g); break; }
       case 'tchau': this.saiu(de); break;
       case 'tm': if (o.t === 0 || o.t === 1 || o.t === null) this.poeTime(de, o.t); break;
       case 'u': { const b = J.atores.get(de); if (b) { this.guarda(b, o.e, o.t); b.quer = !!(o.e[6] & 64) && !!(o.e[6] & 1); } break; }
@@ -53,7 +53,7 @@ export const Rede = {
       case 'h': { const b = J.atores.get(o.id), at = J.atores.get(de); if (b && at && Partida.fase === 'jogando' && J.t >= b.prote && o.d > 0 && o.d < 400) Partida.fere(b, o.d, at, o.arma, o.parte, V(...o.dir)); break; }
       case 'g': { const b = J.atores.get(de), tp = o.tp || 'frag'; if (!b?.vivo || !(b.granadas?.[tp] > 0)) break; b.granadas[tp]--; this.visual(o, de); this.todos({ ...o, id: de }, false, de); break; }
       case 't': case 'f': case 'w': this.visual(o, de); this.todos({ ...o, id: de }, false, de); break;
-      case 'kit': { const b = J.atores.get(de), g = this.sala.gente.find(x => x.id === de); if (o.a in ARMAS) { if (b) b.kit[0] = o.a; if (g) g.kit = o.a; } break; }
+      case 'kit': { const b = J.atores.get(de), g = this.sala.gente.find(x => x.id === de); const v = SECUNDARIAS.includes(o.a) ? 1 : 0; if (v || PRIMARIAS.includes(o.a)) { if (b && !Partida.int) b.kit[v] = o.a; if (g) g[v ? 'kit2' : 'kit'] = o.a; } break; }
       case 'pi': this.para(de, { k: 'po', t: o.t }, true); break;
     } else switch (o.k) {
       case 'fora': if (de === this.sala?.dono || !this.sala) { this.sai(); Partida.fase !== 'parada' && Partida.encerra(); E.emit('removido', {}); } break;
@@ -74,9 +74,9 @@ export const Rede = {
   },
   saiu(id) { const s = this.sala; s.gente = s.gente.filter(g => g.id !== id); this.pares.get(id)?.pc?.close(); this.pares.delete(id); if (J.atores.has(id)) { E.emit('saiu', { nome: J.atores.get(id).nome }); tiraAtor(id); Partida.completa(); this.mandaQuadro(); } this.publica(); },
   /* ---- partida ---- */
-  comeca() { const s = this.sala, tm = this.times(); s.fase = 'jogo'; J.dono = true; Partida.comeca(s.cfg, s.gente.map(g => ({ id: g.id, nome: g.nome, time: tm.get(g.id), eu: g.id === this.eu, kit: [g.kit || 'serra4', 'cais9', 'faca'] }))); this.publica(); this.mandaIni(); },
+  comeca() { const s = this.sala, tm = this.times(); s.fase = 'jogo'; J.dono = true; Partida.comeca(s.cfg, s.gente.map(g => ({ id: g.id, nome: g.nome, time: tm.get(g.id), eu: g.id === this.eu, kit: [g.kit || 'serra4', g.kit2 || 'cais9', 'faca'] }))); this.publica(); this.mandaIni(); },
   mandaIni(so) { const o = { k: 'ini', p: { modo: Partida.modo, meta: Partida.meta, nivel: Partida.nivel, total: Partida.total, resta: Partida.resta, conta: Partida.conta }, q: this.tabela(), r: [...J.atores.values()].filter(a => a.vivo).map(a => [a.id, [a.pos.x, a.pos.y, a.pos.z, a.yaw]]) }; so ? this.para(so, o) : this.todos(o); if (so) this.para(so, { k: 'p', f: Partida.fase, conta: Partida.conta }); },
-  poeNaPartida(g) { if (!J.atores.has(g.id)) { const a = novoAtor(g.id, g.nome, -1, 'remoto'); a.time = -1; if (Partida.times()) { const n = [0, 0]; for (const b of J.atores.values()) if (b !== a && b.tipo !== 'bot') n[b.time]++; a.time = (g.time === 0 || g.time === 1) && n[g.time] < 5 ? g.time : n[0] <= n[1] ? 0 : 1; const bot = [...J.atores.values()].find(b => b.tipo === 'bot' && b.time === a.time); if (bot && J.atores.size > Partida.total) tiraAtor(bot.id); } a.kit = [g.kit, 'cais9', 'faca']; Partida.completa(); Partida.int ? Partida.int.entrou(a) : Partida.poe(a); this.mandaQuadro(); } this.mandaIni(g.id); if (Partida.int) { this.para(g.id, { k: 'rd', e: Partida.int.foto(J.t) }); this.bolsa(J.atores.get(g.id)); } },
+  poeNaPartida(g) { if (!J.atores.has(g.id)) { const a = novoAtor(g.id, g.nome, -1, 'remoto'); a.time = -1; if (Partida.times()) { const n = [0, 0]; for (const b of J.atores.values()) if (b !== a && b.tipo !== 'bot') n[b.time]++; a.time = (g.time === 0 || g.time === 1) && n[g.time] < 5 ? g.time : n[0] <= n[1] ? 0 : 1; const bot = [...J.atores.values()].find(b => b.tipo === 'bot' && b.time === a.time); if (bot && J.atores.size > Partida.total) tiraAtor(bot.id); } a.kit = [g.kit, g.kit2 || 'cais9', 'faca']; Partida.completa(); Partida.int ? Partida.int.entrou(a) : Partida.poe(a); this.mandaQuadro(); } this.mandaIni(g.id); if (Partida.int) { this.para(g.id, { k: 'rd', e: Partida.int.foto(J.t) }); this.bolsa(J.atores.get(g.id)); } },
   volta() { if (this.papel !== 'dono') return; this.sala.fase = 'espera'; Partida.encerra(); this.todos({ k: 'p', f: 'parada', conta: 0 }); this.publica(); },
   tabela() { return { pl: Partida.placar, l: [...J.atores.values()].map(a => [a.id, a.nome, a.time, a.tipo === 'bot' ? 1 : 0, a.kills, a.mortes, a.assist, a.kit[0]]) }; },
   mandaQuadro() { this.tQ = agora(); this.todos({ k: 'q', q: this.tabela() }); },
@@ -93,7 +93,7 @@ export const Rede = {
   passo(dt) {
     if (!this.correio) return; const t = agora(), s = this.sala;
     if (this.papel === 'dono') { if (t - this.tS > 4) this.publica(); for (const g of [...s.gente]) if (g.id !== this.eu) { const p = this.pares.get(g.id); if (p && t - p.visto > 14) this.saiu(g.id); } }
-    else { if (!s) { if (t - this.tEntrou > 9 && !this.avisou) { this.avisou = true; E.emit('aviso-sala', this.correio.ligado ? 'Não achei essa sala. Confira o código.' : 'Sem internet para achar a sala.'); } return; } if (!s.gente.some(g => g.id === this.eu) || (s.fase === 'jogo' && !J.eu)) this.oi(); if (t - (this.tPi || 0) > 2) { this.tPi = t; this.para(s.dono, { k: 'pi', t }, true); } const vivos = s.gente.filter(g => g.id !== s.dono), i = vivos.findIndex(g => g.id === this.eu); if (i >= 0 && t - this.visto > 6 + i * 2.5) this.assume(); }
+    else { if (!s) { if (t - this.tEntrou > 9 && !this.avisou) { this.avisou = true; E.emit('aviso-sala', this.correio.ligado ? 'Não achei essa sala. Confira o código.' : 'Sem internet para achar a sala.'); } return; } const nela = s.gente.some(g => g.id === this.eu); if (!nela && t - this.tEntrou > 12 && !this.avisou) { this.avisou = true; E.emit('aviso-sala', 'Essa sala não responde mais. Peça um código novo.'); } if (!nela || (s.fase === 'jogo' && !J.eu)) this.oi(); if (t - (this.tPi || 0) > 2) { this.tPi = t; this.para(s.dono, { k: 'pi', t }, true); } const vivos = s.gente.filter(g => g.id !== s.dono), i = vivos.findIndex(g => g.id === this.eu); if (i >= 0 && (this.correio.ligado || this.visto < 0) && t - this.visto > 6 + i * 2.5) this.assume(); }
     if (!s || s.fase !== 'jogo' || Partida.fase === 'parada') return;
     for (const a of J.atores.values()) if (a.tipo === 'remoto') this.mexe(a, dt, t);
     if (t - this.tE > 1 / (this.papel === 'dono' ? 15 : 20)) { this.tE = t; if (this.papel === 'dono') { this.todos({ k: 's', t, f: Partida.fase, r: Math.round(Partida.resta * 10) / 10, a: [...J.atores.values()].map(a => a.tipo === 'remoto' && a.cru ? [a.id, ...a.cru.slice(1, 6), (a.cru[6] & ~1) | (a.vivo ? 1 : 0), a.cru[7], Math.round(a.vida)] : estado(a)) }, true); if (t - this.tQ > 4) { this.mandaQuadro(); if (Partida.int) this.todos({ k: 'rd', e: Partida.int.foto(J.t) }); } } else if (J.eu) this.para(s.dono, { k: 'u', t, e: estado(J.eu) }, true); }
@@ -107,7 +107,7 @@ export const Rede = {
   evento(k, a, x) { this.ev(k === 'g' ? { k, p: x.p.toArray().map(v => +v.toFixed(2)), v: x.v.toArray().map(v => +v.toFixed(2)), tp: x.tipo, tt: x.t } : { k, ...x }, a); },
   ev(o, a) { if (!this.sala || a.tipo === 'remoto') return; if (this.papel === 'dono') this.todos({ ...o, id: a.id }); else this.para(this.sala.dono, o); },
   acerto(a, b, d, arma, parte, dir) { if (this.sala) this.para(this.sala.dono, { k: 'h', id: b.id, d: Math.round(d), arma, parte, dir: dir.toArray().map(v => +v.toFixed(2)) }); },
-  kit(k) { const g = this.sala?.gente.find(x => x.id === this.eu); if (g) g.kit = k; if (this.papel === 'dono') this.publica(); else if (this.sala) this.para(this.sala.dono, { k: 'kit', a: k }); }
+  kit(k) { const g = this.sala?.gente.find(x => x.id === this.eu); if (g) g[ARMAS[k]?.classe === 'pistola' ? 'kit2' : 'kit'] = k; if (this.papel === 'dono') this.publica(); else if (this.sala) this.para(this.sala.dono, { k: 'kit', a: k }); }
 };
 ligaRede(Rede);
 const dono = () => Rede.papel === 'dono' && Rede.sala?.fase === 'jogo', ar = d => d && d.toArray().map(v => +v.toFixed(2));
@@ -119,4 +119,4 @@ const rodada = () => dono() && Partida.int && Rede.todos({ k: 'rd', e: Partida.i
 E.on('rodada', d => { rodada(); if (dono() && d.fase !== 'acao') for (const a of J.atores.values()) Rede.bolsa(a); }); E.on('objetivo', rodada); E.on('compra', d => dono() && d.a.tipo === 'remoto' && Rede.bolsa(d.a, d.v == null ? 0 : d.v + 1)); E.on('morte', d => dono() && Partida.int && d.por && Rede.trocado(d.por)); E.on('dano', d => dono() && Partida.int && Rede.trocado(d.a));
 E.on('pede-compra', d => Rede.papel === 'convidado' && Rede.sala && Rede.para(Rede.sala.dono, { k: 'co', i: d.i, d: d.devolve ? 1 : 0 }));
 E.on('recarga', x => x.a.tipo !== 'remoto' && Rede.ev({ k: 'w', r: x.dur, s: x.seca }, x.a));
-addEventListener('pagehide', () => { if (Rede.sala && !window.MZ_TESTE) { if (Rede.papel === 'dono') Rede.todos({ k: 'tchau' }); else Rede.para(Rede.sala.dono, { k: 'tchau' }); } });
+addEventListener('pagehide', () => { if (Rede.sala && !window.MZ_TESTE) { if (Rede.papel === 'dono') { if (Rede.sala.gente.length < 2) Rede.correio.apaga('s'); else Rede.todos({ k: 'tchau' }); } else Rede.para(Rede.sala.dono, { k: 'tchau' }); } });
