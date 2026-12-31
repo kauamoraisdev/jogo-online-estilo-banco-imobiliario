@@ -1,0 +1,2 @@
+import {nav,abre} from './ajuda.mjs';const S=process.env.SAIDA||'/tmp/claude-0/s/402155607738/scratchpad/';const b=await nav();const L=[[390,844,'pe'],[568,320,'se'],[932,430,'pm'],[1180,820,'ipad']];
+await Promise.all(L.map(async([w,h,n])=>{const {pg,erros}=await abre(b,{w,h,url:'?q=baixa&blocos&solo'});await pg.waitForTimeout(6000);await pg.screenshot({path:S+'tam-'+n+'.png'});console.log(n,erros.filter(x=>!/parallel|mapa/.test(x)))}));await b.close();

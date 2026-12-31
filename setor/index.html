@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Último Setor</title>
+<meta name="description" content="Jogo de tiro em primeira pessoa para celular. Até 8 amigos na mesma sala.">
+<meta name="theme-color" content="#0b0d0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Último Setor">
+<link rel="manifest" href="app.webmanifest"><link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone.png">
+<link rel="preload" href="fontes/bc600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="ui.css?v=1">
+</head>
+<body>
+<div id="app">
+  <canvas id="tela"></canvas>
+  <div id="hud" hidden>
+    <div id="luneta" hidden></div><div id="sangue"></div>
+    <div id="mira"><i></i><i></i><i></i><i></i><b></b></div><div id="acerto"><i></i><i></i><i></i><i></i></div><div id="rumos"></div>
+    <canvas id="radar" width="220" height="220"></canvas>
+    <div id="topo"><b class="t0">0</b><span id="tempo">0:00</span><b class="t1">0</b></div>
+    <div id="mortes"></div><div id="aviso"></div><div id="abate"></div>
+    <div id="vida"><svg viewBox="0 0 24 24"><path d="M10 3h4v7h7v4h-7v7h-4v-7H3v-4h7z"/></svg><b>100</b><span><i></i></span></div>
+    <div id="arma"><small></small><b>30</b><em>/ 90</em></div>
+    <div id="alav"><i></i></div>
+    <button data-b="pausa" class="bt fino" aria-label="Pausar"><svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z"/></svg></button>
+    <button data-b="placar" class="bt fino" aria-label="Placar"><svg viewBox="0 0 24 24"><path d="M4 20V10h4v10zM10 20V4h4v16zM16 20v-7h4v7z"/></svg></button>
+    <button data-b="atira2" class="bt" aria-label="Atirar"><svg viewBox="0 0 24 24"><use href="#i-bala"/></svg></button>
+    <button data-b="atira" class="bt gr" aria-label="Atirar"><svg viewBox="0 0 24 24"><g id="i-bala"><path d="M9 21h6v-9c0-4-1.6-7.4-3-9-1.400 1.600-3 5-3 9zM9 18h6"/></g></svg></button>
+    <button data-b="mira" class="bt" aria-label="Mirar"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg></button>
+    <button data-b="recarrega" class="bt" aria-label="Recarregar"><svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/></svg></button>
+    <button data-b="pula" class="bt" aria-label="Pular"><svg viewBox="0 0 24 24"><path d="M12 20V6M6 11l6-6 6 6"/></svg></button>
+    <button data-b="agacha" class="bt" aria-label="Agachar"><svg viewBox="0 0 24 24"><path d="M12 4v11M6 11l6 6 6-6M5 21h14"/></svg></button>
+    <button data-b="granada" class="bt" aria-label="Granada"><svg viewBox="0 0 24 24"><circle cx="12" cy="14.500" r="6"/><path d="M10 8.500V5h4v3.500M14 5h4l1.500 4"/></svg><em>1</em></button>
+    <div id="troca"><button data-b="arma0"></button><button data-b="arma1"></button><button data-b="arma2"></button></div>
+    <div id="morto" hidden><p></p><b></b><span></span></div>
+    <div id="conta" hidden></div>
+    <div id="placar" hidden></div>
+  </div>
+  <div id="menu"></div>
+  <div id="carga"><h1>Último Setor</h1><div><i></i></div><p>Carregando</p></div>
+</div>
+<div id="vire" hidden><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3"/><path d="M22 37h4"/></svg><b>Vire o celular</b><p>O jogo só funciona na horizontal.</p><button>Já virei</button></div>
+<script type="module" src="jogo.js?v=1"></script>
+</body>
+</html>
