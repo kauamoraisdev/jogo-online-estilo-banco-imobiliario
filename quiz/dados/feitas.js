@@ -106,7 +106,7 @@ historia: `1|Em que ano o Brasil declarou a independência?|1822|1500|1889|1808
 2|O apartheid foi um regime de qual país?|África do Sul|Angola|Zimbábue|Nigéria
 3|Que escrita era usada pelos sumérios?|Cuneiforme|Hieroglífica|Alfabeto grego|Runas
 2|Que objeto permitiu decifrar os hieróglifos?|Pedra de Roseta|Código de Hamurabi|Papiro de Ebers|Manto de Turim
-3|Que código antigo tinha a regra do olho por olho?|Código de Hamurabi|Lei das Doze Tábuas|Magna Carta|Código de Justiniano
+3|Que código antigo tinha a regra do olho por olho?|Código de Hamurabi|Código de Napoleão|Magna Carta|Código de Justiniano
 1|Como se chamavam os guerreiros do Japão feudal?|Samurais|Vikings|Gladiadores|Cossacos
 1|Que povo navegador do norte da Europa usava navios chamados drakkars?|Vikings|Celtas|Gregos|Fenícios
 2|Onde lutavam os gladiadores em Roma?|Coliseu|Panteão|Fórum|Circo Máximo
@@ -288,7 +288,7 @@ arte: `1|Quem pintou a Mona Lisa?|Leonardo da Vinci|Michelangelo|Van Gogh|Picass
 2|Salvador Dalí era de que movimento?|Surrealismo|Cubismo|Impressionismo|Pop art
 2|Andy Warhol é ligado a que movimento?|Pop art|Cubismo|Dadaísmo|Barroco
 3|Que movimento artístico tem o nome tirado de um quadro de Monet?|Impressionismo|Expressionismo|Surrealismo|Fauvismo
-3|Quem fez a escultura "Davi", de mármore, em Florença?|Michelangelo|Donatello|Bernini|Rodin
+3|Quem fez a escultura "Davi", de mármore, em Florença?|Michelangelo|Canova|Bernini|Rodin
 2|Que instrumento tem teclas pretas e brancas?|Piano|Violoncelo|Trompete|Clarinete
 1|Quantas notas musicais existem de dó a si, sem contar sustenidos?|7|8|5|12
 2|Quem compôs "As Quatro Estações"?|Vivaldi|Mozart|Bach|Beethoven
@@ -333,7 +333,7 @@ entretenimento: `1|Quem é o melhor amigo do Harry Potter?|Rony Weasley|Draco Ma
 1|Que peixe o pai procura no filme da Pixar?|Nemo|Dory|Marlin|Bruce
 1|Como se chama o caubói de "Toy Story"?|Woody|Buzz|Andy|Rex
 1|Em "Frozen", como se chama o boneco de neve?|Olaf|Sven|Kristoff|Hans
-1|Quem apresentou o "Programa Silvio Santos" por décadas?|Silvio Santos|Gugu|Faustão|Chacrinha
+1|Que apresentador tinha o bordão "Quem quer dinheiro?"?|Silvio Santos|Gugu|Faustão|Chacrinha
 1|Em que filme brasileiro aparece o Capitão Nascimento?|Tropa de Elite|Cidade de Deus|Carandiru|Central do Brasil
 1|Que cantora brasileira é conhecida como Rainha dos Baixinhos?|Xuxa|Angélica|Eliana|Mara Maravilha
 1|Em "Shrek", qual é o melhor amigo do ogro?|Burro|Gato de Botas|Biscoito|Lorde Farquaad
@@ -382,7 +382,7 @@ gerais: `1|Quantos dias tem uma semana?|7|5|6|8
 1|Que estação vem depois do inverno?|Primavera|Verão|Outono|Nenhuma
 1|Que fruta é a base do vinho?|Uva|Maçã|Morango|Cereja
 1|Do que é feito o pão francês, principalmente?|Farinha de trigo|Farinha de milho|Arroz|Mandioca
-1|De que animal vem o presunto?|Porco|Boi|Frango|Peru
+1|De que animal vem o presunto?|Porco|Boi|Carneiro|Cabra
 1|Em que mês é o Natal?|Dezembro|Novembro|Janeiro|Outubro
 1|Que número vem depois de 999?|1000|9910|1001|990
 1|Qual é o contrário de "generoso"?|Avarento|Bondoso|Valente|Alegre
@@ -406,7 +406,7 @@ gerais: `1|Quantos dias tem uma semana?|7|5|6|8
 2|Que lado do navio é o bombordo?|Esquerdo|Direito|A frente|O fundo
 3|Que lado do navio é o estibordo?|Direito|Esquerdo|A frente|O fundo
 2|Que signo é de quem nasce em 1º de janeiro?|Capricórnio|Aquário|Sagitário|Peixes
-2|Que signo é representado pelo leão?|Leão|Áries|Touro|Virgem
+2|Que signo é representado por um carneiro?|Áries|Leão|Touro|Capricórnio
 2|Que signo é representado por uma balança?|Libra|Virgem|Gêmeos|Aquário
 2|Que pedra preciosa é verde?|Esmeralda|Rubi|Safira|Ametista
 2|Que pedra preciosa é vermelha?|Rubi|Esmeralda|Topázio|Água-marinha
@@ -419,7 +419,7 @@ gerais: `1|Quantos dias tem uma semana?|7|5|6|8
 2|Que monstro grego tinha cobras no lugar do cabelo?|Medusa|Minotauro|Cérbero|Hidra
 2|Quem é o deus nórdico do trovão?|Thor|Odin|Loki|Freyr
 2|Que personagem do folclore tem uma perna só?|Saci|Curupira|Boitatá|Boto
-2|Que personagem do folclore tem os pés virados para trás?|Curupira|Saci|Lobisomem|Caipora
+2|Que personagem do folclore tem os pés virados para trás?|Curupira|Saci|Lobisomem|Iara
 2|Que animal do folclore amazônico vira homem nas festas?|Boto|Jacaré|Onça|Sucuri
 2|Quantos naipes tem um baralho?|4|2|3|5
 2|Que naipe tem o símbolo de um trevo?|Paus|Ouros|Espadas|Copas
