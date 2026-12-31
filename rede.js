@@ -41,7 +41,7 @@
     linhas: [], ligado: false,
     /* papel: 'dono' escuta acoes, 'jogador' escuta o estado */
     entra(cod, papel, aoReceber, aoMudar) {
-      this.sai(); this.base = 'quebroupagou/2/' + cod; this.topico = this.base + (papel === 'dono' ? '/+' : '/s'); this.recebe = aoReceber; this.aoMudar = aoMudar;
+      this.sai(); this.base = (window.QP_BASE || 'quebroupagou/2/') + cod; this.topico = this.base + (papel === 'dono' ? '/+' : '/s'); this.recebe = aoReceber; this.aoMudar = aoMudar;
       this.linhas = SERVIDORES.map(u => new Linha(u, this)); this.t = setInterval(() => this.linhas.forEach(l => l.bate()), 20000);
     },
     mudou() { const l = this.linhas.some(x => x.pronta); const novo = l !== this.ligado; this.ligado = l; this.aoMudar?.(l, novo); },

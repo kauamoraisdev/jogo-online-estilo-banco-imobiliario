@@ -16,3 +16,4 @@ Abra o link no Safari, toque em Compartilhar e em Adicionar à Tela de Início. 
 - `docs/`: regras pesquisadas e o contrato entre as partes
 - `gera_previa.py`: junta tudo em um arquivo para jogar sozinho
 - `outros-jogos/`: Estourou! e Infiltrado
+- `quiz/`: Sabe ou Chuta?, jogo de perguntas para até 8 pessoas (perguntas em `quiz/dados/`)
