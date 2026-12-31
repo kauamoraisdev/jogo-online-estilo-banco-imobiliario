@@ -23,8 +23,9 @@ const fogo = await d.botao('atira'), mira = await d.botao('mira'), agacha = awai
   /* 5. cancelar */
   await d.desce(3, ...fogo); await esp(pg); await d.cancela(); await esp(pg); f = await est(pg); P.ok('toque cancelado: nada preso', solto(f) && !f.dedos); }
 /* 6. cinco dedos */
-{ await d.desce(1, .2, .6); await d.move(1, .32, .6); await d.desce(2, .55, .3); await d.desce(3, ...fogo); await d.desce(4, ...agacha); await d.desce(5, ...mira); const y0 = (await est(pg)).yaw; await d.move(2, .65, .3); await esp(pg, 4); let e = await est(pg); P.ok('5 dedos ao mesmo tempo', e.dedos === 5 && e.x > .9 && e.atira && e.agacha && e.mira && e.yaw < y0 - .05);
-  await d.sobe(1); await esp(pg); e = await est(pg); P.ok('soltou a alavanca no meio: para de andar e o resto fica', !e.x && e.atira && e.dedos === 4); await d.sobe(3); await d.sobe(5); await d.sobe(4); await d.sobe(2); await esp(pg); e = await est(pg); P.ok('soltou todos: tiro parado, alternados continuam', !e.dedos && !e.atira && e.agacha && e.mira && !e.ap);
+{ await pg.evaluate(() => { const a = MZ.J.eu; a.mun[a.arma].pente = 400; }); /* pente nao acaba no meio: recarregar sozinho desliga a mira, e isso e regra, nao dedo perdido */
+  await d.desce(1, .2, .6); await d.move(1, .32, .6); await d.desce(2, .55, .3); await d.desce(3, ...fogo); await d.desce(4, ...agacha); await d.desce(5, ...mira); const y0 = (await est(pg)).yaw; await d.move(2, .65, .3); await esp(pg, 4); let e = await est(pg); P.ok('5 dedos ao mesmo tempo', e.dedos === 5 && e.x > .9 && e.atira && e.agacha && e.mira && e.yaw < y0 - .05, JSON.stringify(e));
+  await d.sobe(1); await esp(pg); e = await est(pg); P.ok('soltou a alavanca no meio: para de andar e o resto fica', !e.x && e.atira && e.dedos === 4); await d.sobe(3); await d.sobe(5); await d.sobe(4); await d.sobe(2); await esp(pg); e = await est(pg); P.ok('soltou todos: tiro parado, alternados continuam', !e.dedos && !e.atira && e.agacha && e.mira && !e.ap, JSON.stringify(e));
   await d.desce(4, ...agacha); await d.sobe(4); await d.desce(5, ...mira); await d.sobe(5); await esp(pg); P.ok('tocar de novo desliga', solto(await est(pg))); }
 /* 7. suspender com dedo apertado */
 { const segura3 = async () => { await d.desce(1, .2, .6); await d.move(1, .2, .3); await d.desce(3, ...fogo); await d.desce(5, ...mira); await esp(pg); return est(pg); };
