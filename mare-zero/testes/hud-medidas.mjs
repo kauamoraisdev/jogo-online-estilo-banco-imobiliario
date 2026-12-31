@@ -1,6 +1,6 @@
 /* HUD em 6 telas x 5 modelos: texto cortado, botao fora da area segura, botao em cima de botao ou de informacao, 44 pontos de dedo. Tambem a loja, o placar e todas as janelas do editor em cada tela. */
 import { nav, abre } from './ajuda.mjs'; import { TELAS, tela, limpa, CONFERE } from './hud-ajuda.mjs'; import { placar } from './controles-dedos.mjs';
-const b = await nav(), R = placar(), t0 = Date.now(), sel = (process.env.T || '').split(',').filter(Boolean);
+const b = await nav(), R = placar(), t0 = Date.now(), sel = (process.env.TELA || '').split(',').filter(Boolean);
 const mete = l => l.length ? l.slice(0, 6).join(' | ') : '';
 async function grupo(nomes) {
   const { pg, erros } = await abre(b, { w: 640, h: 360, url: '?q=economico', op: { nome: 'Você' } }); await pg.evaluate(CONFERE);

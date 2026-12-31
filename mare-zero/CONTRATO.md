@@ -71,3 +71,6 @@ Colisão do mapa: sólidos fechados, porque a grossura conta quando a bala atrav
 
 ## Treino e Eco do Duelo (mz-bots)
 Contratos completos no topo de `src/treino.js` e `src/eco.js`. Treino: `Treino.lista`, `Treino.exercicio(id, {nivel, lugar, arma})` (abre o treino se preciso), `reinicia()`, `arma(k)`, `resumo()`, `marca(id,nivel)`, `frase(id,valor)`; para redesenhar basta ouvir `treino {tipo:'placar'}`. Eco: `Eco.ultimo`, `Eco.lista`, `Eco.livre`, `Eco.desenha(canvas, eco, t?)`, `Eco.toca(canvas, eco, o)` → `{para()}`, `Eco.podeRepetir(eco)`, `Eco.repete(eco)`; mostre `eco.dica` pronta. Marca de bala: pule os acertos com `h.placa` (a placa se mexe).
+
+## HUD (mz-hud)
+`src/hud.js` (mostraHud, tabela, aviso, anuncia, passoHud), `src/hud-compra.js`, `src/hud-icones.js` (desenhos próprios `ico(nome)`; `toca(el, f)`: use em todo botão que abre ou fecha janela, para o toque não vazar), `src/hud-editor.js`: `abreEditor(voltar)` funciona no menu e na pausa, esconde o #menu e chama `voltar()` ao fechar; `fechaEditor()` para o botão voltar do Android. Mudou `J.op.*`: `salvaOp()`.

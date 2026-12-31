@@ -25,14 +25,15 @@ export const ITENS = {
   interage: { nome: 'Ativar e interromper', b: 'interage', w: 64, h: 64, r: 1, t: 1, ess: 1 }, inspeciona: { nome: 'Inspecionar arma', b: 'inspeciona', w: 40, h: 40, r: 1, t: 1 }, troca: { nome: 'Próxima arma', b: 'troca', w: 46, h: 46, r: 1, t: 1 },
   armas: { nome: 'Armas', w: 242, h: 38, t: 1, ess: 1, min: 78 }, voz: { nome: 'Falar', b: 'voz', w: 44, h: 44, r: 1, t: 1, so: () => !!J.temVoz }, marca: { nome: 'Marcar para o time', b: 'marca', w: 44, h: 44, r: 1, t: 1, so: () => !!J.temMarca },
   placar: { nome: 'Placar', b: 'placar', w: 36, h: 36, r: 1, t: 1 }, pausa: { nome: 'Pausar e sair', b: 'pausa', w: 36, h: 36, r: 1, t: 1, ess: 1 }, alavanca: { nome: 'Alavanca (descanso)', w: 116, h: 116, r: 1 },
-  radar: { nome: 'Radar', w: 104, h: 104, r: 1 }, vida: { nome: 'Vida e colete', w: 124, h: 30 }, municao: { nome: 'Munição', w: 112, h: 34 }, topo: { nome: 'Placar e relógio', w: 206, h: 66 }, mortes: { nome: 'Lista de abates', w: 236, h: 92 }, compra: { nome: 'Abrir a compra', w: 150, h: 44, t: 1 }
+  radar: { nome: 'Radar', w: 104, h: 104, r: 1 }, vida: { nome: 'Vida e colete', w: 124, h: 30 }, municao: { nome: 'Munição', w: 112, h: 34 }, topo: { nome: 'Placar e relógio', w: 206, h: 66 }, mortes: { nome: 'Abates e resumo do treino', w: 236, h: 92 }, compra: { nome: 'Abrir a compra', w: 150, h: 44, t: 1 },
+  reinicia: { nome: 'Reiniciar treino', w: 36, h: 36, r: 1, t: 1 }
 };
 export const ORDEM = Object.keys(ITENS), existe = id => !ITENS[id].so || ITENS[id].so();
 /* ===== modelos: [ancora, x, y, tamanho, visivel] em du ===== */
 const N = 1, F = 0, BASE = {
   atira: ['db', 112, 108, 1, N], atira2: ['eb', 46, 238, 1, F], mira: ['db', 40, 158, 1, N], pula: ['db', 36, 84, 1, N], agacha: ['db', 79, 33, 1, N], silencio: ['eb', 214, 36, 1, N], recarrega: ['db', 152, 35, 1, N], granada: ['db', 194, 92, 1, N], granadas: ['db', 194, 147, 1, N],
   interage: ['db', 270, 150, 1, N], inspeciona: ['db', 226, 34, 1, F], troca: ['eb', 214, 104, 1, F], armas: ['cb', 0, 33, 1, N], voz: ['eb', 114, 212, 1, N], marca: ['db', 36, 224, 1, N], placar: ['da', 98, 32, 1, N], pausa: ['da', 32, 32, 1, N], alavanca: ['eb', 112, 116, 1, N],
-  radar: ['ea', 64, 64, 1, N], vida: ['cb', -68, 72, 1, N], municao: ['cb', 73, 72, 1, N], topo: ['ca', 0, 40, 1, N], mortes: ['da', 128, 112, 1, N], compra: ['cb', 0, 130, 1, N]
+  radar: ['ea', 64, 64, 1, N], vida: ['cb', -68, 72, 1, N], municao: ['cb', 73, 72, 1, N], topo: ['ca', 0, 40, 1, N], mortes: ['da', 128, 112, 1, N], compra: ['cb', 0, 130, 1, N], reinicia: ['ea', 262, 31, 1, N]
 };
 const MOD = {
   2: {}, canhoto: {},
