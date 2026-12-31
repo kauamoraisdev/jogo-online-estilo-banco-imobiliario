@@ -7,7 +7,7 @@ t=open('tela.js').read()
 for a,b in [("`img/${n}.webp`","ARQ[`img/${n}.webp`]"),('src="tabuleiro.webp"','src="${ARQ[\'tabuleiro.webp\']}"'),("src: 'tabuleiro.webp'","src: ARQ['tabuleiro.webp']"),("fetch('tabuleiro.json').then(r => r.json())","Promise.resolve(ARQ_TAB)")]:
     assert t.count(a)==1,(a,t.count(a)); t=t.replace(a,b)
 css=re.sub(r'url\((fontes/[^)]+)\)',lambda m:'url(%s)'%uri(m[1],'font/woff2'),open('tela.css').read())
-h=open('index.html').read()
+h=open('index.html').read().replace('?v=2','')
 h=re.sub(r'<link rel="(apple-touch-icon|manifest|preload|icon)"[^>]*>\n?','',h)
 h=h.replace('<link rel="stylesheet" href="anim.css"><link rel="stylesheet" href="tela.css">','<style>'+open('anim.css').read()+css+'</style>')
 J={n:(t if n=='tela' else open(n+'.js').read()) for n in ['motor','som','anim','rede','tela']}
