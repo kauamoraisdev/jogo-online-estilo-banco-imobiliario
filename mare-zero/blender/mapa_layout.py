@@ -4,9 +4,10 @@ PATIO A ao norte (-12..22, -24..-4.5), GALERIA no meio (-14..20, -4.5..1, piso d
 import math, random
 import numpy as np
 from mapa_base import Cena, BR, norm
+from mapa_arte import *
 pi = math.pi
 CLASSE = {'piso': 'LM', 'piso_of': 'LM', 'concreto': 'LM', 'reboco': 'LM', 'telha': 'LM', 'cont': 'LM', 'chapa': 'LM', 'xadrez': 'LM', 'madeira': 'LM', 'persiana': 'LM', 'areia': 'LM', 'translucida': 'LM',
-          'aco': 'VL', 'galv': 'VL', 'grade': 'VL', 'cabo': 'VL', 'lona': 'VL', 'vidro': 'VL', 'props': 'VL', 'luz': 'VL', 'fundo': 'VL', 'agua': 'VL'}
+          'aco': 'VL', 'galv': 'VL', 'grade': 'VL', 'cabo': 'VL', 'lona': 'VL', 'vidro': 'VL', 'props': 'VL', 'luz': 'VL', 'fundo': 'VL', 'agua': 'VL', 'madeirav': 'VL', 'concretov': 'VL'}
 # tintas (sRGB 0..1)
 PET = (.10, .30, .36); GRAF = (.24, .26, .28); BRAN = (.86, .86, .82); AMA = (.90, .64, .10); GALV = (.72, .74, .75); OXI = (.42, .22, .13); VERM = (.55, .13, .09); AZUL = (.16, .30, .46); CINZ = (.55, .57, .57)
 SOL = norm([.41, .40, -.80])
@@ -53,7 +54,7 @@ def conteiner_vazado(s, x, z, giro=0, cor=AMA):
                 # folha da porta aberta, encostada por fora
                 a, b = sorted((sz * (A + .04), sz * (A + .1))); c, d = sorted((sx * (L - .05), sx * (L - 1.2))); s.caixa('chapa', c, .16, a, d, H - .12, b, tinta=cor, w=.1, dens=16)
                 for k in (.35, .85): s.cil('galv', (sx * (L - k), .2, sz * (A + .125)), (sx * (L - k), H - .16, sz * (A + .125)), .022, seg=6, tinta=(.62, .63, .63), anel=2)
-        s.caixa('madeira', -L, .02, -A + .1, L, .12, A - .1, faces='yYxX', tinta=(.62, .52, .42), dens=20); s.colcaixa('madeira', -L, -.1, -A, L, .1, A)
+        s.caixa('madeira', -L, .02, -A + .1, L, .12, A - .1, faces='yYxX', tinta=(.90, .84, .76), dens=20); s.colcaixa('madeira', -L, -.1, -A, L, .1, A)
         for sx in (-1, 1): a = sx * L; b = sx * (L + .55); s.colmalha('metal', [(a, -.1, -1.1), (a, -.1, 1.1), (b, -.1, -1.1), (b, -.1, 1.1), (a, .1, -1.1), (a, .1, 1.1), (b, 0, -1.1), (b, 0, 1.1)], [(4, 5, 7), (4, 7, 6), (0, 2, 3), (0, 3, 1), (0, 4, 6), (0, 6, 2), (1, 3, 7), (1, 7, 5), (2, 6, 7), (2, 7, 3), (0, 1, 5), (0, 5, 4)]); s.face('xadrez', [(a, .1, 1.1), (b, .01, 1.1), (b, .01, -1.1), (a, .1, -1.1)][::sx], tinta=CINZ, w=.4)
         s.caixa('cont', -L + .02, H - .09, -A + .02, L - .02, H - .03, A - .02, faces='yY', tinta=cor, dens=8); s.colcaixa('metal', -L, H - .1, -A, L, H, A)
 
@@ -152,8 +153,8 @@ def patio(s):
         s.caixa('concreto', -1.3, 0, -.8, 1.3, .16, .8, bis=.03, col='concreto'); s.caixa('chapa', -.95, .16, -.38, .95, 1.75, .38, bis=.02, tinta=PET, w=.05, wq=.7, dens=36); s.colcaixa('metal', -.95, .16, -.38, .95, 1.75, .38); s.caixa('chapa', -1.0, 1.75, -.45, 1.0, 1.82, .5, bis=.01, tinta=GRAF, dens=24)
         s.colcaixa('metal', .98, .16, -.22, 1.26, 4, .06); trelica(s, (1.12, .16, -.08), (1.12, 5.6, -.08), .24, mont=.03, diag=.016, passo=.42, tinta=GALV, mat='galv'); s.cil('galv', (1.12, 5.6, -.08), (1.12, 7.4, -.08), .03, seg=6, tinta=GALV)
     # coberturas
-    for x, z, g in ((-7.6, -16.6, .3), (-6.0, -11.2, pi / 2 + .1), (13.6, -14.4, pi / 2 - .15), (1.8, -7.6, .05), (19.4, -10.4, .5), (-3.2, -18.0, -.4)): s.prop('barreira', x, 0, z, g, col=('concreto', 2.0, .82, .55))
-    s.prop('caixote', 11.6, 0, -7.0, .1, col=('madeira', 1.3, 1.1, 1.1)); s.prop('caixote', 12.9, 0, -7.3, 1.4, col=('madeira', 1.3, 1.1, 1.1)); s.prop('gerador_g', 12.6, 0, -18.4, 0, col=('metal', 2.2, 1.35, 1.1)); s.prop('boia', -9.6, 0, -13.0, .3, col=('metal', 1.9, 2.2, 1.9)); s.prop('boia', 18.2, 0, -14.4, 2.1, col=('metal', 1.9, 2.2, 1.9)); s.prop('carretel', 2.6, 0, -19.4, .6, col=('madeira', 1.5, 1.5, 1.0))
+    for x, z, g in ((-7.6, -16.6, .3), (-6.0, -11.2, pi / 2 + .1), (13.6, -14.4, pi / 2 - .15), (1.8, -7.6, .05), (19.4, -10.4, .5), (-3.2, -18.0, -.4)): peca(s, 'barreira', x, z, g)
+    peca(s, 'caixote', 11.6, -7.0, .1); peca(s, 'caixote', 12.9, -7.3, 1.4); peca(s, 'gerador_g', 12.6, -18.4, 0); peca(s, 'boia', -9.6, -13.0, .3); peca(s, 'boia', 18.2, -14.4, 2.1); peca(s, 'carretel', 2.6, -19.4, .6)
 
 def galeria(s):
     Z0, Z1, X0, X1, H = -4.5, 1, -14, 20, 3.5; portas = [(-4.6, -2.4, 0, 2.35), (13.9, 16.1, 0, 2.35)]; v = list(portas); xs = []
@@ -172,7 +173,7 @@ def galeria(s):
         s.colcaixa('metal', a, y0, Z0 - .015, b, y1, Z0 + .015)
     for c in (X0, X1): s.parede('z', c, Z0, Z1, 0, H, .25, vaos=[(-3.4, -.4, 0, 2.6)], matA='reboco', tA=BRAN, tB=(.78, .80, .78), faixa=(1.05, 'reboco', PET, 'reboco', PET), dens=22)
     s.caixa('concreto', X0 - .35, H, Z0 - .45, X1 + .35, H + .2, Z1 - .13, bis=.03, col='concreto', dens=12)
-    s.prop('armario', 3.2, 0, -1.75, 0, col=('metal', 2.4, 1.95, .85)); s.prop('caixote', -10.2, 0, .1, 0, col=('madeira', 1.3, 1.1, 1.1)); s.prop('tambores', 10.6, 0, -3.6, 0, col=('metal', 1.3, .9, .7))
+    peca(s, 'armario', 3.2, -1.75, 0); peca(s, 'caixote', -10.2, .1, 0); peca(s, 'tambores', 10.6, -3.6, 0)
 
 def oficina(s):
     X0, X1, Z0, Z1, E = -10, 20, 1, 20, 7.0; B = 1.4; TE = (.80, .83, .84)
@@ -227,23 +228,25 @@ def oficina(s):
     x, _, z = OBJ_B
     with s.em(x, 0, z): s.caixa('concreto', -1.2, 0, -.7, 1.2, .14, .7, bis=.03, col='concreto'); s.caixa('chapa', -.9, .14, -.36, .9, 1.7, .36, bis=.02, tinta=AMA, w=.05, wq=.7, dens=36); s.colcaixa('metal', -.9, .14, -.36, .9, 1.7, .36)
     helice(s, -2.4, 6.6); motor(s, 13.6, 6.2)
-    s.prop('caixote', -7.6, 0, 3.2, 0, col=('madeira', 1.3, 1.1, 1.1)); s.prop('bancada', 1.0, 0, 2.0, 0, col=('madeira', 2.4, .92, .8)); s.prop('estante', 17.6, 0, 9.4, pi / 2, col=('metal', 2.0, 2.0, .6)); s.prop('barreira', 11.6, 0, 11.6, .2, col=('concreto', 2.0, .82, .55)); s.prop('caixote', 1.4, 0, 12.6, .3, col=('madeira', 1.3, 1.1, 1.1)); s.prop('tambores', -5.0, 0, 12.4, 0, col=('metal', 1.3, .9, .7))
+    peca(s, 'caixote', -7.6, 3.2, 0); peca(s, 'bancada', 1.0, 2.0, 0); peca(s, 'estante', 17.6, 9.4, pi / 2); peca(s, 'barreira', 11.6, 11.6, .2); peca(s, 'caixote', 1.4, 12.6, .3); peca(s, 'tambores', -5.0, 12.4, 0)
 
 def helice(s, x, z):
     """helice de navio (bronze) deitada num berco de madeira"""
     with s.em(x, 0, z, .35):
-        for d in (-.62, .62): s.caixa('madeira', -1.1, 0, d - .12, 1.1, .3, d + .12, bis=.01, tinta=(.52, .42, .32), dens=24)
-        for d in (-.62, .62): s.caixa('madeira', d - .12, .3, -1.0, d + .12, .55, 1.0, bis=.01, tinta=(.52, .42, .32), dens=24)
+        for d in (-.62, .62): s.caixa('madeira', -1.1, 0, d - .12, 1.1, .3, d + .12, bis=.01, tinta=(.80, .72, .62), dens=24)
+        for d in (-.62, .62): s.caixa('madeira', d - .12, .3, -1.0, d + .12, .55, 1.0, bis=.01, tinta=(.80, .72, .62), dens=24)
         s.cil('aco', (0, .5, 0), (0, 1.35, 0), .42, .3, seg=14, tinta=(.62, .46, .22), anel=2)
-        for k in range(4): # pas torcidas
-            a0 = k * pi / 2 + .4; P, N, F = [], [], []; nr, nc = 7, 5
+        for k in range(4): # pas torcidas, normais suaves
+            a0 = k * pi / 2 + .4; nr, nc = 10, 8; P = np.zeros((nr, nc, 3))
             for i in range(nr):
-                r = .3 + 1.25 * i / (nr - 1); c = .55 * math.sin(pi * min(1, .28 + .72 * i / (nr - 1)) ** .8) + .12 * (1 - i / (nr - 1)); tw = .95 - .55 * i / (nr - 1); sk = .28 * (i / (nr - 1)) ** 2
-                for j in range(nc): q = (j / (nc - 1) - .5) * 2 * c; ang = a0 + sk + q * math.cos(tw) / max(r, .3) * .8; P.append((r * math.cos(ang), .92 + q * math.sin(tw) * .55 + .035 * (1 - (2 * j / (nc - 1) - 1) ** 2), r * math.sin(ang)))
-            P = np.array(P); Q = P - [0, .06, 0]
-            for M, inv in ((P, 0), (Q, 1)):
+                t = i / (nr - 1); r = .30 + 1.22 * t; c = .30 + .34 * math.sin(pi * min(1, .12 + .80 * t)) ** .8 - (.42 * max(0, t - .72) / .28 if t > .72 else 0); pas = math.radians(48 - 26 * t); sk = .10 + .34 * t * t
+                for j in range(nc): q = (2 * j / (nc - 1) - 1) * c; an = a0 + sk + q * math.cos(pas) / r; P[i, j] = (r * math.cos(an), .93 + q * math.sin(pas) * .8 + .05 * (1 - (2 * j / (nc - 1) - 1) ** 2) * (1 - t * .7), r * math.sin(an))
+            Nn = np.cross(np.gradient(P, axis=1), np.gradient(P, axis=0)); Nn /= np.linalg.norm(Nn, axis=-1, keepdims=True).clip(1e-9); Nn *= np.sign(Nn[..., 1:2].mean() or 1)
+            for sg in (1, -1):
+                M = P + Nn * .022 * sg * (1 - np.abs(np.linspace(-1, 1, nc)) ** 3)[None, :, None]
                 for i in range(nr - 1):
-                    for j in range(nc - 1): v = i * nc + j; q = [M[v], M[v + 1], M[v + nc + 1], M[v + nc]]; s.face('aco', q[::-1] if not inv else q, (.62, .46, .22), uv=[(p[0], p[2]) for p in (q[::-1] if not inv else q)])
+                    for j in range(nc - 1):
+                        ix = [(i, j), (i, j + 1), (i + 1, j + 1), (i + 1, j)]; q = [M[v] for v in ix]; n0 = np.cross(q[1] - q[0], q[2] - q[0]); ix = ix if n0 @ (Nn[i, j] * sg) > 0 else ix[::-1]; s.face('aco', [M[v] for v in ix], (.70, .50, .24), ns=[Nn[v] * sg for v in ix], uv=[(M[v][0], M[v][2]) for v in ix])
         s.colcaixa('madeira', -1.1, 0, -1.0, 1.1, .55, 1.0); s.colcil('metal', 0, .55, 0, 1.25, .8, 10)
 def motor(s, x, z):
     """motor maritimo num berco de aco"""
@@ -255,8 +258,9 @@ def motor(s, x, z):
         s.colcaixa('metal', -1.65, 0, -.52, 1.65, 1.62, .52)
 
 def beco(s):
-    s.prop('cacamba', -5.0, 0, 22.9, 0, col=('metal', 3.2, 1.35, 1.6)); s.prop('cacamba', 14.6, 0, 21.4, pi, col=('metal', 3.2, 1.35, 1.6)); s.prop('caixote', 7.4, 0, 23.2, 0, col=('madeira', 1.3, 1.1, 1.1)); s.prop('tambores', -14.0, 0, 21.4, 0, col=('metal', 1.3, .9, .7))
-    s.prop('barreira', -21.2, 0, 22.3, pi / 2, col=('concreto', 2.0, .82, .55)); s.prop('barreira', 23.6, 0, 20.6, .3, col=('concreto', 2.0, .82, .55))
+    lona(s, -9.6, 21.25, .03, 2.6, 2.0, 1.75); lona(s, 9.4, 22.95, -.04, 2.4, 2.05, 1.7, cor=(.20, .27, .22))
+    peca(s, 'cacamba', -5.0, 22.9, 0); peca(s, 'cacamba', 14.6, 21.4, pi); peca(s, 'caixote', 7.4, 23.2, 0); peca(s, 'tambores', -14.0, 21.4, 0)
+    peca(s, 'barreira', -21.2, 22.3, pi / 2); peca(s, 'barreira', 23.6, 20.6, .3)
 
 def leste(s):
     H = 3.2; W = dict(matA='concreto', dens=18)
@@ -267,11 +271,11 @@ def leste(s):
     # predio administrativo no canto (nao entra)
     s.parede('x', -18.2, 27.6, 33, 0, 5.8, .25, vaos=[(29.0, 30.1, 0, 2.1), (30.9, 32.4, 1.1, 2.3), (28.2, 29.8, 3.7, 4.9), (30.9, 32.4, 3.7, 4.9)], matA='reboco', tB=BRAN, tA=BRAN, faixa=(1.1, 'reboco', PET, 'reboco', PET), dens=18); s.parede('z', 27.6, -23.7, -18.2, 0, 5.8, .25, vaos=[(-22.6, -21.0, 1.1, 2.3), (-22.6, -21.0, 3.7, 4.9)], matA='reboco', tA=BRAN, faixa=(1.1, 'reboco', PET, 'reboco', PET), dens=18); s.caixa('concreto', 27.2, 5.8, -23.9, 33.2, 6.05, -17.8, bis=.03, col='concreto', dens=8)
     s.colcaixa('vidro', 27.7, 0, -23.6, 33, 5.8, -18.3)
-    s.prop('caixote', 24.6, 0, 1.6, 0, col=('madeira', 1.3, 1.1, 1.1)); s.prop('barreira', 22.0, 0, 9.6, pi / 2, col=('concreto', 2.0, .82, .55)); s.prop('barreira', 25.0, 0, -8.0, .2, col=('concreto', 2.0, .82, .55)); s.prop('barreira', 24.6, 0, -20.4, pi / 2, col=('concreto', 2.0, .82, .55)); s.prop('tambores', 32.0, 0, -8.2, 0, col=('metal', 1.3, .9, .7)); s.prop('caixote', 22.6, 0, 18.8, .2, col=('madeira', 1.3, 1.1, 1.1))
+    peca(s, 'caixote', 24.6, 1.6, 0); peca(s, 'barreira', 22.0, 9.6, pi / 2); peca(s, 'barreira', 25.0, -8.0, .2); peca(s, 'barreira', 24.6, -20.4, pi / 2); peca(s, 'tambores', 32.0, -8.2, 0); peca(s, 'caixote', 22.6, 18.8, .2)
 
 def oeste_coberturas(s):
-    for x, z, g in ((-24.4, -13.4, .2), (-13.2, 3.4, .1), (-19.6, 3.6, pi / 2 - .2), (-26.6, -21.4, 1.3)): s.prop('barreira', x, 0, z, g, col=('concreto', 2.0, .82, .55))
-    s.prop('caixote', -24.6, 0, -3.8, .4, col=('madeira', 1.3, 1.1, 1.1)); s.prop('caixote', -23.2, 0, -4.2, 1.2, col=('madeira', 1.3, 1.1, 1.1)); s.prop('tambores', -17.4, 0, -4.6, .3, col=('metal', 1.3, .9, .7)); s.prop('caixote', -12.4, 0, 14.6, .1, col=('madeira', 1.3, 1.1, 1.1)); s.prop('tambores', -21.6, 0, 16.8, 1.2, col=('metal', 1.3, .9, .7)); s.prop('boia', -22.6, 0, -21.6, 1.1, col=('metal', 1.9, 2.2, 1.9))
+    for x, z, g in ((-24.4, -13.4, .2), (-13.2, 3.4, .1), (-19.6, 3.6, pi / 2 - .2), (-26.6, -21.4, 1.3)): peca(s, 'barreira', x, z, g)
+    peca(s, 'caixote', -24.6, -3.8, .4); peca(s, 'caixote', -23.2, -4.2, 1.2); peca(s, 'tambores', -17.4, -4.6, .3); peca(s, 'caixote', -12.4, 14.6, .1); peca(s, 'tambores', -21.6, 16.8, 1.2); peca(s, 'boia', -22.6, -21.6, 1.1)
 
 TREINO = dict(min=(-20, 0, 26), max=(17, 4.6, 34), jogador=(-15.4, 0, 30, -pi / 2), alvos=[(-5.4, 0, 28.2, 10), (-5.4, 0, 31.8, 10), (4.6, 0, 29.2, 20), (4.6, 0, 31.4, 20), (14.0, 0, 30.2, 30)])
 def treino(s):
@@ -279,8 +283,8 @@ def treino(s):
         X0, X1, Z0, Z1, H = -20, 17, 26, 34, 4.6; s.obj += 1; s.face('piso_of', [(X0, 0, Z1), (X1, 0, Z1), (X1, 0, Z0), (X0, 0, Z0)], dens=16); s.colcaixa('concreto', X0, -.6, Z0, X1, 0, Z1); W = dict(matA='reboco', tA=(.80, .80, .76), faixa=(1.4, 'reboco', PET, 'reboco', PET), dens=12)
         s.parede('x', Z0, X0, X1, 0, H, .25, vaos=[(a, a + 3, 2.9, 3.9) for a in (-17, -11, -5, 1, 7)], **W); s.parede('x', Z1, X0, X1, 0, H, .25, **W); s.parede('z', X0, Z0, Z1, 0, H, .25, **W); s.parede('z', X1, Z0, Z1, 0, H, .25, matA='concreto', dens=12); s.caixa('concreto', X0, H, Z0, X1, H + .2, Z1, faces='yY', col='concreto', dens=10)
         s.colmalha('areia', [(14.6, 0, Z0), (14.6, 0, Z1), (17, 0, Z0), (17, 0, Z1), (17, 1.9, Z0), (17, 1.9, Z1)], [(0, 1, 5), (0, 5, 4), (0, 2, 3), (0, 3, 1), (0, 4, 2), (1, 3, 5), (2, 4, 5), (2, 5, 3)]); s.face('areia', [(14.6, 0, Z1), (17, 1.9, Z1), (17, 1.9, Z0), (14.6, 0, Z0)], dens=12)
-        for z in (28.4, 31.6): s.parede('z' if 0 else 'x', z, -16.4, -14.2, 0, 1.9, .12, matA='madeira', tA=(.7, .6, .5), col='madeira', dens=16)
-        s.caixa('madeira', -14.2, .86, Z0 + .2, -13.8, .92, Z1 - .2, bis=.008, tinta=(.6, .5, .4), col='madeira', dens=16); s.colcaixa('madeira', -14.05, 0, Z0 + .2, -13.95, .86, Z1 - .2); s.caixa('madeira', -14.03, 0, Z0 + .2, -13.97, .86, Z1 - .2, faces='xX', tinta=(.6, .5, .4), dens=12)
+        for z in (28.4, 31.6): s.parede('z' if 0 else 'x', z, -16.4, -14.2, 0, 1.9, .12, matA='madeira', tA=(.95, .9, .82), col='madeira', dens=16)
+        s.caixa('madeira', -14.2, .86, Z0 + .2, -13.8, .92, Z1 - .2, bis=.008, tinta=(.9, .84, .76), col='madeira', dens=16); s.colcaixa('madeira', -14.05, 0, Z0 + .2, -13.95, .86, Z1 - .2); s.caixa('madeira', -14.03, 0, Z0 + .2, -13.97, .86, Z1 - .2, faces='xX', tinta=(.9, .84, .76), dens=12)
 
 def monta():
     s = Cena(CLASSE); s.regiao = regiao; s.conts = []

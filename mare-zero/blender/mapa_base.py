@@ -155,6 +155,7 @@ class Cena:
     def tubo(s, mat, pts, r, seg=8, tinta=BR, juntas=False, w=0):
         for i in range(len(pts) - 1):
             s.cil(mat, pts[i], pts[i + 1], r, seg=seg, tampas=(i == 0, i == len(pts) - 2), tinta=tinta, w=w)
+            if juntas is None: continue
             if i and not juntas: s.esfera(mat, pts[i], r * 1.02, max(6, seg), 3, tinta)
             if juntas and i < len(pts) - 1 and i: s.esfera(mat, pts[i], r * 1.18, max(6, seg), 4, tinta)
     def esfera(s, mat, c, r, seg=8, an=5, tinta=BR, esc=(1, 1, 1), de=0, ate=1):
