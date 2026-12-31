@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Estourou!</title>
+<meta name="claude:search" content="Jogo de tabuleiro e cartas para 2 a 8 pessoas em um único celular, no estilo jogo de festa, parecido com Uno e corrida de tabuleiro. Cada um puxa cartas coloridas para andar no caminho, decide a hora de parar e perde tudo se repetir uma cor. Tem cartas especiais, desafios em grupo e monstrinhos coloridos sobre fundo amarelo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:#ffc21a;color:#24123f;font:800 16px/1.35 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.n,button{font-family:"Lilita One",Impact,sans-serif;font-weight:400}
+h1{font-size:clamp(46px,14vw,72px);line-height:.95;margin:0}h2{font-size:26px;line-height:1.05;margin:0}p{margin:0}
+button{font-size:19px;min-height:50px;border:3px solid #24123f;border-radius:16px;background:#fff;color:#24123f;padding:6px 14px;box-shadow:0 4px 0 #24123f;cursor:pointer;touch-action:manipulation}
+button:active{translate:0 3px;box-shadow:0 1px 0 #24123f}button:disabled{opacity:.4}
+button.ok{background:#24123f;color:#ffc21a}
+:focus-visible{outline:4px solid #1f7ae0;outline-offset:2px}
+#menu{max-width:520px;margin:auto;padding:24px 16px 32px;display:grid;gap:16px}
+#capa{display:block;width:100%;height:auto}
+#lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#lista label{display:flex;align-items:center;gap:6px;background:#fff;border:3px solid #24123f;border-radius:14px;padding:2px 8px}
+#lista svg{width:32px;height:36px;flex:none}
+#lista input{width:100%;border:0;background:none;font:800 16px Nunito,sans-serif;color:inherit;height:44px;outline-offset:0}
+.dois{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ul{margin:0;padding-left:20px;display:grid;gap:5px;font-weight:600}
+#jogo{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:8px;max-width:1240px;margin:auto}
+#tab{width:100%;display:block;height:auto;max-height:calc(100dvh - 16px)}
+#painel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;background:#fff;border:3px solid #24123f;border-radius:20px;padding:10px}
+#topo{display:flex;align-items:center;gap:8px}#topo svg{width:40px;height:44px;flex:none}#topo div{flex:1}#topo h2{overflow-wrap:anywhere;font-size:23px}
+#topo button{min-height:44px;font-size:14px;padding:4px 10px;box-shadow:none}
+#aviso{font-size:15px;font-weight:600}
+#meio{overflow:auto;display:grid;align-content:safe center;gap:8px;padding:2px}
+#mesa{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.c{width:58px;height:82px;border:3px solid #24123f;border-radius:11px;display:grid;place-items:center;color:#fff;position:relative}.c:last-child{animation:cai .25s ease-out}
+.c .n{font-size:34px;line-height:1}.c svg{width:20px;height:20px;position:absolute;right:3px;bottom:3px}
+.c.e{background:#24123f;font-size:12px;text-align:center;padding:2px;line-height:1.1}
+.c.b{outline:5px solid #e8352b;rotate:-6deg}.vazio{border-style:dashed;opacity:.25;animation:none}
+#esc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#esc button{font:800 15px Nunito,sans-serif;min-height:44px;display:flex;align-items:center;gap:6px;padding:2px 8px;box-shadow:none;overflow:hidden}#esc svg{width:24px;height:28px;flex:none}
+#msg{text-align:center}
+#fim{text-align:center}#fim ol{text-align:left;margin:8px auto;padding-left:26px;width:max-content;max-width:100%}
+#esc button:last-child:nth-child(odd){grid-column:1/-1;justify-content:center}
+.p{transition:transform .16s}
+@keyframes cai{from{transform:translateY(-40px) rotate(12deg);opacity:0}}
+@keyframes treme{25%{translate:-8px}75%{translate:8px}}.treme{animation:treme .12s 4}
+@media(min-aspect-ratio:1/1){#jogo{grid-template:minmax(0,1fr)/minmax(0,1.6fr) minmax(280px,1fr);align-items:center}#painel{height:min(100%,640px)}#tab{max-height:calc(100dvh - 16px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<main id="menu">
+ <svg id="capa" viewBox="0 0 480 190" role="img" aria-label="Monstrinhos em volta de cartas coloridas"></svg>
+ <h1>Estourou!</h1>
+ <p>De 2 a 8 pessoas. Deixem o celular no meio da mesa.</p>
+ <div id="lista"></div>
+ <div class="dois"><button id="menos">Tirar um</button><button id="mais">Pôr mais um</button></div>
+ <button class="ok" id="comecar">Começar</button>
+ <ul>
+  <li>Na sua vez, puxe cartas. Cada número são casas para andar.</li>
+  <li>Pare quando quiser e ande a soma. Se vier uma <b>cor repetida</b>, estourou: você perde tudo da rodada.</li>
+  <li>Juntou as 5 cores? Arco-íris: ganha 10 casas a mais.</li>
+  <li>Parou em cima de alguém? Essa pessoa volta 2 casas.</li>
+  <li>Cartas roxo-escuras têm poderes e desafios para a mesa toda.</li>
+  <li>Quem chegar primeiro na bandeira ganha.</li>
+ </ul>
+</main>
+<main id="jogo" hidden>
+ <svg id="tab" viewBox="0 0 400 262" role="img" aria-label="Tabuleiro com 40 casas"></svg>
+ <section id="painel">
+  <div id="topo"><span id="cara"></span><div><h2 id="nome"></h2><p id="aviso"></p></div><button id="som">Som: sim</button><button id="sair">Sair</button></div>
+  <div id="meio"><div id="mesa"></div><p id="msg" aria-live="polite"></p><div id="esc"></div></div>
+  <div class="dois" id="bot"><button id="parar"></button><button class="ok" id="puxar">Puxar carta</button></div>
+ </section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),espera=t=>new Promise(r=>setTimeout(r,t)),sorte=n=>Math.floor(Math.random()*n);
+const CORES=['#e8352b','#e08a00','#1f9d4d','#1f7ae0','#b03fd1'],
+FORMAS=['M12 21C2 14 2 5 8 4c3 0 4 3 4 3s1-3 4-3c6 1 6 10-4 17Z','M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1Z','M4 20C2 8 10 3 21 3c0 11-6 18-17 17Z','M12 2c5 7 7 10 7 13a7 7 0 0 1-14 0c0-3 2-6 7-13Z','M16 3a9 9 0 1 0 5 14A9 9 0 0 1 16 3Z'],
+PELE=['#e8352b','#1f7ae0','#1f9d4d','#b03fd1','#ff7a1a','#12a5a5','#ff6fae','#7a5230'],
+CASAS={5:3,13:3,21:3,29:2,9:-3,17:-3,25:-3,33:-5,37:-6},FIM=39,
+PODER={raio:['Raio','Todos os outros voltam 2 casas.'],roubo:['Ladrão','Escolha alguém: essa pessoa volta 3 e você anda 3.'],troca:['Troca','Troque de lugar com quem você quiser.'],dobro:['Dobro','As casas desta rodada valem o dobro.'],escudo:['Escudo','Se repetir uma cor, você se salva uma vez.'],pula:['Pula','A próxima pessoa perde a vez.'],desafio:['Desafio','']},
+DESAFIOS=['Todo mundo bate na mesa! O último volta 3.','Todos apontam para alguém no 3, 2, 1. O mais apontado volta 3.','Quem rir primeiro volta 3. Valendo!','Mão no nariz! O último volta 3.','Falem frutas em roda, sem repetir. Quem travar volta 3.','Todos em pé num pé só. Quem cair primeiro volta 3.','Falem nomes de países em roda. Quem travar volta 3.','Todos mostram de 1 a 5 dedos no 3, 2, 1. Quem mostrar menos volta 3. Empatou? Repete.','Imitem um bicho ao mesmo tempo. A mesa escolhe o pior, que volta 3.','Estátua! O primeiro a se mexer volta 3.'];
+const monstro=i=>{const c=PELE[i],t=['<path d="M7 9 3 1l9 5M25 9l4-8-9 5"/>','<path d="M16 7V1"/><circle cx="16" cy="2" r="2"/>','<path d="M8 8 9 0l5 5 2-5 3 5 5-5v8"/>','<circle cx="7" cy="6" r="4"/><circle cx="25" cy="6" r="4"/>'][i%4],um=i%3==2;
+ return `<g stroke="#24123f" stroke-width="2" stroke-linejoin="round" fill="${c}">${t}<path d="M3 33V18a13 13 0 0 1 26 0v15l-4-3-4 3-5-3-5 3-4-3Z"/><path d="M21 7a13 13 0 0 1 8 11v15l-4-3c1-9 0-17-4-23Z" fill="#24123f" opacity=".18" stroke="none"/>${um?'<circle cx="16" cy="17" r="6" fill="#fff"/><circle cx="17" cy="18" r="2.4" fill="#24123f"/>':'<circle cx="11" cy="17" r="4.2" fill="#fff"/><circle cx="21" cy="17" r="4.2" fill="#fff"/><circle cx="12" cy="18" r="1.6" fill="#24123f"/><circle cx="22" cy="18" r="1.6" fill="#24123f"/>'}<path d="M11 25q5 4 10 0" fill="none"/></g>`},
+bicho=i=>`<svg viewBox="0 0 32 36" aria-hidden="true">${monstro(i)}</svg>`;
+let S={ph:'menu',nomes:['','','','']},ocupado=false,som=true,ac;
+const salva=()=>{try{localStorage.setItem('estourou',JSON.stringify(S))}catch{}};
+try{const v=JSON.parse(localStorage.getItem('estourou'));if(v&&Array.isArray(v.nomes)&&v.nomes.length>1)S=v}catch{}
+const nome=i=>S.nomes[i].trim()||'Jogador '+(i+1);
+const bip=(...fs)=>{if(!som)return;try{ac??=new AudioContext;ac.resume();fs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.17)})}catch{}};
+/* capa */
+$('capa').innerHTML='<circle cx="240" cy="190" r="170" fill="#ffa30f"/>'+CORES.map((c,i)=>`<g transform="translate(240 200) rotate(${(i-2)*21}) translate(-36 -178)"><rect width="72" height="104" rx="13" fill="${c}" stroke="#24123f" stroke-width="4"/><path d="M60 3q9 1 9 10v78q0 10-9 10Z" fill="#24123f" opacity=".16"/><text x="34" y="66" font-family="Lilita One,Impact" font-size="46" fill="#fff" text-anchor="middle">${i+1}</text></g>`).join('')+[0,1,2,3,4,5,6,7].map(i=>`<g transform="translate(${8+i*59} ${128-(i%2)*8}) scale(1.6)">${monstro(i)}</g>`).join('');
+/* menu */
+const menu=()=>{$('lista').replaceChildren(...S.nomes.map((n,i)=>{const l=document.createElement('label'),e=document.createElement('input');l.innerHTML=bicho(i);e.id='j'+i;e.value=n;e.maxLength=12;e.onfocus=()=>e.select();e.placeholder='Jogador '+(i+1);e.autocomplete='off';e.setAttribute('aria-label','Nome do jogador '+(i+1));e.oninput=()=>{S.nomes[i]=e.value;salva()};l.append(e);return l}));$('menos').disabled=S.nomes.length<3;$('mais').disabled=S.nomes.length>7};
+$('mais').onclick=()=>{S.nomes.push('');salva();menu()};$('menos').onclick=()=>{S.nomes.pop();salva();menu()};
+const baralho=()=>{const b=[];CORES.forEach((_,c)=>[1,2,2,3,3,4,5].forEach(n=>b.push({c,n})));Object.entries({raio:2,roubo:2,troca:1,dobro:2,escudo:2,pula:2,desafio:4}).forEach(([e,q])=>{while(q--)b.push({e})});for(let i=b.length-1;i;i--){const j=sorte(i+1);[b[i],b[j]]=[b[j],b[i]]}return b};
+const rodada=()=>Object.assign(S,{mesa:[],soma:0,dobro:1,escudo:0,sub:'puxa',msg:'Puxe a primeira carta.',esc:null});
+$('comecar').onclick=()=>{S={ph:'jogo',nomes:S.nomes,pos:S.nomes.map(()=>0),vez:sorte(S.nomes.length),pular:0,bar:baralho()};rodada();bip(400,520,660);tela()};
+/* tabuleiro: 8 colunas x 5 linhas em zigue-zague, de baixo para cima */
+const xy=k=>{const l=Math.floor(k/8),c=k%8;return[4+(l%2?7-c:c)*49,212-l*52]};
+$('tab').innerHTML=Array.from({length:40},(_,k)=>{const[x,y]=xy(k),v=CASAS[k],f=k==FIM?'#24123f':v>0?'#bdf0c8':v<0?'#ffb3a8':k%2?'#fff':'#fff3cf';
+ return `<rect x="${x}" y="${y}" width="49" height="46" rx="9" fill="${f}" stroke="#24123f" stroke-width="2.5"/>`+(k==FIM?`<path d="M${x+16} ${y+38}V${y+8}l20 8-20 8" fill="#ffc21a" stroke="#ffc21a" stroke-width="3" stroke-linejoin="round"/>`:`<text x="${x+24.5}" y="${y+(v?29:15)}" text-anchor="middle" font-family="Lilita One,Impact" font-size="${v?19:11}" fill="#24123f" opacity="${v?1:.5}">${v?(v>0?'+':'−')+Math.abs(v):k||'Saída'}</text>`)+(k%8==7&&k<FIM?`<path d="M${x+20} ${y+1}l4.5-7 4.5 7Z" fill="#24123f"/>`:'')}).join('')+'<g id="peoes"></g>';
+const peoes=()=>{const g=$('peoes');if(g.children.length!=S.pos.length)g.innerHTML=S.pos.map((_,i)=>`<g class="p">${monstro(i)}</g>`).join('');
+ S.pos.forEach((p,i)=>{const js=S.pos.flatMap((q,j)=>q==p?[j]:[]),n=js.length,o=js.indexOf(i),[x,y]=xy(p),e=n==1?1.05:n<3?.72:n<5?.6:.46,cols=n==1?1:n<5?2:4,lin=Math.ceil(n/cols);
+ g.children[i].style.transform=`translate(${x+24.5+(o%cols-(cols-1)/2)*44/cols-16*e}px,${y+23+(Math.floor(o/cols)-(lin-1)/2)*21-18*e}px) scale(${e})`})};
+const total=()=>S.soma*S.dobro;
+const carta=(c,ruim)=>c.e?`<div class="c e">${PODER[c.e][0]}</div>`:`<div class="c${ruim?' b':''}" style="background:${CORES[c.c]}"><span class="n">${c.n}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="${FORMAS[c.c]}"/></svg></div>`;
+const tela=()=>{$('menu').hidden=S.ph!='menu';$('jogo').hidden=S.ph=='menu';salva();if(S.ph=='menu')return menu();
+ peoes();const v=S.vez;$('cara').innerHTML=bicho(v);$('nome').textContent=S.ph=='fim'?nome(v)+' ganhou!':'Vez de '+nome(v);
+ $('aviso').textContent=S.ph=='fim'?'Que corrida!':`Casa ${S.pos[v]} de ${FIM}`+(S.escudo?' · com escudo':'')+(S.dobro>1?' · dobro':'');
+ $('mesa').innerHTML=S.ph=='fim'?'':S.mesa.map((c,i)=>carta(c,S.sub=='estourou'&&i==S.mesa.length-1)).join('')||'<div class="c vazio"></div>';
+ $('mesa').hidden=S.ph=='fim'||(!!S.esc&&S.nomes.length>4);$('msg').textContent=S.msg;$('esc').replaceChildren();$('bot').hidden=!!S.esc;
+ if(S.ph=='fim'){const o=document.createElement('ol');S.pos.map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]).forEach(([p,i])=>{const l=document.createElement('li');l.textContent=`${nome(i)}, casa ${p}`;o.append(l)});const d=document.createElement('div');d.id='fim';d.style.gridColumn='1/-1';d.append(o);$('esc').append(d)}
+ if(S.esc){const quem=S.nomes.map((_,i)=>i).filter(i=>S.esc=='desafio'||i!=v);for(const i of quem){const b=document.createElement('button');b.innerHTML=bicho(i);b.append(nome(i));b.onclick=()=>escolhe(i);$('esc').append(b)}
+  if(S.esc!='roubo'){const b=document.createElement('button');b.textContent=S.esc=='desafio'?'Ninguém perdeu':'Não trocar';b.onclick=()=>escolhe(-1);$('esc').append(b)}}
+ const pa=$('parar'),pu=$('puxar');pa.hidden=S.ph!='fim'&&S.sub!='puxa';pu.style.gridColumn=pa.hidden?'1/-1':'';
+ if(S.ph=='fim'){pa.textContent='Mudar jogadores';pa.disabled=false;pu.textContent='Revanche'}
+ else{pa.textContent=total()?`Parar e andar ${total()}`:'Parar';pa.disabled=!total();pu.textContent=S.sub=='puxa'?'Puxar carta':'Vez de '+nome(prox())}};
+const prox=()=>(S.vez+1+(S.pular&&S.nomes.length>2?1:0)+(S.pular&&S.nomes.length==2?1:0))%S.nomes.length;
+const anda=async(i,q)=>{const d=Math.sign(q);for(let k=Math.abs(q);k&&S.pos[i]+d>=0&&S.pos[i]+d<=FIM;k--){S.pos[i]+=d;peoes();bip(d>0?300+S.pos[i]*12:220);await espera(170)}};
+const recua=(i,q)=>{S.pos[i]=Math.max(0,S.pos[i]-q)};
+const trava=f=>async(...a)=>{if(ocupado)return;ocupado=true;try{await f(...a)}finally{ocupado=false}};
+const andar=async bonus=>{const v=S.vez,q=total()+bonus;S.sub='anda';S.msg=(bonus?'Arco-íris! ':'')+`${nome(v)} anda ${q} casas.`;tela();$('bot').hidden=true;await anda(v,q);
+ if(S.pos[v]>=FIM){S.ph='fim';S.msg='';bip(520,660,780,1040,780,1040);return tela()}
+ const c=CASAS[S.pos[v]];if(c){S.msg+=c>0?` Caiu no impulso: mais ${c}!`:` Caiu no buraco: volta ${-c}.`;$('msg').textContent=S.msg;await espera(450);await anda(v,c)}
+ const bate=S.pos[v]>0?S.nomes.map((_,i)=>i).filter(i=>i!=v&&S.pos[i]==S.pos[v]):[];if(bate.length){await espera(250);bate.forEach(i=>recua(i,2));S.msg+=` Trombou com ${bate.map(nome).join(' e ')}: volta 2.`;bip(200,150)}
+ S.sub='fimvez';tela()};
+const puxa=trava(async()=>{
+ if(S.ph=='fim')return $('comecar').onclick();
+ if(S.sub!='puxa'){S.vez=prox();S.pular=0;rodada();bip(440);return tela()}
+ if(!S.bar.length)S.bar=baralho();const c=S.bar.pop(),v=S.vez;S.mesa.push(c);
+ if(c.e){const[t,d]=PODER[c.e];S.msg=t+'! '+d;bip(600,800);
+  if(c.e=='raio')S.nomes.forEach((_,i)=>i!=v&&recua(i,2));if(c.e=='dobro')S.dobro=2;if(c.e=='escudo')S.escudo=1;if(c.e=='pula')S.pular=1;
+  if(c.e=='desafio')S.msg=DESAFIOS[sorte(DESAFIOS.length)]+' Toquem em quem perdeu.';if(['roubo','troca','desafio'].includes(c.e))S.esc=c.e;return tela()}
+ if(S.mesa.some(m=>m!=c&&m.c===c.c)){
+  if(S.escudo){S.escudo=0;S.mesa.pop();S.msg='Cor repetida, mas o escudo salvou você!';bip(700,500,700);return tela()}
+  S.sub='estourou';S.soma=0;S.msg=`Estourou! ${nome(v)} não anda nada.`;tela();bip(240,180,120);navigator.vibrate?.(200);$('painel').classList.add('treme');await espera(500);$('painel').classList.remove('treme');return}
+ S.soma+=c.n;bip(420+S.mesa.length*70);const k=S.mesa.filter(m=>!m.e).length;if(k==5)return andar(10);
+ S.msg=k==1?'Arrisca mais uma?':`Chance de estourar: ${k} em 5.`;tela()});
+const escolhe=trava(async i=>{const t=S.esc,v=S.vez;S.esc=null;
+ if(i<0)S.msg='Segue o jogo.';
+ else if(t=='troca'){[S.pos[i],S.pos[v]]=[S.pos[v],S.pos[i]];S.msg=`${nome(v)} trocou de lugar com ${nome(i)}.`}
+ else{recua(i,3);S.msg=`${nome(i)} volta 3 casas.`;if(t=='roubo'){S.pos[v]=Math.min(FIM-1,S.pos[v]+3);S.msg+=` ${nome(v)} anda 3.`}}
+ bip(500,350);tela()});
+$('puxar').onclick=puxa;$('parar').onclick=trava(async()=>{if(S.ph=='fim'){S={ph:'menu',nomes:S.nomes};return tela()}if(S.sub=='puxa'&&total())await andar(0)});
+$('som').onclick=()=>{som=!som;$('som').textContent='Som: '+(som?'sim':'não')};
+let certeza=0;$('sair').onclick=()=>{if(ocupado)return;if(S.ph!='fim'&&!certeza){certeza=setTimeout(()=>{certeza=0;$('sair').textContent='Sair'},2500);$('sair').textContent='Sair mesmo?';return}clearTimeout(certeza);certeza=0;$('sair').textContent='Sair';S={ph:'menu',nomes:S.nomes};tela()};
+if(S.sub=='anda'){S.sub='fimvez';S.msg='Jogo retomado.'}
+tela();
+}</script></body></html>

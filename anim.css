@@ -1,0 +1,114 @@
+/* Quebrou, pagou — camada de animacoes (anim.js). Tudo aqui e a POSE FINAL; o movimento vem do anim.js. */
+.an-camada{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;contain:layout style;
+  font-family:"Lilita One","Arial Black",system-ui,sans-serif;font-weight:400;color:#1d1833;line-height:1.05;
+  -webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.an-camada *,.an-dados *{box-sizing:border-box;margin:0;padding:0}
+.an-camada img{display:block;max-width:none;max-height:none;border:0;object-fit:contain}
+.an-cena,.an-veu,.an-cena>div{position:absolute}
+.an-cena,.an-veu{inset:0}
+.an-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;display:block}
+.an-veu{background:radial-gradient(circle at 50% 46%,rgba(29,24,51,.5),rgba(29,24,51,.84) 75%)}
+/* palco de 360x580, escalado inteiro pelo js para caber na tela */
+.an-palco{left:50%;top:50%;width:360px;height:580px;margin:-290px 0 0 -180px}
+.an-treme{position:absolute;inset:0}
+.an-palco .an-abs{position:absolute}
+.an-raios{position:absolute;width:640px;height:640px;left:-140px;background-size:100% 100%;background-repeat:no-repeat}
+.an-contorno{color:#fff;text-shadow:-2px -2px 0 #1d1833,2px -2px 0 #1d1833,-2px 2px 0 #1d1833,2px 2px 0 #1d1833,
+  0 -2.5px 0 #1d1833,0 2.5px 0 #1d1833,-2.5px 0 0 #1d1833,2.5px 0 0 #1d1833,0 5px 0 #1d1833}
+.an-uma{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.an-duas{overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.24}
+.an-tres{-webkit-line-clamp:3}
+
+/* escritura */
+.an-giro{position:absolute;left:56px;top:34px;width:248px;height:346px;perspective:1100px;-webkit-perspective:1100px}
+.an-cart{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.an-face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.an-frente{background:linear-gradient(#fff,#f4eedd);border:4px solid #1d1833;box-shadow:inset 0 -7px 0 #dccfb0,inset 0 4px 0 #fff,0 9px 0 #1d1833}
+.an-verso{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#2f6bff 0 16px,#2359e0 16px 32px);
+  border:4px solid #1d1833;box-shadow:inset 0 0 0 8px #fff,0 9px 0 #1d1833;display:flex;align-items:center;justify-content:center}
+.an-verso img{flex:none;width:310px;height:310px}
+.an-prenda .an-verso img{width:210px;height:210px}
+.an-janela{position:absolute;left:10px;right:10px;top:10px;height:178px;border-radius:15px;overflow:hidden;border:3px solid #1d1833;
+  background:radial-gradient(circle at 78% 24%,#fff6c4 0 17px,rgba(255,246,196,.35) 18px 30px,transparent 31px),linear-gradient(#58c6f2,#c9f3ff 66%,#7fd68a 67%,#4fb56a)}
+.an-mon{position:absolute;left:22px;top:2px;width:196px;height:196px;transform-origin:50% 90%}
+.an-uf{position:absolute;left:18px;top:18px;min-width:42px;height:30px;padding:0 9px;border-radius:10px;background:#1d1833;color:#fff;font-size:19px;line-height:30px;text-align:center}
+.an-nome{position:absolute;left:10px;right:10px;top:196px;height:62px;border-radius:14px;border:3px solid #1d1833;
+  box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -5px 0 rgba(29,24,51,.2);display:flex;align-items:center;justify-content:center;padding:0 8px;text-align:center}
+.an-nome>div{width:100%;padding:2px 3px 3px}
+.an-preco{position:absolute;left:10px;right:10px;top:268px;height:52px;display:flex;align-items:center;justify-content:center}
+.an-preco>div{width:100%;text-align:center;color:#12695f;padding:2px 4px}
+.an-corte{position:absolute;inset:0;border-radius:19px;overflow:hidden}
+.an-brilho{position:absolute;left:-130px;top:-60px;width:84px;height:480px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.85) 45%,rgba(255,255,255,.95) 55%,rgba(255,255,255,0))}
+.an-sombra{position:absolute;inset:0;border-radius:19px;background:rgba(29,24,51,.52)}
+.an-carimbo{position:absolute;left:50%;top:50%;width:280px;height:72px;margin:-36px 0 0 -140px}
+.an-carimbo>div{position:absolute;inset:0;transform:rotate(-13deg);display:flex;align-items:center;justify-content:center}
+.an-carimbo span{padding:7px 14px 8px;border-radius:13px;border:4px solid currentColor;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px currentColor,0 5px 0 rgba(29,24,51,.4);
+  background:#fff;font-size:42px;line-height:1;letter-spacing:1px;white-space:nowrap}
+.an-onda{position:absolute;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;border:9px solid #fff;opacity:0}
+.an-po{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;opacity:0;background:radial-gradient(circle at 40% 32%,#fff,#eadfc6)}
+.an-caco{position:absolute;width:16px;height:13px;margin:-7px 0 0 -8px;border-radius:4px;border:2px solid #1d1833;opacity:0}
+
+/* placa com quem fez */
+.an-placa{position:absolute;border-radius:19px;border:4px solid #1d1833;box-shadow:inset 0 5px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(29,24,51,.22),0 6px 0 #1d1833;
+  padding:8px 14px 12px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+.an-placa>div{padding:2px 3px 5px}
+.an-placa .an-sub{font-size:17px;margin-top:-3px}
+.an-bon{position:absolute;transform-origin:50% 95%}
+
+/* obra */
+.an-ilha{position:absolute;left:14px;top:252px;width:332px;height:164px;border-radius:50%;background:radial-gradient(ellipse at 45% 30%,#a5ea84,#5cc264 62%,#46a955);
+  border:4px solid #1d1833;box-shadow:inset 0 -5px 0 rgba(29,24,51,.12),0 15px 0 #b9834a,0 19px 0 #1d1833}
+.an-obra{position:absolute;transform-origin:50% 90%}
+.an-chao{position:absolute;border-radius:50%;background:rgba(29,24,51,.32)}
+
+/* cartas de sorte e prenda */
+.an-sorte .an-frente,.an-prenda .an-frente{display:block}
+.an-cab{position:absolute;left:0;right:0;top:0;height:112px;border-radius:19px 19px 0 0;border-bottom:4px solid #1d1833}
+.an-cab img{position:absolute;left:50%;top:-54px;width:140px;height:140px;margin-left:-70px}
+.an-cab div{position:absolute;left:0;right:0;bottom:7px;text-align:center;font-size:27px;letter-spacing:1px}
+.an-sorte .an-cab{background:linear-gradient(#ffdf6b,#ffc21a)}
+.an-sorte .an-cab img{top:-92px;width:216px;height:216px;margin-left:-108px}
+.an-prenda .an-cab{background:linear-gradient(#ff9ac0,#f2558f)}
+.an-prenda .an-verso{background:repeating-linear-gradient(45deg,#f2558f 0 16px,#ff79aa 16px 32px)}
+.an-txt{position:absolute;left:16px;right:16px;top:124px;height:196px;display:flex;align-items:center;justify-content:center}
+.an-txt>div{width:100%;max-height:196px;overflow:hidden;overflow-wrap:anywhere;text-align:center;white-space:pre-line;
+  font-family:"Nunito",system-ui,sans-serif;font-weight:800;line-height:1.22}
+
+/* faixa */
+.an-fx{left:-8%;right:-8%;top:41%;height:112px;transform:rotate(-3deg)}
+.an-fx .an-pano{position:absolute;inset:0;border-top:5px solid #1d1833;border-bottom:5px solid #1d1833;
+  box-shadow:inset 0 7px 0 rgba(255,255,255,.4),inset 0 -8px 0 rgba(29,24,51,.22)}
+.an-fx .an-tira{position:absolute;left:0;right:0;height:12px;background:#ffd23c;border:4px solid #1d1833}
+.an-fx-in{position:absolute;top:0;height:112px;left:50%;width:360px;margin-left:-180px}
+.an-fx-tx{position:absolute;top:0;height:108px;display:flex;align-items:center;justify-content:center;text-align:center}
+.an-fx-tx>div{width:100%;padding:3px 4px 3px}
+
+/* dinheiro */
+.an-voo{position:absolute;left:0;top:0;width:0;height:0}
+.an-voo .an-y{position:absolute;left:0;top:0;width:0;height:0}
+.an-moeda{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;border:3px solid #1d1833;
+  background:radial-gradient(circle at 35% 28%,#fff6c0 0 3px,#ffd23c 4px 8px,#f0a400 9px);box-shadow:0 2px 0 #1d1833}
+.an-nota{position:absolute;left:-23px;top:-14px;width:46px;height:28px;border-radius:5px;border:3px solid #1d1833;
+  background:radial-gradient(circle at 50% 50%,#eafff0 0 6px,#2ea866 7px 8px,transparent 8.5px),linear-gradient(135deg,#7be0a0,#3fbf78);box-shadow:0 2px 0 #1d1833}
+.an-valor{position:absolute;padding:6px 14px 9px;border-radius:16px;background:#ffd23c;border:4px solid #1d1833;white-space:nowrap;font-size:27px;line-height:1;
+  box-shadow:inset 0 4px 0 rgba(255,255,255,.6),0 5px 0 #1d1833}
+.an-alvo{position:absolute;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;border:6px solid #ffd23c;opacity:0}
+
+/* fim de jogo */
+.an-titulo{position:absolute;left:0;right:0;text-align:center;white-space:nowrap}
+.an-titulo span{display:inline-block;color:#ffd23c}
+.an-podio{position:absolute;left:80px;top:392px;width:200px;height:78px;border-radius:16px;border:4px solid #1d1833;background:linear-gradient(#ffe27a,#f5b417);
+  box-shadow:inset 0 8px 0 #fff3bd,inset 0 -8px 0 #cf8d06,0 7px 0 #1d1833;text-align:center;font-size:44px;line-height:70px}
+
+/* dados: rolam dentro do elemento da pagina e somem depois de mostrar o valor */
+.an-dados{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:60;--d:64px;gap:calc(var(--d)*.42)}
+.an-dado{position:relative;width:var(--d);height:var(--d);flex:none;perspective:calc(var(--d)*7);-webkit-perspective:calc(var(--d)*7)}
+.an-dado .an-sd{position:absolute;left:-4%;top:92%;width:112%;height:26%;border-radius:50%;background:radial-gradient(ellipse,rgba(29,24,51,.5),rgba(29,24,51,0) 70%)}
+.an-pulo,.an-tomba,.an-cubo{position:absolute;inset:0;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.an-tomba{transform:rotateX(-14deg) rotateY(15deg)}
+.an-lado,.an-miolo{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.an-lado{border-radius:19%;background:linear-gradient(145deg,#fff,#f3ecdc);box-shadow:inset 0 0 0 calc(var(--d)*.035) #d9ccb2,inset 0 0 calc(var(--d)*.16) rgba(150,120,70,.28)}
+.an-miolo{background:#d9ccb2;border-radius:8%}
+.an-lado i{position:absolute;width:21%;height:21%;margin:-10.5% 0 0 -10.5%;border-radius:50%;background:radial-gradient(circle at 60% 68%,#4b4175,#1d1833 60%)}
+.an-lado.an-um i{width:32%;height:32%;margin:-16% 0 0 -16%;background:radial-gradient(circle at 60% 68%,#ff6b6b,#d61f36 60%)}

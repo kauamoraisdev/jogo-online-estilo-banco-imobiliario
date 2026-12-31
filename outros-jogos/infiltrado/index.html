@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Infiltrado</title>
+<meta name="claude:search" content="Jogo de festa de 3 a 8 pessoas, cada uma no seu celular, no estilo impostor ou espião da palavra secreta. A turma digita o mesmo código de 4 números, cada um escolhe um monstrinho, vê sua carta secreta, dá uma dica em voz alta e vota em quem está fingindo. Visual colorido sobre fundo azul.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;color-scheme:light;background:#1f7ae0;color:#24123f;font:800 17px/1.4 Nunito,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:480px;min-height:100dvh;margin:auto;padding:16px;display:grid;align-content:safe center;gap:14px}
+h1,h2,button,.g{font-family:"Lilita One",Impact,sans-serif;font-weight:400}
+h1{font-size:clamp(46px,14vw,66px);line-height:.95;margin:0;color:#fff;text-align:center}
+h2{font-size:28px;line-height:1.1;margin:0}p{margin:0}
+.sobre{color:#fff;text-align:center}
+button{font-size:20px;min-height:54px;border:3px solid #24123f;border-radius:16px;background:#fff;color:#24123f;padding:6px 14px;box-shadow:0 4px 0 #24123f;cursor:pointer;touch-action:manipulation}
+button:active{translate:0 3px;box-shadow:0 1px 0 #24123f}button:disabled{opacity:.4}button.ok{background:#ffd23c}
+:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.cx{background:#fff;border:3px solid #24123f;border-radius:20px;padding:16px;display:grid;gap:12px;text-align:center}
+.lin{display:flex;gap:10px;align-items:center;justify-content:center}.lin button{flex:1}.lin button.q{flex:none;width:54px}
+.g{font-size:44px;line-height:1}
+#cod{width:100%;font:400 40px "Lilita One",Impact,sans-serif;text-align:center;letter-spacing:.2em;border:3px solid #24123f;border-radius:14px;height:64px;color:inherit;background:#eef5ff}
+#grade{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-inline:-6px}
+#grade button{padding:6px 0;font:800 13px Nunito,sans-serif;box-shadow:none;min-height:92px}#grade svg{display:block;width:46px;height:52px;margin:0 auto 2px}
+#grade button[aria-pressed=true]{background:#ffd23c;outline:4px solid #24123f}
+#carta{min-height:230px;background:#24123f;color:#fff;border-radius:24px;box-shadow:0 5px 0 #0c3f7d;display:grid;align-content:center;justify-items:center;gap:8px;padding:16px;width:100%;font-size:18px}
+#carta.v{background:#fff;color:#24123f}#carta.imp{background:#e8352b;color:#fff}
+#carta svg{width:76px;height:86px}#carta .g{overflow-wrap:anywhere}#carta small{font:800 16px/1.35 Nunito,sans-serif}
+#topo{display:flex;align-items:center;gap:8px;color:#fff}#topo svg{width:40px;height:45px}#topo div{flex:1}#topo button{font-size:15px;min-height:44px;box-shadow:none}
+ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:5px;font-weight:600}
+.quem{display:flex;justify-content:center;gap:20px}.quem svg{width:84px;height:95px;display:block;margin:auto}
+#capa{width:100%;display:block}
+</style></head><body><main id="m"></main>
+<script>{
+const PELE=['#e8352b','#1f7ae0','#1f9d4d','#b03fd1','#ff7a1a','#12a5a5','#ff6fae','#7a5230'];
+const monstro=i=>{const c=PELE[i],t=['<path d="M7 9 3 1l9 5M25 9l4-8-9 5"/>','<path d="M16 7V1"/><circle cx="16" cy="2" r="2"/>','<path d="M8 8 9 0l5 5 2-5 3 5 5-5v8"/>','<circle cx="7" cy="6" r="4"/><circle cx="25" cy="6" r="4"/>'][i%4],um=i%3==2;
+ return `<g stroke="#24123f" stroke-width="2" stroke-linejoin="round" fill="${c}">${t}<path d="M3 33V18a13 13 0 0 1 26 0v15l-4-3-4 3-5-3-5 3-4-3Z"/><path d="M21 7a13 13 0 0 1 8 11v15l-4-3c1-9 0-17-4-23Z" fill="#24123f" opacity=".18" stroke="none"/>${um?'<circle cx="16" cy="17" r="6" fill="#fff"/><circle cx="17" cy="18" r="2.4" fill="#24123f"/>':'<circle cx="11" cy="17" r="4.2" fill="#fff"/><circle cx="21" cy="17" r="4.2" fill="#fff"/><circle cx="12" cy="18" r="1.6" fill="#24123f"/><circle cx="22" cy="18" r="1.6" fill="#24123f"/>'}<path d="M11 25q5 4 10 0" fill="none"/></g>`},
+bicho=i=>`<svg viewBox="0 0 32 36" aria-hidden="true">${monstro(i)}</svg>`;
+const COR=['Vermelho','Azul','Verde','Roxo','Laranja','Turquesa','Rosa','Marrom'];
+const PAL=`Comida|Pizza|Hambúrguer
+Comida|Brigadeiro|Beijinho
+Comida|Coxinha|Pastel
+Comida|Sorvete|Açaí
+Comida|Feijoada|Churrasco
+Comida|Panetone|Bolo
+Comida|Pipoca|Batata frita
+Comida|Sushi|Yakisoba
+Comida|Pão de queijo|Tapioca
+Comida|Lasanha|Macarrão
+Fruta|Melancia|Melão
+Fruta|Banana|Abacaxi
+Fruta|Morango|Uva
+Fruta|Manga|Mamão
+Bebida|Café|Chá
+Bebida|Refrigerante|Suco
+Bebida|Água de coco|Caldo de cana
+Bicho|Cachorro|Lobo
+Bicho|Gato|Coelho
+Bicho|Leão|Tigre
+Bicho|Tubarão|Golfinho
+Bicho|Pinguim|Pato
+Bicho|Girafa|Zebra
+Bicho|Macaco|Preguiça
+Bicho|Barata|Aranha
+Bicho|Capivara|Hipopótamo
+Bicho|Cobra|Jacaré
+Lugar|Praia|Piscina
+Lugar|Escola|Faculdade
+Lugar|Hospital|Farmácia
+Lugar|Cinema|Teatro
+Lugar|Shopping|Supermercado
+Lugar|Aeroporto|Rodoviária
+Lugar|Academia|Estádio
+Lugar|Igreja|Museu
+Lugar|Cemitério|Casa assombrada
+Lugar|Parque de diversões|Circo
+Lugar|Elevador|Escada rolante
+Objeto|Celular|Controle remoto
+Objeto|Guarda-chuva|Boné
+Objeto|Travesseiro|Cobertor
+Objeto|Espelho|Janela
+Objeto|Escova de dente|Pente
+Objeto|Relógio|Pulseira
+Objeto|Geladeira|Ar-condicionado
+Objeto|Tesoura|Faca
+Objeto|Mochila|Mala
+Objeto|Violão|Piano
+Objeto|Chave|Senha
+Objeto|Óculos|Lente
+Profissão|Médico|Dentista
+Profissão|Professor|Diretor
+Profissão|Bombeiro|Policial
+Profissão|Cozinheiro|Garçom
+Profissão|Astronauta|Piloto
+Profissão|Palhaço|Mágico
+Profissão|Juiz de futebol|Técnico
+Profissão|Cantor|Ator
+Esporte|Futebol|Vôlei
+Esporte|Natação|Surfe
+Esporte|Boxe|Judô
+Esporte|Skate|Patins
+Esporte|Basquete|Handebol
+Transporte|Ônibus|Metrô
+Transporte|Avião|Helicóptero
+Transporte|Bicicleta|Moto
+Transporte|Navio|Submarino
+Data|Natal|Ano-Novo
+Data|Carnaval|Festa junina
+Data|Aniversário|Casamento
+Data|Páscoa|Dia das Crianças
+Personagem|Batman|Superman
+Personagem|Homem-Aranha|Homem de Ferro
+Personagem|Vampiro|Zumbi
+Personagem|Sereia|Fada
+Personagem|Papai Noel|Coelhinho da Páscoa
+Personagem|Dinossauro|Dragão
+Situação|Prova surpresa|Entrevista de emprego
+Situação|Primeiro beijo|Primeiro encontro
+Situação|Acordar atrasado|Perder o ônibus
+Situação|Ficar sem bateria|Ficar sem internet
+Situação|Mandar mensagem errada|Esquecer o nome de alguém
+Natureza|Chuva|Neve
+Natureza|Vulcão|Terremoto
+Natureza|Lua|Sol
+Natureza|Arco-íris|Estrela cadente`.split('\n').map(l=>l.split('|'));
+/* tudo sai do codigo + rodada: celulares com o mesmo codigo sorteiam igual, sem internet */
+const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const mistura=(v,r)=>{v=[...v];for(let i=v.length-1;i;i--){const j=Math.floor(r()*(i+1));[v[i],v[j]]=[v[j],v[i]]}return v};
+const sorteio=(cod,rod)=>{const n=+cod[0],[cat,a,b]=mistura(PAL,rng(+cod*7919))[(rod-1)%PAL.length],r=rng(+cod*104729+rod*1299721),x=r()<.5,conf=r()<.3,q=mistura([...Array(n).keys()],r);
+ return{n,cat,certa:x?a:b,falsa:x?b:a,conf,imp:q.slice(0,!conf&&n>6?2:1),comeca:Math.floor(r()*n)}};
+window.sorteio=sorteio;
+const m=document.getElementById('m'),$=i=>document.getElementById(i);
+let S={t:'ini',n:8,cod:'',eu:null,rod:1,pts:0,voto:null,abre:false,conta:null,criou:false};
+try{const v=JSON.parse(localStorage.getItem('infiltrado'));if(v&&v.t)S={...S,...v,abre:false}}catch{}
+const vai=o=>{Object.assign(S,o);try{localStorage.setItem('infiltrado',JSON.stringify(S))}catch{}tela();scrollTo(0,0)};
+const on=(i,f)=>{const e=$(i);if(e)e.onclick=f};
+const topo=()=>`<div id="topo">${bicho(S.eu)}<div>Rodada ${S.rod}<br>${S.pts} ponto${S.pts==1?'':'s'}</div><button id="sala">Sala ${S.cod}</button></div>`;
+const grade=(lista,sel)=>`<div id="grade">${lista.map(i=>`<button data-i="${i}" aria-pressed="${sel===i}">${bicho(i)}${COR[i]}</button>`).join('')}</div>`;
+const toque=f=>document.querySelectorAll('#grade button').forEach(b=>b.onclick=()=>f(+b.dataset.i));
+const T={
+ini(){m.innerHTML=`<svg id="capa" viewBox="0 0 300 118" role="img" aria-label="Uma fila de monstrinhos com um infiltrado de máscara">${[0,6,2,4,3].map((c,i)=>`<g transform="translate(${6+i*58} ${i==2?6:28}) scale(${i==2?2.3:1.75})">${monstro(c)}${i==2?'<path d="M2 12h28v10q-7 4-14-2-7 6-14 2Z" fill="#24123f"/><circle cx="10" cy="17" r="2.6" fill="#fff"/><circle cx="22" cy="17" r="2.6" fill="#fff"/>':''}</g>`).join('')}</svg>
+<h1>Infiltrado</h1><p class="sobre">Todo mundo recebe a mesma palavra. Menos um, que precisa fingir que sabe.</p>
+<div class="cx"><h2>Entrar na sala</h2><input id="cod" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="0000" aria-label="Código de 4 números"><p id="erro" role="alert" hidden></p><button class="ok" id="entra">Entrar</button></div>
+<div class="cx"><h2>Ou criar uma sala</h2><div class="lin"><button class="q" id="me" aria-label="Menos pessoas">−</button><span><span class="g">${S.n}</span> pessoas</span><button class="q" id="ma" aria-label="Mais pessoas">+</button></div><button id="cria">Criar sala</button></div>`;
+ $('me').disabled=S.n<4;$('ma').disabled=S.n>7;on('me',()=>vai({n:S.n-1}));on('ma',()=>vai({n:S.n+1}));
+ on('cria',()=>vai({t:'bicho',criou:true,cod:S.n+String(Math.floor(Math.random()*1000)).padStart(3,'0'),eu:null,rod:1,pts:0,voto:null,conta:null}));
+ const entra=()=>{const c=$('cod').value.trim();if(!/^[3-8]\d{3}$/.test(c)){$('erro').hidden=false;$('erro').textContent='Confira o código: são 4 números e o primeiro vai de 3 a 8.';return}vai({t:'bicho',criou:false,cod:c,eu:null,rod:1,pts:0,voto:null,conta:null})};on('entra',entra);$('cod').onkeydown=e=>e.key=='Enter'&&entra()},
+bicho(){const n=+S.cod[0];m.innerHTML=`<div class="cx"><p>${S.criou?'Fale este código para a turma':'Você está na sala'}</p><span class="g" style="font-size:64px;letter-spacing:.1em">${S.cod}</span><p>${n} pessoas, cada uma no seu celular</p></div>
+<div class="cx"><h2>Escolha seu monstrinho</h2><p>Combinem em voz alta: um para cada pessoa, e todos precisam ter dono.</p>${grade([...Array(n).keys()],S.eu)}</div>
+<div class="cx"><p>Todos começam na mesma rodada</p><div class="lin"><button class="q" id="rm" aria-label="Rodada anterior">−</button><span class="g" style="font-size:30px">Rodada ${S.rod}</span><button class="q" id="rp" aria-label="Próxima rodada">+</button></div></div>
+<button class="ok" id="vai">Todo mundo pronto</button><button id="volta">Sair da sala</button>`;
+ $('vai').disabled=S.eu==null;$('rm').disabled=S.rod<2;toque(i=>vai({eu:i}));on('rm',()=>vai({rod:S.rod-1}));on('rp',()=>vai({rod:S.rod+1}));on('vai',()=>vai({t:'carta',abre:false,voto:null,conta:null}));on('volta',()=>vai({t:'ini'}))},
+carta(){const r=sorteio(S.cod,S.rod),imp=r.imp.includes(S.eu);
+ m.innerHTML=topo()+`<button id="carta" class="${S.abre?(imp&&!r.conf?'imp':'v'):''}">${!S.abre?bicho(S.eu)+'<span class="g" style="font-size:28px">Toque para ver sua carta</span><small>Não deixe ninguém olhar</small>':imp&&!r.conf?`<span class="g">Você é o infiltrado!</span><small>A palavra é do tema: ${r.cat}.<br>Finja que sabe.${r.imp.length>1?'<br>Tem mais um infiltrado na mesa.':''}</small>`:`<small>Tema: ${r.cat}</small><span class="g">${imp?r.falsa:r.certa}</span><small>Toque para esconder</small>`}</button>
+<div class="cx"><h2>${COR[r.comeca]} começa</h2><ol><li>Em roda, cada um fala uma palavra que dê uma dica. Sem entregar demais!</li><li>Façam duas voltas e discutam quem está fingindo.</li><li>Votem todos ao mesmo tempo.</li></ol>${r.conf?'<p>Rodada confusa: alguém recebeu uma palavra parecida e não sabe disso.</p>':r.imp.length>1?'<p>Nesta rodada são 2 infiltrados.</p>':''}</div><button class="ok" id="votar">Votar</button>`;
+ on('carta',()=>vai({abre:!S.abre}));on('votar',()=>vai({t:'voto',abre:false}))},
+voto(){m.innerHTML=topo()+`<div class="cx"><h2>Quem é o infiltrado?</h2><p>Vote sem mostrar para ninguém.</p>${grade([...Array(+S.cod[0]).keys()].filter(i=>i!=S.eu),S.voto)}</div><div class="cx"><p>Esperem todo mundo votar. Falem em voz alta em quem votaram e contem os votos.</p></div><button class="ok" id="rev">Revelar</button><button id="ant">Voltar para a carta</button>`;
+ $('rev').disabled=S.voto==null;toque(i=>vai({voto:i}));on('ant',()=>vai({t:'carta'}));on('rev',()=>{const r=sorteio(S.cod,S.rod),imp=r.imp.includes(S.eu),g=imp?null:r.imp.includes(S.voto)?2:0;vai({t:'fim',conta:g,pts:S.pts+(g||0)})})},
+fim(){const r=sorteio(S.cod,S.rod),imp=r.imp.includes(S.eu);
+ m.innerHTML=topo()+`<div class="cx"><h2>${r.imp.length>1?'Os infiltrados eram':'O infiltrado era'}</h2><div class="quem">${r.imp.map(i=>`<div>${bicho(i)}<span class="g" style="font-size:26px">${COR[i]}</span></div>`).join('')}</div><p>A palavra era <b class="g" style="font-size:24px">${r.certa}</b>${r.conf?`<br>O infiltrado recebeu ${r.falsa}`:''}</p></div>
+<div class="cx">${imp&&S.conta==null?'<h2>Era você! Te pegaram?</h2><p>Você foi a pessoa mais votada, ou empatou em primeiro?</p><div class="lin"><button id="sim">Me pegaram</button><button class="ok" id="nao">Escapei</button></div>':`<h2>${S.conta?`+${S.conta} pontos para você`:'Nenhum ponto desta vez'}</h2><p>${imp?(S.conta?'Fingiu muito bem.':'A mesa foi esperta.'):S.conta?'Você descobriu.':'Você votou na pessoa errada.'}</p>`}</div>
+<button class="ok" id="prox">Próxima rodada</button><p class="sobre">Quem fizer 10 pontos primeiro ganha.</p>`;
+ if(S.pts>=10&&S.conta){m.querySelector('.sobre').textContent='Você chegou a 10 pontos. Avisa a mesa que você ganhou!'}
+ $('prox').disabled=S.conta==null;on('sim',()=>vai({conta:0}));on('nao',()=>vai({conta:3,pts:S.pts+3}));on('prox',()=>vai({t:'carta',rod:S.rod+1,voto:null,conta:null,abre:false}))}
+};
+const tela=()=>{T[S.t]();on('sala',()=>vai({t:'bicho',voto:null}))};
+if(!T[S.t])S.t='ini';tela();
+}</script></body></html>

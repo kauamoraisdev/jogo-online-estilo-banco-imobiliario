@@ -1,0 +1,35 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Teste das animações</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap">
+<link rel="stylesheet" href="../anim.css">
+<style>body{margin:0;min-height:100vh;background:#0f8f86;font:700 15px Nunito,sans-serif;color:#1d1833}#t{display:flex;justify-content:space-between;padding:12px}.j{background:#fff;border:3px solid #1d1833;border-radius:12px;padding:8px 14px}
+#mesa{height:170px;margin:10px auto;width:min(92vw,420px);background:#ffffff30;border-radius:20px}#b{display:flex;flex-wrap:wrap;gap:8px;padding:12px}button{font:inherit;padding:10px 12px;border-radius:12px;border:3px solid #1d1833;background:#ffd23c}</style>
+<div id="t"><div class="j" id="j1">Ana</div><div class="j" id="j2">Beto</div></div><div id="mesa"></div><div id="b"></div>
+<script src="../anim.js"></script><script>
+Anim.pasta='../img/';
+const $=i=>document.getElementById(i),LONGO='Maximiliano Wandercleydson de Albuquerque e Silva',R=()=>1+Math.random()*6|0;
+const D={
+ dados:()=>Anim.dados({a:R(),b:R(),el:$('mesa')}),
+ compra:()=>Anim.compra({img:'cristo',nome:'Cristo Redentor',uf:'RJ',cor:'#7a3ff0',preco:400,quem:'Ana',corJogador:'#e0243c',boneco:0}),
+ compraLonga:()=>Anim.compra({img:'botanico',nome:'Jardim Botânico de Curitiba',uf:'PR',cor:'#ffd23c',preco:123456789012,quem:LONGO,corJogador:'#2f6bff',boneco:6}),
+ constroi1:()=>Anim.constroi({img:'pao',nome:'Pão de Açúcar',n:1,quem:'Beto',corJogador:'#2f6bff'}),
+ constroi4:()=>Anim.constroi({img:'lencois',nome:'Lençóis Maranhenses',n:4,quem:LONGO,corJogador:'#0c8a50'}),
+ hotel:()=>Anim.constroi({img:'cristo',nome:'Cristo Redentor',n:5,quem:'Ana',corJogador:'#e0243c'}),
+ demole:()=>Anim.demole({img:'pao',nome:'Pão de Açúcar',n:2}),
+ demoleHotel:()=>Anim.demole({img:'ponte',nome:'Ponte Estaiada',n:4}),
+ hipoteca:()=>Anim.hipoteca({img:'masp',nome:'MASP',uf:'SP',cor:'#e0243c'}),
+ resgata:()=>Anim.hipoteca({img:'masp',nome:'MASP',uf:'SP',cor:'#e0243c',volta:true}),
+ grana:()=>Anim.grana({de:$('j1'),para:$('j2'),v:450}),
+ granaBanco:()=>Anim.grana({de:null,para:$('j2'),v:987654321012}),
+ lateral:()=>{Anim.grana({de:$('b').children[0],para:$('b').children[3],v:80});return Anim.grana({de:$('b').children[7],para:$('b').children[4],v:1200})},
+ sorte:()=>Anim.carta({k:'sorte',txt:'Você achou uma nota no bolso da calça velha. Receba R$ 100.',some:true}),
+ prenda:()=>Anim.carta({k:'prenda',txt:'Imite um pão de queijo saindo do forno até alguém da mesa rir. '.repeat(5),some:true}),
+ cartaFica:()=>Anim.carta({k:'prenda',txt:'Cante o refrão de uma música sem abrir a boca.'}),
+ fechaCarta:()=>Anim.fechaCarta(),
+ faixa:()=>Anim.faixa({txt:'Sua vez!',cor:'#2f6bff',boneco:3}),
+ faixaLonga:()=>Anim.faixa({txt:LONGO+' fechou a cor',cor:'#ffd23c',boneco:2}),
+ falencia:()=>Anim.falencia({nome:'Beto',boneco:4}),
+ vitoria:()=>Anim.vitoria({nome:LONGO,boneco:2}),
+ confete:()=>Anim.confete({forca:1.5})};
+for(const k in D){const b=document.createElement('button');b.textContent=k;b.onclick=D[k];$('b').append(b)}
+{const b=document.createElement('button');b.textContent='tudo em fila';b.onclick=async()=>{for(const k in D)await D[k]()};$('b').append(b)}
+</script></html>
