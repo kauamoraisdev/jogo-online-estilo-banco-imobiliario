@@ -46,7 +46,7 @@
   // musicas e ambiente: arquivo, ganho e pontos da volta (segundos depois da marca)
   const MUS = /*MUS*/{"ambiente": {"a": "ambiente", "g": 0.114, "ini": 0.5, "volta": [0.4704, 26.4704]}, "menu": {"a": "menu", "g": 0.501, "ini": 0.5, "volta": [0.51088, 76.87453], "entra": 0.6}, "casa": {"a": "casa", "g": 0.251, "passo": 16, "partes": {"bA": [0.2, 17.2], "bB": [17.48, 17.2], "pA": [34.76, 17.6], "pB": [52.44, 17.2], "f1": [69.72, 7.6], "f2": [77.4, 7.6], "f3": [85.08, 7.6], "f4": [92.76, 7.6], "ar": [100.44, 7.8]}, "entra": 2.0}, "suspense": {"a": "suspense", "g": 0.631, "ini": 0.2, "volta": [13.65006, 25.65006], "entra": 0.15}}/*FIMMUS*/;
   const FRACOS = /^(passo|clique|lapis|relogio|carta)/, VARIA = /^(passo|dados|carta|naotem|lapis|clique|porta)/;   // FRACOS cedem a vez quando ha vozes demais; VARIA muda um pouco a afinacao
-  const ABAIXA = { palpite: [.35, 2.2], mostra: [.5, 1.2], acusa: [.12, 3], certo: [.15, 2.6], errado: [.15, 2.6], vitoria: [0, 6.5], derrota: [0, 5.5], passagem: [.5, 3], trovao: [.6, 3], suavez: [.5, 1.2] };   // a musica recua: [ate quanto, por quantos segundos]
+  const ABAIXA = { palpite: [.35, 2.2], mostra: [.5, 1.2], acusa: [.12, 3], certo: [.15, 2.6], errado: [.15, 2.6], vitoria: [0, 6.5], derrota: [0, 5.5], passagem: [.5, 3], misterio: [.3, 2.2], trovao: [.6, 3], suavez: [.5, 1.2] };   // a musica recua: [ate quanto, por quantos segundos]
   const nada = () => {}, NADA = Object.freeze({ para: nada, dura: 0 });
   let c = null, no = null, mudo = false, vol = { musica: 1, efeitos: 1 }, quer = false, chove = false, tPedi = 0, visto = [0, 0], relogio = 0;
   const pac = {}, bytes = {}, vozes = [], ultimo = {}, quando = {}, medida = { tocadas: 0, cortadas: 0, perdidas: 0, maximo: 0, refeito: 0 };

@@ -67,11 +67,13 @@ def tex(chave,nome,esc=1,tinta=None,ganho=1,sat=1,rug=None,relevo=.15,coat=0,rot
         bp=_no(t,'ShaderNodeBump'); bp.inputs['Strength'].default_value=relevo; bp.inputs['Distance'].default_value=.02; L(d.outputs[0],bp.inputs['Height']); L(bp.outputs[0],b.inputs['Normal'])
     b.inputs['Coat Weight'].default_value=coat; b.inputs['Metallic'].default_value=metal; b.inputs['Coat Roughness'].default_value=.12; b.inputs['Sheen Weight'].default_value=sheen
     _mats[chave]=m; return m
-def figura(chave,f,rug=.8,ganho=1,sat=1,emite=0,alfa=False,sheen=0,coat=0,junta=None):
+def figura(chave,f,rug=.8,ganho=1,sat=1,emite=0,alfa=False,sheen=0,coat=0,mist=None):
     """figura inteira no UV do objeto"""
     if chave in _mats: return _mats[chave]
     m=bpy.data.materials.new(chave); m.use_nodes=True; t=m.node_tree; L=t.links.new; b=t.nodes['Principled BSDF']; i=_no(t,'ShaderNodeTexImage'); i.image=img(f); i.extension='EXTEND'
-    h=_no(t,'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=sat; h.inputs['Value'].default_value=ganho; L(i.outputs[0],h.inputs['Color']); L(h.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=rug; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Coat Weight'].default_value=coat
+    h=_no(t,'ShaderNodeHueSaturation'); h.inputs['Saturation'].default_value=sat; h.inputs['Value'].default_value=ganho; L(i.outputs[0],h.inputs['Color']); s=h.outputs[0]
+    if mist: x=_no(t,'ShaderNodeMix',data_type='RGBA'); x.inputs[0].default_value=mist[1]; L(s,x.inputs[6]); x.inputs[7].default_value=H(mist[0]); s=x.outputs[2]
+    L(s,b.inputs['Base Color']); b.inputs['Roughness'].default_value=rug; b.inputs['Sheen Weight'].default_value=sheen; b.inputs['Coat Weight'].default_value=coat
     if emite: L(h.outputs[0],b.inputs['Emission Color']); b.inputs['Emission Strength'].default_value=emite
     if alfa: L(i.outputs[1],b.inputs['Alpha'])
     bp=_no(t,'ShaderNodeBump'); bp.inputs['Strength'].default_value=.25; bp.inputs['Distance'].default_value=.01; L(i.outputs[0],bp.inputs['Height']); L(bp.outputs[0],b.inputs['Normal'])
@@ -218,7 +220,9 @@ def poe(nome,c,l,z=0,rot=0,s=1,partes=None,tomba=(0,0),larg=None,alt=None,esc=No
     o.matrix_world=Matrix.Translation((c,-l,z-min(zs)))@R.to_4x4()@Matrix.Diagonal((*e,1)); return o
 # ---------------- luz e camera ----------------
 def ponto(c,l,z,w,cor='ffb469',r=.08,nome='luz'):
-    d=bpy.data.lights.new(nome,'POINT'); d.energy=w; d.color=H(cor)[:3]; d.shadow_soft_size=r; o=bpy.data.objects.new(nome,d); o.location=(c,-l,z); COL.objects.link(o); return o
+    d=bpy.data.lights.new(nome,'POINT'); d.energy=w; d.color=H(cor)[:3]; d.shadow_soft_size=r; o=bpy.data.objects.new(nome,d); o.location=(c,-l,z); COL.objects.link(o)
+    if r>=.15: o.visible_glossy=False
+    return o
 def foco(c,l,z,alvo,w,cor='ffd29a',ang=60,r=.1,mist=.6):
     d=bpy.data.lights.new('foco','SPOT'); d.energy=w; d.color=H(cor)[:3]; d.spot_size=math.radians(ang); d.spot_blend=mist; d.shadow_soft_size=r; o=bpy.data.objects.new('foco',d); o.location=(c,-l,z); o.rotation_euler=(Vector((alvo[0],-alvo[1],alvo[2]))-o.location).to_track_quat('-Z','Y').to_euler(); COL.objects.link(o); return o
 def area(pos,alvo,w,tam,cor='ffffff',tam2=None):

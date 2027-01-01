@@ -7,7 +7,7 @@ def centro(p):
 def esf(p, P): d = np.asarray(P) - centro(p); return np.degrees(np.arctan2(d[..., 0], -d[..., 1])), np.degrees(np.arctan2(d[..., 2], np.hypot(d[..., 0], d[..., 1])))
 LINHA = [(0, 50), (25, 48), (45, 40), (62, 22), (75, -2), (84, -12), (90, 8), (102, 10), (112, -6), (125, -26), (150, -36), (180, -38)]
 def linha_de(l): a = A(sorted(l), float); return lambda az: np.interp(np.abs(az), a[:, 0], a[:, 1])
-def couro(p, linha, macio=7):
+def couroc(p, linha, macio=7):
     """mascara (todos os vertices do MakeHuman) da area com cabelo"""
     az, el = esf(p, p.V); return suave(-macio, macio * .6, el - linha(az)) * (WCAB > .6)
 def raizes(p, linha, n, folga=0.):

@@ -181,7 +181,7 @@
       else if (q) tit = f === 'responde' ? `${q.nome} escolhe uma carta para mostrar` : { vez: `Vez de ${q.nome}`, anda: `${q.nome} escolhe aonde ir`, palpite: `${q.nome} investiga: ${R.SALAS[V.pos[q.b].s] || ''}`, depois: `${q.nome} anota as pistas` }[f] || '';
     }
     if (!bs.filter(Boolean).length) bs = [el ? botao('lupa', 'Ver o envelope', verEnvelope, '', 'envelope') : ultimoPalpite()];
-    a.replaceChildren(h('div.tit', { role: 'status' }, h('span', {}, tit)), h('div.bts' + (m && f === 'anda' && !oc ? '.corre' : ''), {}, bs), h('i.tempo')); cabe(a.querySelector('.tit span'), 12); a.querySelectorAll('.bts:not(.corre) button span:last-child').forEach(e => cabe(e, 11)); relogio();
+    a.replaceChildren(h('div.tit', { role: 'status' }, h('span', {}, tit)), h('div.bts' + (m && f === 'anda' && !oc ? '.corre' : ''), {}, bs), h('i.tempo')); cabe(a.querySelector('.tit span'), 12); a.querySelectorAll('.bts:not(.corre) button span:last-child').forEach(e => cabe(e, 11)); { const c = a.querySelector('.corre'); c?.classList.toggle('mais', c.scrollWidth > c.clientWidth + 2); } relogio();
   };
   const ultimoPalpite = () => { const p = V.pal || (V.hist.length ? (([q, b, o, s, nao, resp]) => ({ q, b, o, s, nao, resp }))(V.hist[V.hist.length - 1]) : null); if (!p) return h('p.leve', {}, 'Os palpites da mesa aparecem aqui.'); return h('button.ultimo', { on: historico }, [p.b, 8 + p.o, 16 + p.s].map(k => h('span', {}, h('img', { src: arte(k), alt: '' }), h('b', {}, R.nome(k))))); };
   /* barra de tempo da jogada, so para quem tem que jogar */

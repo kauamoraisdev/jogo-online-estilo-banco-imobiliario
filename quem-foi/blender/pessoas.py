@@ -1,18 +1,10 @@
 """Uso: python3 pessoas.py retrato|passos <k> <escala> <amostras> [saida] [quadros]. Retrato final: escala 2, 200 amostras."""
 import sys, time
 from pessoas_elenco import *
-from pessoas_homens import *
-def fundo_img(k, f):
-    """fundo desfocado: sala escura na cor da pessoa, luz de abajur, janela de chuva e manchas de luz fora de foco"""
-    from scipy.ndimage import gaussian_filter as gf
-    n = dados(500 + k); W, H = 600, 800; cl = A(lin(COR[k])); y, x = np.mgrid[0:H, 0:W] / H; x0 = W / H / 2; I = np.zeros((H, W, 3)); I += cl * .030 + .002
-    I += cl * .10 * np.exp(-(((x - x0) / .30) ** 2 + ((y - .36) / .30) ** 2))[..., None]; I *= (1 + .32 * np.sign(np.sin(x * 95)) * 1.)[..., None]; I = gf(I, (5, 5, 0))
-    lado = 1 if k % 2 else -1; jx = x0 + lado * .24; J = ((np.abs(x - jx) < .115) & (y > .06) & (y < .50)).astype(float); J *= (np.abs(x - jx) > .006) & (np.abs(((y - .06) % .147) - .0735) < .068); I += gf(J, 9)[..., None] * A([.035, .07, .12]); ax = x0 - lado * .27
-    ab = ((np.abs(x - ax) < .045 + (y - .36) * .35) & (y > .36) & (y < .47)).astype(float); I += gf(ab, 9)[..., None] * A([1., .52, .17]) * .75 + gf(ab, 60)[..., None] * A([1., .5, .16]) * .7
-    for _ in range(15): bx, by, r, c = n.uniform(0, W / H), n.uniform(.03, .6), n.uniform(.010, .026), n.uniform(.02, .12); d = np.hypot(x - bx, y - by); I += (c * (1 - suave(r * .9, r * 1.12, d)) * (.75 + .25 * suave(r * .5, r, d)))[..., None] * (A([1, .55, .2]) * .6 + cl * .6)
-    I *= (1 - .75 * suave(.45, 1.05, y))[..., None] * (1 - .55 * suave(.22, .5, np.abs(x - x0)))[..., None]; m = bpy.data.images.new('fundo', W, H, float_buffer=True, is_data=True); m.pixels.foreach_set(np.dstack([I[::-1], np.ones((H, W))]).astype(np.float32).ravel()); m.pack(); return m
+from pessoas_damas import *
+from pessoas_fundo import fundo_img
 def fundo_retrato(k, c, larg):
-    m = bpy.data.materials.new('fundo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a = No(m); uv = a.n('UVMap'); im = a.n('TexImage', {'Vector': uv.outputs[0]}, image=fundo_img(k, None)); e = a.n('Emission', {'Color': im.outputs[0], 'Strength': 1.}); o_ = a.n('OutputMaterial', {0: e.outputs[0]}); y = .9; w = larg * (2.6 + y) / 2.6 * .5 * 1.06; h = w * 4 / 3; cz = -larg * 4 / 3 * .18 - .035
+    m = bpy.data.materials.new('fundo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a = No(m); uv = a.n('UVMap'); im = a.n('TexImage', {'Vector': uv.outputs[0]}, image=fundo_img(k)); e = a.n('Emission', {'Color': im.outputs[0], 'Strength': 1.}); o_ = a.n('OutputMaterial', {0: e.outputs[0]}); y = .9; w = larg * (2.6 + y) / 2.6 * .5 * 1.06; h = w * 4 / 3; cz = -larg * 4 / 3 * .18 - .035
     P, F = grade(A([[(-w, 0, -h), (w, 0, -h)], [(-w, 0, h), (w, 0, h)]]), False); o = malha('fundo', P, F, m); o.location = c + A([0, y, cz]); u = o.data.uv_layers.new(name='uv'); u.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
 def luzes(c, cor, k=1.):
     """chave quente de lado, recorte forte atras dos dois lados, enchimento fraco na cor da pessoa"""
@@ -57,7 +49,7 @@ def passos(k, spp, sai, quais, lado=320):
     for l, f in quais:
         q = andando(p, j, f / 8) if l < 3 else parada(p, j, math.sin(f / 4 * 2 * math.pi)) if f < 4 else pensa(p, j, f - 4) if f < 6 else aponta(p, j, f - 6); G = q.faz(); ang = (0, 90, 180, 0)[l] + j.get('vira', 0) * (l in (0, 3)); M = np.eye(4); M[:3, :3] = rot((0, 0, 1), math.radians(ang)); q.G = np.einsum('ij,bjk->bik', M, G); [pc.posa(q.G) for pc in p.pecas]; bpy.context.view_layer.update(); grava(f'{sai}/p{k}_{l}{f}.png')
     print('total', round(time.time() - t, 1))
-ELENCO = {1: ramiro, 2: genaro, 4: nestor}
+ELENCO = {0: celeste, 1: ramiro, 2: genaro, 3: ivone, 4: nestor}
 if __name__ == '__main__':
     modo, k = sys.argv[1], int(sys.argv[2]); esc, spp = float(sys.argv[3]), int(sys.argv[4]); sai = sys.argv[5] if len(sys.argv) > 5 else SAI + f'{modo}{k}.png'; os.makedirs(SAI, exist_ok=True)
     if modo == 'retrato': retrato(k, esc, spp, sai)

@@ -19,7 +19,7 @@ export const nav = () => chromium.launch({ args: ['--autoplay-policy=no-user-ges
 /* celular simulado: contexto separado (memoria propria), toque, erros guardados */
 export async function celular(b, srv, { w = 390, h = 844, dpr = 2, reduz = false, antes, url } = {}) {
   const cx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, hasTouch: true, isMobile: true, reducedMotion: reduz ? 'reduce' : 'no-preference', locale: 'pt-BR' });
-  const pg = await cx.newPage(), erros = []; pg.on('pageerror', e => erros.push('ERRO ' + e.message)); pg.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/favicon|WebSocket connection/.test(m.text())) erros.push(m.type() + ' ' + m.text().slice(0, 200)); });
+  const pg = await cx.newPage(), erros = []; pg.on('pageerror', e => erros.push('ERRO ' + e.message + ' ' + String(e.stack || '').split('\n').slice(1, 3).map(x => x.trim().replace(/http:\/\/localhost:\d+\/quem-foi\//g, '')).join(' < '))); pg.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/favicon|WebSocket connection/.test(m.text())) erros.push(m.type() + ' ' + m.text().slice(0, 200)); });
   pg.on('response', r => { if (r.status() >= 400 && !/favicon/.test(r.url())) erros.push(r.status() + ' ' + r.url()); });
   await pg.route(u => !/^(localhost|127\.0\.0\.1)$/.test(new URL(u).hostname), r => { erros.push('pediu internet: ' + r.request().url().slice(0, 120)); return r.abort(); });
   await pg.addInitScript(ws => { window.QP_SERVIDORES = [ws]; }, srv.ws); if (antes) await pg.addInitScript(antes);

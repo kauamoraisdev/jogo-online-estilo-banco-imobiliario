@@ -175,6 +175,7 @@
 .qa-alto{white-space:nowrap;position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);text-align:center;color:#ffdf9a}
 .qa-rot{position:absolute;width:calc(var(--u)*104);margin-left:calc(var(--u)*-52);text-align:center;font-size:calc(var(--u)*16)}
 .qa-livre .qa-solto{z-index:2}
+.qa-livre>.qa-verso.qa-voa{box-shadow:0 0 0 1px rgba(0,0,0,.35)}
 .qa-livre .qa-voa,.qa-livre .qa-monte,.qa-livre .qa-solto,.qa-solta>.qa-voa{position:absolute;left:0;top:0}
 .qa-monte .qa-verso{position:absolute;left:0;top:0;width:100%}
 .qa-monte .qa-verso+.qa-verso{box-shadow:0 0 0 1px rgba(0,0,0,.4)}

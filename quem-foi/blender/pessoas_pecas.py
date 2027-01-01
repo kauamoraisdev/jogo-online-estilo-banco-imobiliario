@@ -6,11 +6,11 @@ def pesos_de(p, P, alisa_=0, so=None):
     i = np.nonzero(CORPO if so is None else so)[0]; d, j = cKDTree(p.V[i]).query(P, k=6); w = 1 / (d + 1e-4); w /= w.sum(1, keepdims=True); return np.einsum('nk,nkb->nb', w, PESO[i[j]])
 def solta(p, nome, P, F, m, prende=None, sub=0, grossura=0, lado=-1):
     o = malha(nome, P, F, m, sub, grossura, True, lado); return p.junta(o, P, pesos_de(p, P) if prende is None else prende)
-def anel_pescoco(p, z0, z1, folga, n=48, inclina=0., frente=0., sobre=None):
+def anel_pescoco(p, z0, z1, folga, n=48, inclina=0., frente=0., sobre=None, forma=1.):
     """aneis em volta do pescoco (e por cima da roupa 'sobre'): raios ate o eixo; inclina = quanto a frente desce"""
     a, b = p.J['neck01'][0], p.J['head'][0]; R = []; bvs = [p.rosto_bvh()] + ([sobre.bv()] if sobre else [])
     for z, fo in zip(np.linspace(z0, z1, len(folga)), folga):
-        c = a + (b - a) * ((z - a[2]) / (b[2] - a[2])); c = A([0, c[1], z]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = c + D * .4; O[:, 2] -= inclina * (np.cos(th) * .5 + .5); rr = []
+        c = a + (b - a) * ((z - a[2]) / (b[2] - a[2])); c = A([0, c[1], z]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = c + D * .4; O[:, 2] -= inclina * (np.cos(th) * .5 + .5) ** forma; rr = []
         for o, d in zip(O, D):
             m = np.nan
             for bv in bvs:
@@ -62,7 +62,7 @@ def perto(P, pts, r):
 def punhos(p, m, a=1.62, b=1.90, folga=.016, sub=1, grossura=.005, nome='punho'):
     V = p.V; rs = []
     for l in 'LR':
-        u = pelo_braco(p, l); r = molde(p, nome, ET & (WBRACO[l] > .5) & (u > a) & (u < b), folga, lisa=3); r.veste(m, sub + 1, grossura); rs.append(r)
+        u = pelo_braco(p, l); r = molde(p, nome, (ET if b < 1.96 else CORPO) & (WBRACO[l] > .5) & (u > a) & (u < b), folga, 'tights' if b < 1.96 else 'corpo', 3); r.veste(m, sub + 1, grossura); rs.append(r)
     return rs
 def manga_justa(p, folga, no_punho=.006, de=.9, ate=1.7):
     """folga que diminui do cotovelo ao pulso"""

@@ -14,7 +14,7 @@ def ruido(h,w,esc,sem=0,oit=5):
         g=Image.fromarray(r.random((gh,gw)).astype(np.float32)); a+=amp*np.asarray(g.resize((w,h),Image.BICUBIC)); tot+=amp; amp*=.5
     return a/tot
 # ---------- tapetes ----------
-def tapete(nome,w,h,pal,sem=1,redondo=False,med=True):
+def tapete(nome,w,h,pal,sem=1,redondo=False,med=True,lob=8,am=.12):
     """pal = [campo, borda, ouro, claro, detalhe]; w,h em casas"""
     E=260; W,H=int(w*E),int(h*E); im=Image.new('RGB',(W,H),pal[1]); d=ImageDraw.Draw(im); R=random.Random(sem)
     B=int(min(W,H)*.15)
@@ -46,17 +46,17 @@ def tapete(nome,w,h,pal,sem=1,redondo=False,med=True):
             for y in(B,H-B):
                 lobo(x,y,r*.62,8,.10,pal[2]); lobo(x,y,r*.57,8,.10,pal[1]); lobo(x,y,r*.30,8,.16,pal[2]); lobo(x,y,r*.24,8,.16,pal[4])
         im.paste(base,(0,0),ImageChops.invert(msk)); d=ImageDraw.Draw(im)
-        pts=[(R.uniform(.06,.94),R.uniform(.06,.94)) for _ in range(26)]
+        pts=[(R.uniform(.06,.94),R.uniform(.06,.94)) for _ in range(26 if med else 60)]
         for u,v in pts:
             x0,y0=B+u*(W/2-B),B+v*(H/2-B)
-            if math.hypot((x0-cx)/max(rx,1),(y0-cy)/max(ry,1))<1.08 or math.hypot(x0-B,y0-B)<r*.7: continue
+            if med and math.hypot((x0-cx)/max(rx,1),(y0-cy)/max(ry,1))<1.08 or math.hypot(x0-B,y0-B)<r*.7: continue
             tam=B*.14; a=R.uniform(0,6.28); c=R.choice([pal[2],pal[3],pal[4]])
             for sx in(1,-1):
                 for sy in(1,-1):
                     x=cx+sx*(cx-x0); y=cy+sy*(cy-y0); flor(x,y,tam,c,pal[1]); aa=math.atan2(sy*math.sin(a),sx*math.cos(a)); folha(x,y,aa,tam*2.2,pal[2])
         if med:
             sx,sy=rx/max(rx,ry),ry/max(rx,ry); M=max(rx,ry)
-            for k,(f,c) in enumerate([(1,pal[2]),(.94,pal[1]),(.72,pal[2]),(.68,pal[3]),(.60,pal[0]),(.36,pal[2]),(.32,pal[4]),(.16,pal[3])]): lobo(cx,cy,M*f,16 if k<2 else 8,.06 if k<2 else .12,c,sx=sx,sy=sy)
+            for k,(f,c) in enumerate([(1,pal[2]),(.94,pal[1]),(.72,pal[2]),(.68,pal[3]),(.60,pal[0]),(.36,pal[2]),(.32,pal[4]),(.16,pal[3])]): lobo(cx,cy,M*f,lob*2 if k<2 else lob,am*.5 if k<2 else am,c,sx=sx,sy=sy)
             for i in range(16):
                 a=2*math.pi*i/16; flor(cx+math.cos(a)*M*.83*sx,cy+math.sin(a)*M*.83*sy,M*.055,pal[3] if i%2 else pal[2],pal[0])
                 if i%2==0: flor(cx+math.cos(a)*M*.48*sx,cy+math.sin(a)*M*.48*sy,M*.07,pal[2],pal[1])
@@ -73,12 +73,12 @@ H=lambda s:tuple(int(s[i:i+2],16) for i in(0,2,4))
 def tapetes():
     T=lambda n,w,h,p,**k:tapete(n,w,h,[H(x) for x in p],**k)
     T('estar',4.6,4.6,['a8281f','3a0f18','d9a441','f0dfb8','1f4a5a'],sem=3)
-    T('jantar',4.4,3.4,['7a1c34','2b0f22','d6a24a','efdcb6','2f5d62'],sem=5)
-    T('biblio',4.6,3.4,['1f6b46','0f3326','d2a548','efe2bd','8c2f26'],sem=8)
-    T('escrit',5.4,3.6,['1c6f78','0f3440','d8a94a','f1e3c2','b5502c'],sem=11)
+    T('jantar',4.4,3.4,['7a1c34','2b0f22','d6a24a','efdcb6','2f5d62'],sem=5,med=False)
+    T('biblio',4.6,3.4,['1f6b46','0f3326','d2a548','efe2bd','8c2f26'],sem=8,lob=12,am=.08)
+    T('escrit',5.4,3.6,['1c6f78','0f3440','d8a94a','f1e3c2','b5502c'],sem=11,lob=6,am=.10)
     T('musica',3.6,3.6,['4b3ba8','251b5e','dcb057','f2e6cb','b8467e'],sem=14,redondo=True)
-    T('jogos',5.6,3.2,['b5651d','4a1f12','e3b558','f3e3bd','1d5a46'],sem=17)
-    T('suite',5.2,4.6,['d98aa2','8d3f63','e6c077','fbeede','6d4a8c'],sem=21)
+    T('jogos',5.6,3.2,['b5651d','4a1f12','e3b558','f3e3bd','1d5a46'],sem=17,med=False)
+    T('suite',5.2,4.6,['d98aa2','8d3f63','e6c077','fbeede','6d4a8c'],sem=21,lob=10,am=.10)
     T('hall',5.0,4.0,['8f1d22','3a0d14','d9a441','f2e2bd','20404c'],sem=25,redondo=False,med=False)
     T('porta',0.9,0.55,['8f1d22','3a0d14','d9a441','f2e2bd','20404c'],sem=29,med=False)
 # ---------- chao ----------
@@ -119,8 +119,8 @@ def chao():
     ic,il=np.round(cx),np.round(cy); par=(ic+il)%2; var=(np.sin(ic*127.1+il*311.7)*43758.5453)%1
     base=np.where(par[...,None]>0,np.array([.90,.835,.70]),np.array([.80,.715,.565]))
     a=base*(1.0+.07*(var[...,None]-.5)+.20*(n2[...,None]-.5))-veio[...,None]*np.array([.10,.13,.17])
-    u,v=np.abs(cx-ic),np.abs(cy-il); junta=(np.maximum(u,v)>.5-.017); los=(u+v)>(1-.155); losb=(u+v)>(1-.19)
-    a[junta]=[.36,.24,.12]; a[losb]=[.72,.50,.20]; a[los]=[.075,.15,.15]
+    u,v=np.abs(cx-ic),np.abs(cy-il); junta=(np.maximum(u,v)>.5-.026); los=(u+v)>(1-.165); losb=(u+v)>(1-.205)
+    a[junta]=[.26,.165,.08]; a[losb]=[.72,.50,.20]; a[los]=[.075,.15,.15]
     cor=masc('.')|masc('+'); poe(cor,np.clip(a,0,1).astype(np.float32),np.where(junta,.6,np.where(los,.12,.20+.1*n1)).astype(np.float32),np.where(junta,.1,.6).astype(np.float32))
     # hall: rosa dos ventos em pedra, filete de latao
     h=masc('+'); ex,ey=M['envelope']; X,Y=cx-ex,cy-ey; rr=np.hypot(X,Y); th=np.arctan2(Y,X)
@@ -148,8 +148,8 @@ def chao():
     cores=['2f6fde','2aa35a','ee7d1c','8a4bd6','17b5b8','d7322f','f2c21b','f0609e']
     for i,(c,l) in enumerate(M['inicio']):
         q=np.hypot(cx-c,cy-l); k=np.array(H(cores[i]))/255.
-        for r0,co in((.36,ouro),(.325,k**1.6*.9),(.20,ouro),(.175,creme)): m=q<r0; alb[m]=np.clip(co*mar,0,1)[m].astype(np.float32)
-        rug[q<.36]=.15; alt[q<.36]=.65
+        for r0,co in((.33,ouro),(.30,k**1.6*1.0),(.17,ouro),(.145,creme)): m=q<r0; alb[m]=np.clip(co*mar,0,1)[m].astype(np.float32)
+        rug[q<.33]=.15; alt[q<.33]=.65
     S=lambda a,n:Image.fromarray((np.clip(a,0,1)*255).astype(np.uint8)).save(f'{TX}/{n}.png')
     S(alb,'piso_cor'); S(rug,'piso_rug'); S(alt,'piso_alt')
     Image.open(f'{TX}/piso_cor.png').resize((W//4,Hh//4),Image.LANCZOS).save(TR+'/v_piso.png')

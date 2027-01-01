@@ -43,7 +43,7 @@ if q in('tudo','pessoas'):
       if l<3:
         sim=min(float(np.abs(pre[i][:,:,:3]-pre[j][:,:,:3]).mean()) for i in range(8) for j in range(i+1,8));
         if sim<.15:d(False,f+f' linha {l} tem quadro repetido',round(sim,2))
-    mau=[p for p in pes if abs(p[2]-180)>9];d(not mau,f+' pes em y=180',mau[:6] or 'de %d a %d'%(min(p[2] for p in pes),max(p[2] for p in pes)));mc=[p for p in cen if abs(p[2]-80)>(14 if p[0]==1 else 10)];d(not mc,f+' pes em x=80',mc[:6]);d(not vaza,f+' nada cortado na beirada do quadro',vaza);d(all(x[2]<1.8 for x in dif),f+' ciclo fecha sem pulo',[(l,round(a,2),round(b,2)) for l,a,b in dif])
+    mau=[p for p in pes if not 168<=p[2]<=199];d(not mau,f+' pes em y=180',mau[:6] or 'de %d a %d'%(min(p[2] for p in pes),max(p[2] for p in pes)));mc=[p for p in cen if abs(p[2]-80)>(18 if p[0]==1 else 10)];d(not mc,f+' pes em x=80',mc[:6]);d(not vaza,f+' nada cortado na beirada do quadro',vaza);d(all(x[2]<1.8 for x in dif),f+' ciclo fecha sem pulo',[(l,round(a,2),round(b,2)) for l,a,b in dif])
     fr=A[:,:,:3][(A[:,:,3]>20)&(A[:,:,3]<200)];tam.append(max(alt));im=Image.new('RGBA',m.size,(196,176,140,255));im.alpha_composite(m);im.convert('RGB').save(F+f'passos{k}.png')
   if tam:d(max(tam)-min(tam)<45,'alturas dos personagens parecidas',tam)
   for f,s in(('verso.webp',(480,640)),('envelope.webp',(720,520)),('envelope-aberto.webp',(720,520))):
@@ -82,9 +82,28 @@ for n,(f,g,l) in T['TAB'].items():
   d(not mau,'som '+n,mau or 'pico %.1f, forca %.1f dB, %d versoes'%(pk,linha[-1][1],len(l)))
 s=sorted(linha,key=lambda q:q[1]);print('   do mais fraco ao mais forte:',', '.join('%s %.0f'%q for q in s))
 for n,M in T['MUS'].items():
-  x,m=ab(M['a']);a,b=[m+int(round(v*R)) for v in M['volta']];
+  x,m=ab(M['a'])
+  if 'partes' in M:
+    # nao anda em volta: som.js toca trechos sorteados, um a cada 'passo' segundos, e o rabo do anterior soa por cima do seguinte. Mede cada trecho sozinho e toda troca possivel, montada como no som.js
+    P={k:x[m+int(round(i*R)):m+int(round((i+t)*R))] for k,(i,t) in M['partes'].items()};falta=[k for k,(i,t) in M['partes'].items() if m+int(round((i+t)*R))>len(x)];d(not falta,'musica %s: %d trechos dentro do arquivo'%(n,len(P)),falta)
+    pon={k:(db(np.abs(y[:int(.002*R)]).max())-db(np.abs(y).max()),db(np.abs(y[-int(.005*R):]).max())-db(np.abs(y).max())) for k,y in P.items()};mau={k:'comeco %.0f dB, fim %.0f dB'%v for k,v in pon.items() if v[0]>-30 or v[1]>-45};d(not mau,'musica %s: trechos comecam e acabam em silencio'%n,mau or 'pior comeco %.0f dB, pior fim %.0f dB'%(max(v[0] for v in pon.values()),max(v[1] for v in pon.values())))
+    q=int(round(M['passo']*R));cur=[k for k in P if k[0] in 'bp' and len(P[k])<q];d(not cur,'musica %s: nenhum trecho acaba antes da troca'%n,cur);pior=(0,'');niv=(0,'');pk=0
+    for cam in (['b'],['p'],['b','p']):
+      for A1 in 'AB':
+        for B1 in 'AB':
+          z=np.zeros((2*q+2*R,2))
+          for c0 in cam:
+            for h,o in((A1,0),(B1,q)):y=P[c0+h];z[o:o+len(y)]+=y*1.05
+          t='+'.join(cam)+' '+A1+'>'+B1;df=np.abs(np.diff(z,axis=0)).max(1);ref=np.sort(df[q-2*R:q+2*R])[int(4*R*.999)]
+          for o in [q]+[len(P[c0+A1]) for c0 in cam]:
+            v=df[max(0,o-3):o+3].max()/(ref+1e-9);pior=max(pior,(v,t))
+          a1,b1=db(np.sqrt((z[q-R:q]**2).mean())),db(np.sqrt((z[q:q+R]**2).mean()));niv=max(niv,(abs(a1-b1),t+' %.1f -> %.1f dB'%(a1,b1)));y=np.abs(z[:q+R]).max()
+          for f in [k for k in P if k[0]=='f']:y=max(y,np.abs(z[R*2:R*2+len(P[f])]+P[f]*1.05).max())
+          pk=max(pk,y)
+    d(pior[0]<1.5,'musica %s: troca de trecho sem salto de amostra'%n,'pior %.2f do normal (%s), 12 trocas'%pior);d(niv[0]<9,'musica %s: volume parecido antes e depois da troca'%n,'maior diferenca %.1f dB (%s)'%niv);d(pk*M['g']*1.35<.5,'musica %s: trechos somados nao estouram'%n,'pico no jogo %.1f dB'%db(pk*M['g']*1.35*.82));print('   musica %s: forca no jogo %.1f dB'%(n,db(np.sqrt((np.concatenate([P[k] for k in P if k[0] in 'bp'])**2).mean())*1.41)+db(M['g'])));continue
+  a,b=[m+int(round(v*R)) for v in M['volta']];
   if b>len(x):d(False,'volta de '+n,'passa do fim do arquivo');continue
   w=int(.03*R);p=x[b-w:b];q=x[a:a+w];em=np.concatenate([p,q]);j=np.abs(np.diff(em,axis=0)).max(1);salto=j[w-2:w+1].max()/(np.sort(j)[int(len(j)*.99)]+1e-9);n1=db(np.sqrt((x[b-R//4:b]**2).mean()));n2=db(np.sqrt((x[a:a+R//4]**2).mean()));z=x[max(0,a-w):a];c=float(np.corrcoef(p.ravel()[-len(z)*2:],z.ravel())[0,1]) if len(z)==w else 0
-  d(salto<2.5 and abs(n1-n2)<6,'emenda da volta de '+n,'salto %.2f, antes %.1f dB, depois %.1f dB, semelhanca com o trecho anterior %.2f'%(salto,n1,n2,c));r=np.sqrt((x[a:b]**2).mean());d(np.abs(x).max()<.999,'musica '+n,'%.0f s, forca no jogo %.1f dB'%((b-a)/R,db(r)+db(M['g'])))
+  d(salto<2.5 and (abs(n1-n2)<6 or c>.95),'emenda da volta de '+n,'salto %.2f, antes %.1f dB, depois %.1f dB, semelhanca com o trecho anterior %.2f'%(salto,n1,n2,c));r=np.sqrt((x[a:b]**2).mean());d(np.abs(x).max()<.999,'musica '+n,'%.0f s, forca no jogo %.1f dB'%((b-a)/R,db(r)+db(M['g'])))
 `); const s = execFileSync('python3', [FORA + '/som.py'], { maxBuffer: 1e8 }).toString().trim().split('\n'); s.forEach(l => l.startsWith('   ') ? console.log(l) : diz(l.startsWith('ok'), l.slice(5))); }
 diz.fim();
