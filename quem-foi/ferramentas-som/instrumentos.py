@@ -8,28 +8,32 @@ def midi(n):
     """'D3', 'F#4', 'Bb2' -> numero (do central C4 = 60)"""
     m = re.match(r'([A-Ga-g])([#b]?)(-?\d)$', n); return NOMES[m[1].lower()] + {'#': 1, 'b': -1, '': 0}[m[2]] + 12 * (int(m[3]) + 1)
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
-def afina(x, esp):
+def afina(x, esp, hs=(1, 2, 3, 4), jan=None):
     """frequencia medida perto da esperada (Hz), pelo pico dos parciais 1 a 4"""
     m = x.mean(0) if x.ndim > 1 else x; i = np.argmax(envolve(m, .01)); y = m[i + seg(.08): i + seg(1.3)]
     if len(y) < seg(.3): y = m[i:i + seg(.6)]
+    if jan: y = m[seg(jan[0]):seg(jan[1])]
     N = 1 << 19; S = np.abs(np.fft.rfft(y * np.hanning(len(y)), N)); f = np.arange(len(S)) * SR / N; r = []
-    for h in (1, 2, 3, 4):
+    for h in hs:
         a, b = np.searchsorted(f, [esp * h * 2 ** (-.6 / 12), esp * h * 2 ** (.6 / 12)])
         if b < len(S): k = a + np.argmax(S[a:b]); r.append((S[k], f[k] / h))
     p = max(q[0] for q in r); r = [q for q in r if q[0] > p * .2]; return float(np.average([q[1] for q in r], weights=[q[0] for q in r]))
 class Inst:
-    def __init__(s, nome, itens, ganho=1., solta=.12, esticar=7):
+    def __init__(s, nome, itens, ganho=1., solta=.12, nivela=.75, **af):
         """itens = [(midi, camada, arquivo)]"""
         s.nome, s.g, s.solta, s.cont, s.mem = nome, ganho, solta, {}, {}; s.n = {}
         for m, c, a in itens: s.n.setdefault(m, {}).setdefault(c, []).append(a)
         for m in s.n: s.n[m] = [sorted(s.n[m][c]) for c in sorted(s.n[m])]
         s.af = {}; cache = os.path.join(FONTES, 'afina-' + nome + '.pkl')
-        if os.path.exists(cache): s.af = pickle.load(open(cache, 'rb'))
+        if os.path.exists(cache): s.af, s.lv = pickle.load(open(cache, 'rb'))
         else:
+            s.lv = {}; nc = max(len(v) for v in s.n.values()); L = [{} for _ in range(nc)]
             for m in s.n:
-                for c in s.n[m]:
-                    for a in c: x = s._le(a); s.af[a] = 12 * np.log2(afina(x, hz(m)) / hz(m))
-            pickle.dump(s.af, open(cache, 'wb'))
+                for i, c in enumerate(s.n[m]):
+                    for a in c: x = s._le(a); s.af[a] = 12 * np.log2(afina(x, hz(m), **af) / hz(m)); L[i][a] = lufs(x.mean(0)[:seg(.7)])
+            for q in L:   # volume de cada gravacao puxado para o da camada, para a linha nao ter nota saltando
+                for a in q: s.lv[a] = float(amp((np.median(list(q.values())) - q[a]) * nivela))
+            pickle.dump((s.af, s.lv), open(cache, 'wb'))
     def _le(s, a):
         if a not in s.mem:
             x = le_todos(a); x = np.vstack([x, x]) if len(x) < 2 else x[:2]; i = inicio(x.mean(0), -34, .002); s.mem[a] = x[:, i:i + seg(9)]
@@ -39,7 +43,7 @@ class Inst:
         q = s.cont.get((k, c), -1) + 1; s.cont[(k, c)] = q; a = G[q % len(G)]; x = s._le(a); t = 2 ** ((m - k - s.af[a] + tom_) / 12)
         n = min(x.shape[1], int((dur + 1.) * SR * t) + 4); y = np.stack([tom(v, t) for v in x[:, :n]]); solta = s.solta if solta is None else solta
         fim = seg(dur); tt = np.arange(y.shape[1]); e = np.where(tt < fim, 1., np.exp(-(tt - fim) / (solta * SR / 3))); corte = min(y.shape[1], fim + seg(solta * 2.6)); y = y[:, :corte] * e[:corte]
-        z = min(seg(.01), corte); y[:, -z:] *= np.linspace(1, 0, z); return y * s.g * (.25 + .75 * vel) ** 1.2
+        z = min(seg(.01), corte); y[:, -z:] *= np.linspace(1, 0, z); return y * s.g * s.lv[a] * (.25 + .75 * vel) ** 1.2
     @staticmethod
     def vibra(tipo='Soft'):
         d = FONTES + f'VCSL/Idiophones/Struck Idiophones/Vibraphone/{tipo} Mallets/'; r = []
@@ -52,7 +56,7 @@ class Inst:
     def baixo():
         r = []
         for a in glob.glob(FONTES + 'karoryfer.meatbass/Samples/pizz/*_vl*.wav'): m = re.search(r'/([a-g]b?)(\d)_vl(\d)', a); r.append((midi(m[1][0].upper() + m[1][1:] + m[2]), int(m[3]), a))
-        return Inst('baixo', r, solta=.1)
+        return Inst('baixo', r, solta=.1, nivela=.9, hs=(2, 3, 4, 5), jan=(.05, .6))
     @staticmethod
     def piano():
         r = []

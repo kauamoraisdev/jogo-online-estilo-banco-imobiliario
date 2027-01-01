@@ -6,15 +6,23 @@ def pesos_de(p, P, alisa_=0, so=None):
     i = np.nonzero(CORPO if so is None else so)[0]; d, j = cKDTree(p.V[i]).query(P, k=6); w = 1 / (d + 1e-4); w /= w.sum(1, keepdims=True); return np.einsum('nk,nkb->nb', w, PESO[i[j]])
 def solta(p, nome, P, F, m, prende=None, sub=0, grossura=0, lado=-1):
     o = malha(nome, P, F, m, sub, grossura, True, lado); return p.junta(o, P, pesos_de(p, P) if prende is None else prende)
-def anel_pescoco(p, z0, z1, folga, n=48, inclina=0., frente=0.):
-    """aneis em volta do pescoco: pontos do corpo por raio a partir do eixo; inclina = quanto a frente desce"""
-    a, b = p.J['neck01'][0], p.J['head'][0]; R = []; bv = p.rosto_bvh()
+def anel_pescoco(p, z0, z1, folga, n=48, inclina=0., frente=0., sobre=None):
+    """aneis em volta do pescoco (e por cima da roupa 'sobre'): raios ate o eixo; inclina = quanto a frente desce"""
+    a, b = p.J['neck01'][0], p.J['head'][0]; R = []; bvs = [p.rosto_bvh()] + ([sobre.bv()] if sobre else [])
     for z, fo in zip(np.linspace(z0, z1, len(folga)), folga):
-        c = a + (b - a) * ((z - a[2]) / (b[2] - a[2])); c = A([0, c[1], z]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th - 0.], 1); O = c + D * .4; O[:, 2] -= inclina * (np.cos(th) * .5 + .5); rr = []
-        for o, d in zip(O, D): h = bv.ray_cast(Vector(o), Vector(-d), .4); rr.append(np.linalg.norm(A(tuple(h[0]))[:2] - c[:2]) if h[0] is not None else np.nan)
+        c = a + (b - a) * ((z - a[2]) / (b[2] - a[2])); c = A([0, c[1], z]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = c + D * .4; O[:, 2] -= inclina * (np.cos(th) * .5 + .5); rr = []
+        for o, d in zip(O, D):
+            m = np.nan
+            for bv in bvs:
+                h = bv.ray_cast(Vector(o), Vector(-d), .4)
+                if h[0] is not None: x = np.linalg.norm(A(tuple(h[0]))[:2] - c[:2]); m = x if np.isnan(m) else (max(m, x) if x < .17 else m)
+            rr.append(m)
         rr = A(rr); ok = ~np.isnan(rr) & (rr < .2); rr = np.interp(th, th[ok], rr[ok], period=2 * math.pi) if ok.any() else np.full(n, .07)
         f = np.fft.rfft(rr); f[6:] = 0; rr = np.fft.irfft(f, n); R.append(np.stack([c[0] + D[:, 0] * (rr + fo), c[1] + D[:, 1] * (rr + fo + frente * np.cos(th)), O[:, 2]], 1))
     return A(R)
+def na_frente(r, x, z, longe=.02):
+    """ponto na frente da roupa em repouso, afastado 'longe' metros"""
+    P, N = na_roupa(r, [(x, z)], 1, longe); return P[0]
 def grade(Q, fecha=True):
     """(m, n, 3) -> P, F ; fecha = a linha da a volta"""
     m, n = Q.shape[:2]; k = n if fecha else n - 1; return Q.reshape(-1, 3), [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(m - 1) for j in range(k)]
@@ -51,3 +59,29 @@ def perto(P, pts, r):
     """1 perto dos pontos, 0 longe"""
     from scipy.spatial import cKDTree
     return 1 - suave(r * .3, r, cKDTree(pts).query(P)[0])
+def punhos(p, m, a=1.62, b=1.90, folga=.016, sub=1, grossura=.005, nome='punho'):
+    V = p.V; rs = []
+    for l in 'LR':
+        u = pelo_braco(p, l); r = molde(p, nome, ET & (WBRACO[l] > .5) & (u > a) & (u < b), folga, lisa=3); r.veste(m, sub + 1, grossura); rs.append(r)
+    return rs
+def manga_justa(p, folga, no_punho=.006, de=.9, ate=1.7):
+    """folga que diminui do cotovelo ao pulso"""
+    u = np.where(WBRACO['L'] > .5, pelo_braco(p, 'L'), np.where(WBRACO['R'] > .5, pelo_braco(p, 'R'), 0)); return folga + (no_punho - folga) * suave(de, ate, u)
+def anel_roupa(r, z, sobe=.004, n=72, inclina=0.):
+    """volta completa na roupa na altura z (raios de fora para o eixo)"""
+    c = r.P[np.abs(r.P[:, 2] - z) < .03]; c = c[np.abs(c[:, 0]) < .26]; cx = A([0, (c[:, 1].max() + c[:, 1].min()) / 2]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = np.c_[np.tile(cx, (n, 1)), np.full(n, z) - inclina * np.cos(th)] + D * .8; P, N, ok = r.p.encosta(O, -D, r.bv()); R = np.linalg.norm(P[:, :2] - cx, axis=1); R = np.interp(th, th[ok], R[ok], period=2 * math.pi)
+    f = np.fft.rfft(R); f[9:] = 0; R = np.fft.irfft(f, n) + sobe; return np.stack([cx[0] + D[:, 0] * R, cx[1] + D[:, 1] * R, O[:, 2]], 1), cx, R
+def V_hull(p, z, c, th):
+    """raio do corpo (pernas juntas) na altura z em cada direcao"""
+    V = p.V[:13380]; q = V[(np.abs(V[:, 2] - z) < .035) & (WBRACO['L'][:13380] + WBRACO['R'][:13380] < .2)]
+    if not len(q): return np.zeros(len(th))
+    return np.maximum(0, np.max((q[:, :2] - c) @ np.stack([np.sin(th), -np.cos(th)]), 0))
+def saia_peca(p, r, nome, z0, z1, m, ang=(-180, 180), abre=.06, sobe=.006, nu=72, nv=26, pregas=0, fundo=.0, curva_=1.2, onda=.01, sub=1, grossura=.004, mexe=.85, cai=.25):
+    """saia ou avental que cai da cintura: raio nunca encolhe depressa de cima para baixo; pesos entre quadril e pernas"""
+    fecha = ang[1] - ang[0] >= 360; th = np.radians(np.linspace(ang[0], ang[1], nu, endpoint=not fecha)); zs = z0 + (z1 - z0) * np.linspace(0, 1, nv); R0 = np.zeros(nu); L = []; q = p.J['upperleg01.L'][0][2]; cy0 = None; zb = r.P[:, 2].min() + .03
+    for i, z in enumerate(zs):
+        t = i / (nv - 1); C, cx, R = anel_roupa(r, max(z, zb), sobe); cy0 = cx if cy0 is None else cy0; v = C[:, :2] - cy0; an = np.arctan2(v[:, 0], -v[:, 1]); o_ = np.argsort(an); rr = np.interp(th, an[o_], np.linalg.norm(v, axis=1)[o_], period=2 * math.pi)
+        f = V_hull(p, z, cy0, th) + .012 if z < q + .1 else 0; rr = np.maximum(rr if z > zb else 0, f); R0 = np.maximum(rr, R0 - cai * abs(z1 - z0) / nv) if i else rr; w = abre * t ** curva_ * (1 + .25 * np.cos(2 * th))
+        pr = onda * t ** .7 * (np.sin(pregas * th + .6 * np.sin(3 * th)) if pregas else np.sin(5 * th + 1) * .6 + np.sin(9 * th + 2) * .4); R1 = R0 + w + pr; L.append(np.stack([cy0[0] + np.sin(th) * R1, cy0[1] - np.cos(th) * R1, np.full(nu, z) + fundo * t * np.cos(th)], 1))
+    P, F = grade(A(L), fecha); W = np.zeros((len(P), len(OS)), np.float32); t = np.clip((q + .04 - P[:, 2]) / (q + .04 - z1 + 1e-6), 0, 1); e = suave(-.16, .16, P[:, 0]); mx = mexe * suave(0, .55, t); W[:, IO['upperleg01.L']] = mx * e; W[:, IO['upperleg01.R']] = mx * (1 - e); W[:, IO['root']] = 1 - mx; w2 = pesos_de(p, P); k = suave(q, q + .12, P[:, 2])[:, None]; W = W * (1 - k) + w2 * k
+    R = Roupa(p, nome, P, F, W); R.veste(m, sub, grossura); return R

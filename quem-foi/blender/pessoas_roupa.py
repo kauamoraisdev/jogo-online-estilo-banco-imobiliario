@@ -84,7 +84,12 @@ class Gruda:
                 if best is None or e < best[0]: best = (e, t, w)
             s.T[i] = best[1]; s.b[i] = best[2]; fr = s.quadro(r.P, i[:1])[0]; s.o[i] = (P[i] - q) @ fr
     def quadro(s, X, i): a, b, c = (X[s.T[i, j]] for j in range(3)); u = uni(b - a); n = uni(np.cross(b - a, c - a)); return np.stack([u, np.cross(n, u), n], 2)
-    def em(s, X): i = np.arange(len(s.T)); return np.einsum('ni,nij->nj', s.b, X[s.T]) + np.einsum('nij,nj->ni', s.quadro(X, i), s.o)
+    def em(s, X):
+        if not s.ilha:                                    # pano: segue a normal lisa, sem degrau entre faces
+            N = normais(X, s.r.F); i = np.arange(len(s.T))
+            if not hasattr(s, 'h'): n0 = normais(s.r.P, s.r.F); a = uni(np.einsum('ni,nij->nj', s.b, n0[s.T])); fr = s.quadro(s.r.P, i); d = np.einsum('ni,nji->nj', s.o, fr); s.h = (d * a).sum(1); s.tg = np.einsum('ni,nij->nj', d - a * s.h[:, None], fr)
+            a = uni(np.einsum('ni,nij->nj', s.b, N[s.T])); return np.einsum('ni,nij->nj', s.b, X[s.T]) + a * s.h[:, None] + np.einsum('nij,nj->ni', s.quadro(X, i), s.tg)
+        i = np.arange(len(s.T)); return np.einsum('ni,nij->nj', s.b, X[s.T]) + np.einsum('nij,nj->ni', s.quadro(X, i), s.o)
 class Presa:
     """peca grudada em roupa: pose = segue a roupa"""
     def __init__(s, ob, r, P, ilha=None, fios=False): s.ob = ob; s.g = Gruda(r, P, ilha); s.r = r; s.pc = Peca(ob, P, 'head', fios)

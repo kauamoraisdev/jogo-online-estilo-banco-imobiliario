@@ -8,7 +8,7 @@ def filhos(b):
 WCAB = PESO[:, filhos('head')].sum(1); WMAO = {l: PESO[:, filhos('wrist.' + l)].sum(1) for l in 'LR'}; WPE = {l: PESO[:, filhos('foot.' + l)].sum(1) for l in 'LR'}
 CORPO = np.zeros(NV, bool); CORPO[:13380] = True
 class Pessoa:
-    def __init__(s, k, forma, rosto=(), altura=1.7, cabeca=1.32, maos=1.14, pes=1.1, olhos=1.22, expr=(), perna=1.):
+    def __init__(s, k, forma, rosto=(), altura=1.7, cabeca=1.32, maos=1.14, pes=1.1, olhos=1.22, expr=(), perna=1., infla=()):
         """forma = argumentos de molda ; rosto = alvos do rosto ; expr = alvos de expressao"""
         s.k = k; s.rnd = dados(k); s.pecas = []; d = dict(rosto); [d.__setitem__('expression/units/caucasian/' + a, b) for a, b in dict(expr).items()]; f = dict(forma); f['det'] = {**f.get('det', {}), **d}
         V = molda(**f); V *= altura / np.ptp(V[:13380, 2]); J = juntas(V)
@@ -18,6 +18,8 @@ class Pessoa:
         J = juntas(V)
         for l in 'LR':                                   # olho maior: lupa suave em volta do centro
             c = V[GRUV['helper-' + l.lower() + '-eye']]; c = (c.max(0) + c.min(0)) / 2; r = .5 * np.ptp(V[GRUV['helper-' + l.lower() + '-eye'], 0]); dd = np.linalg.norm((V - c) * A([1, .8, 1.15]), axis=1); V += (olhos - 1) * (V - c) * (1 - suave(r * .9, r * 2.5, dd))[:, None]
+        for b, des, raio, q in infla:                        # volume extra: empurra para fora em volta de um ponto (barriga, peito)
+            J = juntas(V); d = V - J[b][0] - A(des); e = np.linalg.norm(d / A(raio), axis=1); w = np.exp(-e ** 2) * (1 - np.clip(PESO[:, filhos('clavicle.L') + filhos('clavicle.R')].sum(1), 0, 1)) * (1 - np.clip(WCAB, 0, 1)); w = w * (1 - .85 * suave(0, .8, uni(d)[:, 1])); V += uni(d) * A(q) * w[:, None]
         V[:, 2] -= V[:13380, 2].min(); s.V = V; s.J = juntas(V); s.alt = V[:13380, 2].max(); s.F = GRU['body']
         s.olho = {}
         for l in 'LR': c = V[GRUV['helper-' + l.lower() + '-eye']]; s.olho[l] = ((c.max(0) + c.min(0)) / 2, .5 * np.ptp(c[:, 0]))
@@ -49,26 +51,28 @@ class Pessoa:
         for o, d in zip(np.atleast_2d(O), np.broadcast_to(D, np.atleast_2d(O).shape)): h = bv.ray_cast(Vector(o), Vector(d)); ok = h[0] is not None; P.append(h[0] if ok else o); N.append(h[1] if ok else (0, -1, 0)); K.append(ok)
         N = A([tuple(x) for x in N]); D = np.broadcast_to(D, N.shape); N = np.where((N * D).sum(1, keepdims=True) > 0, -N, N); return A([tuple(x) for x in P]), N, A(K)
     # ---- olhos ----
-    def olhos(s, cor, cor2='#1a0f08', iris=.5, olhar=(0, 0), raio=.985, pupila=.42, avermelha=.1):
+    def olhos(s, cor, cor2='#1a0f08', iris=.5, olhar=(0, 0), raio=.985, pupila=.42, avermelha=.1, brilho=3.):
         """olhar = (graus para a esquerda dela, graus para cima)"""
-        m = olho_mat(f'olho{s.k}', cor, cor2, iris, pupila, avermelha); g = mat('cornea', '#ffffff', .03, IOR=1.376, Transmission_Weight=1.); nn = No(g); lp = nn.n('LightPath'); tr = nn.n('BsdfTransparent'); mx = nn.n('MixShader'); nn.t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); nn.t.links.new(nn.b.outputs[0], mx.inputs[1]); nn.t.links.new(tr.outputs[0], mx.inputs[2]); nn.t.links.new(mx.outputs[0], nn.t.nodes['Material Output'].inputs[0])
+        m = olho_mat(f'olho{s.k}', cor, cor2, iris, pupila, avermelha); g = mat('cornea', '#ffffff', .03, IOR=1.376, Transmission_Weight=1.); nn = No(g); lp = nn.n('LightPath'); tr = nn.n('BsdfTransparent'); mx = nn.n('MixShader'); nn.t.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); nn.t.links.new(nn.b.outputs[0], mx.inputs[1]); nn.t.links.new(tr.outputs[0], mx.inputs[2]); 
+        # dois brilhos pintados na cornea, como em boneco de cinema
+        x = nn.n('SeparateXYZ', {0: nn.attr('loc').outputs['Vector']}); mk = lambda a, b, r: nn.rampa(nn.conta('SQRT', nn.conta('ADD', nn.conta('POWER', nn.conta('SUBTRACT', x.outputs[0], a), 2), nn.conta('POWER', nn.conta('SUBTRACT', x.outputs[2], b), 2))), ((r * .8, 1.), (r * 1.25, 0.))); em = nn.n('Emission', {'Color': (1, .97, .92), 'Strength': brilho}); fc = nn.conta('ADD', mk(-.19, .20, .105), nn.conta('MULTIPLY', mk(.20, -.17, .055), .5)); m2 = nn.n('MixShader', {0: nn.conta('MULTIPLY', fc, lp.outputs['Is Camera Ray'])}); nn.t.links.new(mx.outputs[0], m2.inputs[1]); nn.t.links.new(em.outputs[0], m2.inputs[2]); nn.t.links.new(m2.outputs[0], nn.t.nodes['Material Output'].inputs[0])
         for l in 'LR':
             c, r = s.olho[l]; r = r * raio; P, F = esfera(n=64); P = gira(P, (1, 0, 0), 90); q = P.copy(); d = np.hypot(P[:, 0], P[:, 2]); f = P[:, 1] < 0; R = rot((0, 0, 1), math.radians(olhar[0])) @ rot((1, 0, 0), math.radians(-olhar[1])); R = rot((0, 0, 1), math.radians(olhar[0])) @ rot((1, 0, 0), math.radians(-olhar[1]))
             z = P.copy(); k = f & (d < iris); z[k, 1] += .10 * (1 - (d[k] / iris) ** 2) ** .5 * iris * 1.3               # iris um pouco concava
             o = malha('olho', z @ R.T * r + c, F, m, 0); atributo(o, 'loc', q); s.junta(o, z @ R.T * r + c, 'head')
-            z = P * 1.012; w = np.clip(1 - (d / (iris * 1.25)) ** 2, 0, 1) * f; z[:, 1] -= .13 * w; s.junta(malha('cornea', z @ R.T * r + c, F, g, 0), z @ R.T * r + c, 'head')
-    def cilios(s, m, comp=1., baixo=.45, qtd=90, curva_=1., so_cima=False):
+            z = P * 1.012; w = np.clip(1 - (d / (iris * 1.25)) ** 2, 0, 1) * f; z[:, 1] -= .13 * w; oc = malha('cornea', z @ R.T * r + c, F, g, 0); atributo(oc, 'loc', P); s.junta(oc, z @ R.T * r + c, 'head')
+    def cilios(s, m, comp=1., baixo=.45, qtd=90, curva_=1., so_cima=False, grosso=.028):
         """cilios por fios, plantados na beira da palpebra do MakeHuman"""
         S = []
         for l in 'lr':
             c, r = s.olho[l.upper()]
             for q, k in ((1, 1.), (2, baixo)):
                 i = GRUV[f'helper-{l}-eyelashes-{q}']; P = s.V[i]; d = np.linalg.norm(P - c, axis=1); base = P[d < np.quantile(d, .5)]; base = base[np.argsort(base[:, 0])]
-                x = np.linspace(base[0, 0], base[-1, 0], 24); px = np.polyfit(base[:, 0] - c[0], base[:, 2], 4); py = np.polyfit(base[:, 0] - c[0], base[:, 1], 4); cima = np.mean(base[:, 2]) > c[2]
+                x = np.linspace(base[0, 0], base[-1, 0], 24); px = np.polyfit(base[:, 0] - c[0], base[:, 2], 4); py = np.polyfit(base[:, 0] - c[0], base[:, 1], 4); cima = np.mean(s.V[i, 2]) > np.mean(s.V[GRUV[f'helper-{l}-eyelashes-{3 - q}'], 2])
                 if so_cima and not cima: continue
                 n = int(qtd * (1 if cima else .6)); xx = s.rnd.uniform(x[0], x[-1], n) - c[0]; B = np.stack([xx + c[0], np.polyval(py, xx), np.polyval(px, xx)], 1); fora = uni(B - c); fora = uni(fora * A([1.1, 1, .7]) + s.rnd.normal(0, .07, (n, 3))); L = (comp if cima else comp * .5) * r * .75 * s.rnd.uniform(.75, 1.1, n) * (.75 + .5 * np.abs(xx) / r * (np.sign(xx) == (1 if l == 'l' else -1)))
                 t = np.linspace(0, 1, 8)[None, :, None]; S.append(B[:, None] + fora[:, None] * L[:, None, None] * t + A([0, 0, 1 if cima else -1]) * L[:, None, None] * .75 * curva_ * t ** 2)
-        S = np.vstack(S); s.junta(fios('cilios', S, s.re * .028, m, .2), S.reshape(-1, 3), 'head', True)
+        S = np.vstack(S); s.junta(fios('cilios', S, s.re * grosso, m, .2), S.reshape(-1, 3), 'head', True)
     def sobrancelha(s, m, pts, gros=.3, qtd=420, comp=.55, raio=.03, bagunca=.18, dif=None):
         """pts = pontos (x, z) a partir do centro do olho, em raios do olho, de dentro para fora; dif = pontos do olho direito dela quando for diferente"""
         S = []

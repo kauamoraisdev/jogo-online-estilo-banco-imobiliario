@@ -1,5 +1,5 @@
 /* Sala com 8 celulares simulados, tocando nos botoes de verdade. node testes/sala.mjs [lenta]   (lenta = rede com atraso de 0,3 a 1,5 s) */
-import fs from 'fs'; import { nav, servidor, celular, conta, dorme, FORA } from './ajuda.mjs'; import { cria, entra, estado, joga } from './jogador.mjs';
+import fs from 'fs'; import { nav, servidor, celular, conta, dorme, FORA } from './ajuda.mjs'; import { cria, entra, estado, joga, fechaCena } from './jogador.mjs';
 const diz = conta(), LENTA = process.argv.includes('lenta'), srv = await servidor(LENTA ? 8454 : 8450), b = await nav(), nomes = ['Bia', 'Leo', 'Ana', 'Caio', 'Duda', 'Edu', 'Fabi', 'Gil', 'Nono'], C = [];
 const T0 = Date.now(), log = (...a) => console.log('   ' + ((Date.now() - T0) / 1000).toFixed(0) + 's', ...a);
 /* escuta o que passa no servidor publico */
@@ -12,7 +12,7 @@ const vivos = () => C.filter(c => c && !c.fora && !c.pg.isClosed()), E = c => es
 const iguais = async () => { const e = await Promise.all(vivos().map(E)); return new Set(e.map(x => x && JSON.stringify([x.fs, x.ne, x.vez, x.pos, x.hist, x.js]))).size === 1 ? e : null; };
 const recado = c => c.pg.textContent('#recado');
 /* roda a partida por t segundos ou ate a condicao; todos os celulares vivos jogam pela tela */
-const feitos = {}, falhas = []; const anda = async (t, cond = () => false, op = {}) => { const fim = Date.now() + t * 1000; let parado = Date.now(), ult = ''; while (Date.now() < fim) { if (await cond()) return true; const r = await Promise.all(vivos().map(c => joga(c.pg, op.de === c ? op : { duplo: op.duplo }))); r.forEach((x, i) => { if (!x) return; feitos[x.split(' ')[0]] = (feitos[x.split(' ')[0]] || 0) + 1; if (x.startsWith('FALHA')) { falhas.push(vivos()[i]?.nome + ' ' + x); } }); const d = vivos()[0]; const e = d && await E(d).catch(() => null), k = e && e.fs + '/' + e.ne; if (k !== ult) { ult = k; parado = Date.now(); } if (Date.now() - parado > 60000) { log('PARADO', JSON.stringify(e)); return 'parado'; } await dorme(120); } return false; };
+const feitos = {}, falhas = []; const anda = async (t, cond = () => false, op = {}) => { const fim = Date.now() + t * 1000; let parado = Date.now(), ult = ''; while (Date.now() < fim) { if (await cond()) return true; const r = await Promise.all(vivos().map(c => joga(c.pg, op.de === c ? op : { duplo: op.duplo }))); r.forEach((x, i) => { if (!x) return; feitos[x.split(' ')[0]] = (feitos[x.split(' ')[0]] || 0) + 1; if (x.startsWith('FALHA')) { falhas.push(vivos()[i]?.nome + ' ' + x); } }); await Promise.all(vivos().map(c => fechaCena(c.pg))); const d = vivos()[0]; const e = d && await E(d).catch(() => null), k = e && e.fs + '/' + e.ne; if (k !== ult) { ult = k; parado = Date.now(); } if (Date.now() - parado > 60000) { log('PARADO', JSON.stringify(e)); return 'parado'; } await dorme(120); } return false; };
 const foto = (c, n) => c.pg.screenshot({ path: `${FORA}/sala-${n}.png` });
 
 /* ---------- entrar ---------- */

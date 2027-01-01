@@ -12,9 +12,9 @@
   const cara = (b, c = '') => h('span.cara' + c, { css: `--c:${R.CORES[b]};background-image:url(${arte(b)})` });
   const carta = (k, c = '') => h('span.carta' + c, { css: k < 8 ? `--c:${R.CORES[k]}` : '' }, h('img', { src: arte(k), alt: '', draggable: false }), h('b', {}, R.nome(k)));
   const guarda = (k, v) => { try { v === undefined ? localStorage.removeItem('qf-' + k) : localStorage.setItem('qf-' + k, JSON.stringify(v)); } catch {} }, pega = k => { try { return JSON.parse(localStorage.getItem('qf-' + k)); } catch { return null; } };
-  const recado = t => { rec.textContent = t; rec.classList.add('on'); clearTimeout(recado.t); recado.t = setTimeout(() => rec.classList.remove('on'), 2800); };
+  const recado = t => { const ac = document.getElementById('acao'); rec.style.bottom = ac ? innerHeight - ac.getBoundingClientRect().top + 12 + 'px' : ''; rec.textContent = t; rec.classList.add('on'); clearTimeout(recado.t); recado.t = setTimeout(() => rec.classList.remove('on'), 2800); };
   const mexe = (e, q, o) => { if (!calmo && e?.animate) return e.animate(q, { easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'backwards', ...o }); };
-  const nomeLimpo = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12), cabe = (e, min = 9) => { e.style.fontSize = ''; for (let t = parseFloat(getComputedStyle(e).fontSize); t > min && e.scrollWidth > e.clientWidth + .5; t -= .5) e.style.fontSize = t + 'px'; };
+  const nomeLimpo = s => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 12), cabe = (e, min = 9) => { /* primeiro diminui um pouco, depois estreita a letra, depois diminui ate o minimo */ const st = e.style, larga = () => e.scrollWidth > e.clientWidth + .5; st.fontSize = st.fontStretch = ''; let t = parseFloat(getComputedStyle(e).fontSize); const meio = Math.max(min, t * .88); while (t > meio && larga()) st.fontSize = (t -= .5) + 'px'; if (larga()) st.fontStretch = '62%'; while (t > min && larga()) st.fontSize = (t -= .5) + 'px'; };
 
   const eu = pega('eu') || { id: Math.random().toString(36).slice(2, 12), nome: '' }; guarda('eu', eu);
   let sala = null, dono = false, X = null, seq = Date.now(), pend = [], tenta = 0, ultimo = 0, conectado = false, vistos = {}, tela = '';
@@ -29,7 +29,7 @@
     if (!valido(o)) return; if (o.e > X.e || (o.e === X.e && String(o.adm) > String(X.adm))) { dono = false; ultimo = Date.now(); pend = []; try { abreX(o); } catch { return; } liga(); aplica(o); recado('Outra pessoa assumiu a partida'); } };
   const recebeAcao = (id, l) => {
     if (!dono || !Array.isArray(l)) return; let fez = false;
-    for (const x of l) { const [q, a] = Array.isArray(x) ? x : []; if (!Number.isInteger(q) || (X.ok[id]?.[0] ?? -1) >= q) continue; let r; try { r = trata(id, a || {}); } catch (e) { console.error(e); r = 'Não deu certo'; } X.ok[id] = [q, r || 0]; fez = true; if (r && id === eu.id) recado(r); }
+    for (const x of l) { const [q, a] = Array.isArray(x) ? x : []; if (!Number.isInteger(q) || (X.ok[id]?.[0] ?? -1) >= q) continue; let r; try { r = trata(id, a || {}); } catch (e) { console.error(e); r = 'Não deu certo'; } X.ok[id] = [q, r || 0]; fez = true; if (r && id === eu.id) { SOM('erro'); recado(r); } }
     if (fez) muda(); else if (sala !== 'SOLO') publica();
   };
   const livres = js => [...Array(8).keys()].filter(b => !js.some(p => p.b === b));
@@ -38,7 +38,7 @@
     const adm = id === X.adm, js = X.lobby ? X.lobby.js : X.S.js, j = js.find(p => p.id === id); delete X.tchau;
     if (a.t === 'entrar') {
       if (X.ban?.includes(id)) return 'Você foi removido desta sala'; if (j) { j.nome = nomeLimpo(a.nome) || j.nome; if (X.S) j.fora = false; return; }
-      if (X.S) { const p = X.S.fase !== 'fim' && (js.find(p => p.bot) || js.find(p => p.fora)); if (!p) return 'A partida já começou e não tem lugar livre'; Object.assign(p, { id, nome: nomeLimpo(a.nome) || 'Visita', bot: false, fora: false }); return; }
+      if (X.S) { const p = X.S.fase !== 'fim' && (js.find(p => p.bot && !p.elim) || js.find(p => p.fora && !p.elim) || js.find(p => p.bot || p.fora)); if (!p) return 'A partida já começou e não tem lugar livre'; Object.assign(p, { id, nome: nomeLimpo(a.nome) || 'Visita', bot: false, fora: false }); return; }
       let v = js.length; if (v >= R.MAX) { const m = js.findIndex(p => p.bot); if (m < 0) return 'A sala está cheia'; js.splice(m, 1); } const l = livres(js); js.push({ id, nome: nomeLimpo(a.nome) || 'Visita', b: l.includes(a.b) ? a.b : l[um(l.length)], bot: false }); return;
     }
     if (!j) return 'Você não está mais nesta sala';
@@ -58,11 +58,11 @@
   const faz = a => { const x = [++seq, a]; if (dono) return recebeAcao(eu.id, [x]); pend.push(x); envia(); }, envia = () => { tenta = Date.now(); manda(pend); };
   const joga = a => { if (ocupado()) return; faz({ ...a, fs: X.S.fs }); };
   const recebeEstado = o => {
-    if (dono || !sala || !valido(o)) return; ultimo = Date.now(); const k = o.ok?.[eu.id]; if (k && pend.length && k[0] >= pend[0][0]) { const era = pend.find(x => x[0] === k[0]); pend = pend.filter(x => x[0] > k[0]); if (k[1]) { recado(k[1]); if (era?.[1].t === 'entrar') { sai(true); return; } } }
+    if (dono || !sala || !valido(o)) return; ultimo = Date.now(); const k = o.ok?.[eu.id]; if (k && pend.length && k[0] >= pend[0][0]) { const era = pend.find(x => x[0] === k[0]); pend = pend.filter(x => x[0] > k[0]); if (k[1]) { SOM('erro'); recado(k[1]); if (era?.[1].t === 'entrar') { sai(true); return; } } }
     if (X && (o.e < X.e || (o.e === X.e && (String(o.adm) < String(X.adm) || (o.adm === X.adm && o.n <= X.n))))) return; try { abreX(o); } catch { return; }
     if (X && (X.lobby?.js || X.S?.js)?.some(p => p.id === eu.id) && o.ban?.includes(eu.id)) { sai(true); recado('Você foi removido da sala'); return; } aplica(o);
   };
-  const liga = () => { if (sala === 'SOLO') { conectado = true; Rede.sai(); return; } Rede.entra(sala, dono ? 'dono' : 'jogador', dono ? recebeDono : recebeEstado, (l, novo) => { conectado = l; if (l) { if (dono) publica(); else if (novo) { pend = pend.filter(x => x[1].t !== 'entrar'); faz({ t: 'entrar', nome: eu.nome, b: eu.b }); } } pintaRede(); }); };
+  const liga = () => { if (sala === 'SOLO') { conectado = true; Rede.sai(); return; } Rede.entra(sala, dono ? 'dono' : 'jogador', dono ? recebeDono : recebeEstado, (l, novo) => { if (sala === 'SOLO' || !sala) return; conectado = l; if (l) { if (dono) publica(); else if (novo) { pend = pend.filter(x => x[1].t !== 'entrar'); faz({ t: 'entrar', nome: eu.nome, b: eu.b }); } } pintaRede(); }); };
   setInterval(() => { if (!sala) return; if (dono) { if (sala !== 'SOLO' && Date.now() - X.t > 5000) publica(); } else if (pend.length) { if (Date.now() - tenta > 1400) envia(); } else if (Date.now() % 7000 < 1000) Rede.acao({ id: eu.id, t: 'oi' }); pintaRede(); assumeSozinho(); }, 1000);
   /* o relogio da partida so anda no celular que comanda */
   const caiu = p => !p.bot && !p.fora && p.id !== eu.id && Date.now() - (vistos[p.id] ||= Date.now()) > 22000;
@@ -75,7 +75,7 @@
   const assume = () => { dono = true; X = copia(X); X.e++; X.adm = eu.id; delete X.tchau; X.ok ||= {}; X.aus = []; vistos = {}; if (X.S) { X.S.livre = Date.now(); const a = X.S.js.find(p => p.id === eu.id); if (a) a.fora = false; } pend = []; liga(); muda(); recado('Agora este celular comanda a partida'); };
   /* o dono sumiu no meio da partida: o proximo da mesa assume sozinho, um de cada vez para nao brigar */
   const assumeSozinho = () => { if (dono || !X?.S || X.S.fase === 'fim' || !conectado || document.hidden) return; const fila_ = X.S.js.filter(p => !p.bot && !p.fora && p.id !== X.adm && !X.aus?.includes(p.id)), k = fila_.findIndex(p => p.id === eu.id); if (k >= 0 && Date.now() - ultimo > (X.tchau ? 1500 : 20000) + k * 7000) assume(); };
-  const pintaRede = () => { const e = document.getElementById('rede'); if (!e) return; const parado = !dono && (X?.tchau || (ultimo && Date.now() - ultimo > 20000)); e.hidden = conectado && !parado; if (e.hidden) return; const t = conectado ? 'Quem comanda a sala saiu.' : 'Sem internet. Tentando de novo...'; if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(ic('fora'), h('span', {}, t)); if (conectado && X?.lobby) e.append(h('button', { on: assume }, 'Assumir')); };
+  const pintaRede = () => { const e = document.getElementById('rede'); if (!e) return; const parado = !dono && (X?.tchau || (ultimo && Date.now() - ultimo > 20000)); e.hidden = sala === 'SOLO' || (conectado && !parado); if (e.hidden) return; const t = conectado ? 'Quem comanda a sala saiu.' : 'Sem internet. Tentando de novo...'; if (e.dataset.t === t) return; e.dataset.t = t; e.replaceChildren(ic('fora'), h('span', {}, t)); if (conectado && X?.lobby) e.append(h('button', { on: assume }, 'Assumir')); };
   let trava; const acordado = async () => { try { if (!document.hidden && sala && (!trava || trava.released)) trava = await navigator.wakeLock?.request('screen'); } catch {} };
   document.addEventListener('visibilitychange', () => { acordado(); if (!document.hidden && !dono && sala) ultimo = Math.max(ultimo, Date.now() - 12000); });
 
@@ -106,7 +106,8 @@
   const contra = () => abre({ tit: 'Contra quantas máquinas?' }, h('div.numeros', {}, [2, 3, 4, 5, 6, 7].map(n => h('button', { id: 'c' + n, on: () => { fecha(); cria('SOLO'); for (let i = 0; i < n; i++) faz({ t: 'maquina' }); } }, n))));
   const tirar = p => { if (p.bot) return faz({ t: 'tira', id: p.id }); pergunta(`Remover ${p.nome}?`, X.S ? 'Uma máquina joga no lugar até o fim. A pessoa não consegue voltar para esta sala.' : 'A pessoa sai e não consegue voltar para esta sala.', 'Remover', () => faz({ t: 'tira', id: p.id }), true); };
   const lobby = () => {
-    const L = X.lobby, adm = X.adm === eu.id, y = app.querySelector('.pag')?.scrollTop || 0, link = location.href.split('#')[0] + '#' + sala, solo = sala === 'SOLO', dentro = L.js.some(p => p.id === eu.id);
+    try { Anim.prepara(); } catch {}
+    const L = X.lobby, adm = X.adm === eu.id, y = app.querySelector('.pag')?.scrollTop || 0, link = location.href.split('#')[0] + '#' + sala, solo = sala === 'SOLO', dentro = L.js.some(p => p.id === eu.id); if (lobby.sala === sala && lobby.n !== L.js.length) SOM(L.js.length > lobby.n ? 'entra' : 'sai'); lobby.sala = sala; lobby.n = L.js.length;
     const op = (t, k, ls) => h('div.op', {}, h('span', {}, t), h('div.seg', {}, ls.map(([v, n]) => h('button', { 'aria-pressed': String(L.op[k] === v), disabled: !adm, on: () => { if (k === 'nivel') guarda('nivel', v); faz({ t: 'op', op: { [k]: v } }); } }, n))));
     pagina('espera', h('div', { id: 'rede', hidden: true }), !solo && h('div.caixa.codigo', {}, h('span', {}, 'Código da sala'), h('strong', { id: 'cod' }, sala), h('button', { id: 'chamar', on: async () => { try { if (navigator.share) await navigator.share({ title: 'Quem Foi?', text: 'Entra na sala ' + sala, url: link }); else { await navigator.clipboard.writeText(link); recado('Link copiado'); } } catch {} } }, 'Chamar os amigos')),
       h('div.caixa', {}, h('h2', {}, solo ? 'Escolha quem você é' : `Na mesa: ${L.js.length} de 8`), h('div.elenco', {}, R.PESSOAS.map((n, b) => { const p = L.js.find(q => q.b === b), meu = p?.id === eu.id; return h('button' + (!p ? '.livre' : meu ? '.meu' : '.dele'), { 'aria-label': n + (p ? ', ' + p.nome : ', livre'), css: '--c:' + R.CORES[b], on: () => { if (!p) { eu.b = b; guarda('eu', eu); faz({ t: 'boneco', b }); } else if (!meu) adm ? tirar(p) : recado(n + ' já é de ' + p.nome); } }, h('img', { src: arte(b), alt: '' }), h('b', {}, n), h('small', {}, p ? (meu ? 'Você' : p.bot ? 'Máquina' : p.nome) : 'Livre'), p && adm && !meu && h('i', {}, ic('x'))); })),
@@ -116,7 +117,7 @@
   };
 
   /* ================= partida: fila do que aconteceu ================= */
-  let V = null, P = null, jogo = '', visto = 0, fila = [], tocando = false, tFase = 0, fsLocal = -1, falaAgora = '', notas = null, al = null, bip = 0;
+  let V = null, P = null, jogo = '', visto = 0, fila = [], tocando = false, tFase = 0, fsLocal = -1, falaAgora = '', notas = null, al = null, bip = 0, ja = { elim: [], fim: false, vez: 0 }; /* ja = o que as cenas ja revelaram: a barra de cima nao conta antes */
   const ocupado = () => tocando || fila.length > 0, minha = () => V && V.quem === V.eu && V.eu >= 0, nm = i => i === V.eu ? 'Você' : V.js[i].nome, av = i => document.querySelector(`#mesa [data-i="${i}"] .cara`);
   const desmonta = () => { if (P) { try { P.fecha(); } catch {} P = null; } jogo = ''; fila = []; V = null; };
   const aplica = o => {
@@ -126,48 +127,48 @@
   };
   const monta = () => {
     desmonta(); tela = 'jogo'; jogo = X.S.id; fecha(); V = R.vista(X.S, eu.id); notas = pega('notas'); if (notas?.id !== jogo) { notas = { id: jogo, r: {}, c: {} }; guarda('notas', notas); } fsLocal = -1;
-    app.replaceChildren(h('div.jogo', {}, h('div', { id: 'mesa' }), h('div', { id: 'quadro' }, h('div', { id: 'palco' }), h('div', { id: 'rede', hidden: true }), h('button.red', { id: 'menu', 'aria-label': 'Menu', on: menu }, ic('menu')), h('button.red', { id: 'ver', 'aria-label': 'Ver o casarão inteiro', on: () => foco(null) }, ic('alvo'))), h('div', { id: 'acao' }), h('nav', { id: 'barra' }, [['cartas', 'Cartas', verCartas], ['bloco', 'Bloco', bloco], ['conversa', 'Palpites', historico]].map(([i, t, f]) => h('button', { id: 'b-' + i, on: f }, ic(i), t)))));
+    app.replaceChildren(h('div.jogo', {}, h('div', { id: 'mesa' }), h('div', { id: 'quadro' }, h('div', { id: 'palco' }), h('div', { id: 'rede', hidden: true })), h('div', { id: 'acao' }), h('nav', { id: 'barra' }, [['b-cartas', 'cartas', 'Cartas', verCartas], ['b-bloco', 'bloco', 'Bloco', bloco], ['b-conversa', 'conversa', 'Palpites', historico], ['ver', 'alvo', 'Casarão', () => foco(null)], ['menu', 'menu', 'Menu', menu]].map(([id, i, t, f]) => h('button', { id, on: f }, ic(i), h('span', {}, t))))));
     P = Anim.palco(document.getElementById('palco'), { aoTocar: toque, aoPasso: t => SOM('passo' + (t || 'madeira'), .5) }); try { Som.musica('casa'); Som.ambiente(true); } catch {}
   };
   const foco = a => { try { return P?.foca(a); } catch {} };
-  const sincroniza = () => { V = R.vista(X.S, eu.id); P?.poe({ pessoas: V.pos.map((p, b) => p.s != null ? { b, sala: p.s, vaga: p.v } : { b, c: p.c, l: p.l }), objetos: V.obj.map((p, o) => ({ o, sala: p.s, vaga: p.v })), vez: V.fase === 'fim' ? null : V.js[V.vez].b, eu: V.eu >= 0 ? V.js[V.eu].b : null }); };
+  const sincroniza = () => { V = R.vista(X.S, eu.id); ja = { elim: V.js.map(p => p.elim), fim: V.fase === 'fim', vez: V.vez }; P?.poe({ pessoas: V.pos.map((p, b) => p.s != null ? { b, sala: p.s, vaga: p.v } : { b, c: p.c, l: p.l }), objetos: V.obj.map((p, o) => ({ o, sala: p.s, vaga: p.v })), vez: V.fase === 'fim' ? null : V.js[V.vez].b, eu: V.eu >= 0 ? V.js[V.eu].b : null }); };
   const roda = async () => {
     if (tocando) return; tocando = true; const J = jogo; fsLocal = -1;
-    while (fila.length && jogo === J) { const e = fila.shift(); Anim.rapido = document.hidden || fila.length > 14; try { Anim.vel = e.r || 1; } catch {} falaAgora = fala(e); pinta(); try { await Promise.race([mostraEv(e), dorme(20000)]); } catch (x) { console.error('animacao', e.t, x); } }
+    while (fila.length && jogo === J) { const e = fila.shift(); Anim.rapido = document.hidden || fila.length > 14; try { Anim.vel = e.r || 1; } catch {} falaAgora = fala(e); pinta(); try { await Promise.race([mostraEv(e), dorme(20000)]); } catch (x) { console.error('animacao', e.t, x); } if (jogo === J) { if (e.t === 'errou') ja.elim[e.q] = true; if (e.t === 'envelope') ja.fim = true; } }
     tocando = false; if (jogo !== J || !X?.S) { if (fila.length) roda(); return; } Anim.rapido = false; falaAgora = ''; sincroniza(); pinta();
   };
-  const fala = e => { const q = e.q != null ? nm(e.q) : '', eue = e.q === V.eu; switch (e.t) { case 'reparte': return 'Repartindo as cartas'; case 'vez': return eue ? 'Sua vez!' : 'Vez de ' + q; case 'dados': return `${q} tirou ${e.d[0] + e.d[1]}`; case 'anda': return e.s != null ? `${q} ${eue ? 'entrou' : 'entra'}: ${R.SALAS[e.s]}` : `${q} ${eue ? 'andou' : 'anda'} pelo casarão`; case 'passagem': return `${q} usou a passagem secreta`; case 'palpite': return `Palpite de ${eue ? 'você' : q}`.replace('de você', 'seu'); case 'naotem': return `${q} não ${eue ? 'tem' : 'tem'} nenhuma`; case 'mostrou': return e.para === V.eu ? `${q} mostrou uma carta a você` : `${q} mostrou uma carta a ${nm(e.para)}`.replace('a Você', 'a você'); case 'ninguem': return 'Ninguém tem essas cartas!'; case 'acusa': return `${q} fez uma acusação!`; case 'errou': return `${q} errou e saiu da disputa`; case 'preso': return `${q} não tem por onde sair`; case 'envelope': return 'Abrindo o envelope'; default: return falaAgora; } };
+  const fala = e => { const q = e.q != null ? nm(e.q) : '', eue = e.q === V.eu; switch (e.t) { case 'reparte': return 'Repartindo as cartas'; case 'vez': return eue ? 'Sua vez!' : 'Vez de ' + q; case 'dados': return e.caiu ? `${eue ? 'Você' : q} tirou ${e.d[0] + e.d[1]}` : eue ? 'Rolando os dados' : `${q} rola os dados`; case 'anda': return e.s != null ? `${q} ${eue ? 'entrou' : 'entra'}: ${R.SALAS[e.s]}` : `${q} ${eue ? 'andou' : 'anda'} pelo casarão`; case 'passagem': return `${q} usou a passagem secreta`; case 'palpite': return eue ? 'Seu palpite' : 'Palpite de ' + q; case 'naotem': return `${q} não ${eue ? 'tem' : 'tem'} nenhuma`; case 'mostrou': return e.para === V.eu ? `${q} mostrou uma carta a você` : `${q} mostrou uma carta a ${nm(e.para)}`.replace('a Você', 'a você'); case 'ninguem': return 'Ninguém tem essas cartas!'; case 'acusa': return `${q} fez uma acusação!`; case 'errou': return `${q} errou e saiu da disputa`; case 'preso': return `${q} não tem por onde sair`; case 'envelope': return 'Abrindo o envelope'; default: return falaAgora; } };
   const mostraEv = async e => {
     const b = e.q != null ? V.js[e.q].b : null, nome = e.q != null ? V.js[e.q].nome : '';
     switch (e.t) {
       case 'reparte': sincroniza(); return Anim.reparte({ mao: V.mao, alvos: V.js.map((_, i) => av(i)), envelope: document.getElementById('palco') });
-      case 'vez': { P.poe({ vez: b }); const p = V.pos[b]; foco(p.s != null ? { sala: p.s } : { c: p.c, l: p.l, zoom: 1.6 }); if (e.q === V.eu) { SOM('suavez'); navigator.vibrate?.(70); } return Anim.vez(nome, b, e.q === V.eu); }
-      case 'dados': return Anim.dados(e.d[0], e.d[1], document.getElementById('palco'));
+      case 'vez': { ja.vez = e.q; pintaMesa(); P.poe({ vez: b }); const p = V.pos[b]; foco(p.s != null ? { sala: p.s } : { c: p.c, l: p.l, zoom: 1.6 }); if (e.q === V.eu) { SOM('suavez'); navigator.vibrate?.(70); } return Anim.vez(nome, b, e.q === V.eu); }
+      case 'dados': await Anim.dados(e.d[0], e.d[1], document.getElementById('palco')); falaAgora = fala({ ...e, caiu: true }); return pinta();
       case 'anda': return P.anda(e.b, e.cam, e.s != null ? { sala: e.s, vaga: e.v } : undefined);
       case 'passagem': return P.passagem(e.b, e.s, e.v);
       case 'leva': return e.b != null ? P.leva(e.b, e.s, e.v) : P.levaObjeto(e.o, e.s, e.v);
       case 'palpite': return Anim.palpite({ quem: nome, b: e.b, o: e.o, s: e.s, de: b });
       case 'naotem': return Anim.naoTem(av(e.q));
       case 'mostrou': await Anim.passaCarta(av(e.q), av(e.para)); if (e.para === V.eu) { const k = V.pal?.carta ?? V.vistas[V.vistas.length - 1]?.[0]; if (k != null) await Anim.mostra(k, nome); } return;
-      case 'ninguem': SOM('misterio'); return dorme(1100 * (e.r || 1));
+      case 'ninguem': SOM('misterio'); return Anim.ninguem();
       case 'acusa': try { Som.musica('suspense'); } catch {} return Anim.acusa({ quem: nome, b: e.b, o: e.o, s: e.s });
-      case 'errou': SOM('errado'); await dorme(1600); try { Som.musica('casa'); } catch {} return;
-      case 'preso': return dorme(900);
+      case 'errou': SOM('errado'); await Anim.errou({ quem: nome, b }); try { Som.musica('casa'); } catch {} return;
+      case 'preso': return Anim.preso(nome, b);
       case 'envelope': { const [x, y, z] = V.env || [], g = V.venc; fecha(); if (x == null) return; await Anim.envelope({ b: x, o: y - 8, s: z - 16, certo: g != null, quem: g != null ? V.js[g].nome : '' }); return Anim.fim({ b: g != null ? V.js[g].b : null, nome: g != null ? V.js[g].nome : '', ganhou: g === V.eu }); }
     }
   };
   const toque = a => { if (!V || ocupado() || !minha() || V.fase !== 'anda' || !al) return; if (a.sala != null) { if (al.salas.includes(a.sala)) joga({ t: 'ir', s: a.sala }); return; } if (al.casas.some(([c, l]) => c === a.c && l === a.l)) joga({ t: 'ir', c: a.c, l: a.l }); };
 
   /* ================= partida: o que aparece em volta do tabuleiro ================= */
-  const faz_ = (p, i) => { if (p.elim) return 'errou'; if (p.fora) return 'saiu'; if (X.aus?.includes(p.id)) return 'caiu'; if (V.fase === 'fim') return V.venc === i ? 'ganhou' : ''; if (V.fase === 'responde' && V.pal.resp === i) return 'escolhe'; if (i !== V.vez) return ''; return { vez: 'pensa', anda: 'anda', palpite: 'investiga', responde: 'espera', depois: 'anota' }[V.fase] || ''; };
-  const pintaMesa = () => { const e = document.getElementById('mesa'); if (!e) return; if (e.children.length !== V.js.length) e.replaceChildren(...V.js.map((p, i) => h('button', { 'data-i': i, mudo: true, on: () => pessoa(i) }, cara(p.b), h('b'), h('small')))); e.style.setProperty('--n', V.js.length);
-    V.js.forEach((p, i) => { const d = e.children[i], q = faz_(p, i); d.className = (i === V.vez && V.fase !== 'fim' ? 'vez' : '') + (i === V.eu ? ' eu' : '') + (p.elim || p.fora ? ' apagado' : ''); d.style.setProperty('--c', R.CORES[p.b]); d.children[0].style.backgroundImage = `url(${arte(p.b)})`; const n = i === V.eu ? 'Você' : p.nome; if (d.children[1].textContent !== n) { d.children[1].textContent = n; cabe(d.children[1], 8.5); } if (d.children[2].textContent !== q) { d.children[2].textContent = q; cabe(d.children[2], 8.5); } d.setAttribute('aria-label', n + (q ? ', ' + q : '')); }); };
+  const faz_ = (p, i) => { if (ja.elim[i]) return 'errou'; if (p.fora) return 'saiu'; if (X.aus?.includes(p.id)) return 'caiu'; if (V.fase === 'fim') return ja.fim && V.venc === i ? 'ganhou' : ''; if (ocupado()) return ''; if (V.fase === 'responde' && V.pal.resp === i) return 'escolhe'; if (i !== V.vez) return ''; return { vez: 'pensa', anda: 'anda', palpite: 'investiga', responde: 'espera', depois: 'anota' }[V.fase] || ''; };
+  const pintaMesa = () => { const e = document.getElementById('mesa'); if (!e) return; if (e.children.length !== V.js.length) e.replaceChildren(...V.js.map((p, i) => h('button', { 'data-i': i, mudo: true, on: () => pessoa(i) }, cara(p.b), h('b'), h('small')))); e.style.setProperty('--n', V.js.length); e.style.setProperty('--m', Math.ceil(V.js.length / 2)); e.classList.toggle('duas', V.js.length > 5);
+    V.js.forEach((p, i) => { const d = e.children[i], q = faz_(p, i); d.className = (i === ja.vez && !ja.fim ? 'vez' : '') + (i === V.eu ? ' eu' : '') + (ja.elim[i] || p.fora ? ' apagado' : ''); d.style.setProperty('--c', R.CORES[p.b]); d.children[0].style.backgroundImage = `url(${arte(p.b)})`; const n = i === V.eu ? 'Você' : p.nome; if (d.children[1].textContent !== n) { d.children[1].textContent = n; cabe(d.children[1], 8.5); } if (d.children[2].textContent !== q) { d.children[2].textContent = q; cabe(d.children[2], 8.5); } d.setAttribute('aria-label', n + (q ? ', ' + q : '')); }); };
   const pessoa = i => { const p = V.js[i], ps = V.pos[p.b]; abre({ tit: i === V.eu ? 'Você' : p.nome }, h('div.ficha', {}, h('img', { src: arte(p.b), alt: '' }), h('div', {}, h('h3', {}, R.PESSOAS[p.b]), h('p', {}, `${p.n} cartas na mão`), h('p', {}, ps.s != null ? 'Está em: ' + R.SALAS[ps.s] : 'Está no corredor'), p.bot && h('p', {}, 'Máquina'), p.elim && h('p', {}, 'Errou a acusação'), h('button', { on: () => { fecha(); foco(ps.s != null ? { sala: ps.s } : { c: ps.c, l: ps.l, zoom: 2 }); } }, 'Ver no casarão')))); };
   const botao = (i, t, f, c = '', id) => h('button' + c, { id, on: f }, ic(i), h('span', {}, t));
   let pintado = '';
   const pinta = () => {
     if (!V || tela !== 'jogo' || !document.getElementById('acao')) return; V = R.vista(X.S, eu.id); pintaMesa(); pintaRede(); document.getElementById('b-cartas').disabled = V.eu < 0; const oc = ocupado(), f = V.fase, m = minha();
-    if (oc && pintado !== '') P?.realca(null); const a = document.getElementById('acao'), ch = [oc, falaAgora, V.fs, V.quem, V.eu, V.js[V.eu]?.elim, V.js[V.eu]?.fora, JSON.stringify(X.aus)].join('|'); if (ch === pintado && a.children.length) return; pintado = ch; const el = V.js[V.eu]?.elim;
+    if (oc && pintado !== '') P?.realca(null); const a = document.getElementById('acao'), ch = [oc, falaAgora, V.fs, V.quem, V.eu, ja.elim[V.eu], V.js[V.eu]?.fora, JSON.stringify(X.aus)].join('|'); if (ch === pintado && a.children.length) return; pintado = ch; const el = !!ja.elim[V.eu];
     if (!oc && fsLocal !== V.fs) { fsLocal = V.fs; tFase = Date.now(); bip = 0; if (!(f === 'responde' && m) && !(f === 'palpite' && m) && ['palpite', 'mostra', 'acusar'].includes(fol.tipo)) fecha(); } else if (oc && ['palpite', 'mostra', 'acusar'].includes(fol.tipo)) fecha();
     let tit = falaAgora, bs = [], q = V.js[V.quem]; al = null;
     if (!oc) {

@@ -71,7 +71,7 @@ def passopedra():
     return r
 # ---------- casa ----------
 def porta():
-    r = []; tr = N(apara(pa(g('door_open.wav', 'various-sound-effects'), 110), -24, -40), -20); ran = pa(g('door_creak_open.wav'), 150)[seg(.1):seg(.72)]
+    r = []; tr = pa(g('door_open.wav', 'various-sound-effects'), 110); tr = N(apara(tr, -13, -40, .004), -20); ran = pa(g('door_creak_open.wav'), 150)[seg(.1):seg(.72)]
     hinge = pa(g('creaky_door_hinge.wav'), 200); R3 = [ran, hinge[seg(2.15):seg(3.1)], pa(g('creak1.ogg'), 180)]; fe = [pa(g('doorClose_4.ogg'), 90), pa(g('door.2.ogg', '4-door'), 90), pa(g('door.4.ogg', '4-door'), 90)]
     for i in range(3):
         c = N(borda(tom(R3[i], (.9, .8, .86)[i]), .03, .12), -24); d = len(c) / SR; c = pb(c, 6500); f = N(apara(fe[i], -22, -42), -20)
@@ -95,10 +95,11 @@ def carta():
         r.append(sala(teto(junta((N(s, -25), 0, .7, -.15), (N(x, -21), .03, .9, .1)), -3), .09))
     return r
 def cartavira():
+    """sopro curto da carta girando e o estalo dela na mesa, logo em seguida"""
     r = []
     for i in range(4):
-        a = N(borda(pa(g(('card-shove-1.ogg', 'card-shove-3.ogg', 'bookflip3.ogg', 'bookflip2.ogg')[i]), 700), .01, .06), -24)[:seg(.26)]; x = pa(g(('card-place-1.ogg', 'card-place-4.ogg', 'card-place-2.ogg', 'card-slide-5.ogg')[i]), 190); j = np.argmax(np.abs(x)); x = N(borda(x[max(0, j - seg(.02)):j + seg(.14)], .006, .07), -19)
-        env = np.interp(np.arange(len(a)) / len(a), [0, .65, 1], [.15, 1, .1]); r.append(sala(teto(junta((a * env, 0, .9, -.2), (x, .15 + .01 * i, 1., .1), (tabua(240), .15 + .01 * i, .1)), -3), .1))
+        a = pa(g(('card-shove-1.ogg', 'card-shove-3.ogg', 'bookflip3.ogg', 'bookflip2.ogg')[i]), 700); j = np.argmax(np.abs(a)); a = N(borda(a[j:j + seg(.1)], .004, .05), -22); x = pa(g(('card-place-1.ogg', 'card-place-4.ogg', 'card-place-2.ogg', 'card-slide-5.ogg')[i]), 190); j = np.argmax(np.abs(x)); x = N(borda(x[max(0, j - seg(.012)):j + seg(.14)], .003, .07), -19)
+        t = .05 + .006 * i; r.append(sala(teto(junta((a, 0, .9, -.2), (x, t - .012, 1., .1), (tabua(240), t, .1)), -3), .1))
     return r
 def reparte():
     """embaralha duas vezes, acerta o monte na mesa e solta as primeiras cartas"""
@@ -107,10 +108,10 @@ def reparte():
     for i, x in enumerate(q): j = np.argmax(envolve(x, .004)); L.append((N(borda(x[max(0, j - seg(.06)):j + seg(.1)], .02, .05), -22), 1.44 + .12 * i, .8, (-.5, 0, .5)[i]))
     return [sala(teto(junta(*L), -3), .12)]
 def lacre():
-    """dobra do papel, cera quente cedendo, sinete de latao batendo e soltando"""
-    d1 = N(borda(pa(g('Paper_Sound_-_1.wav'), 250), .01, .08), -22); cera = atrito(.34, 900, 2.2, 900, [(0, 0), (.1, .5), (.3, 1), (.34, 0)]); cera = N(pb(cera, 2200), -25); b = N(pa(g('impactSoft_heavy_001.ogg'), 70), -17); m = N(tabua(128), -19)
+    """sinete de latao batendo na cera (no instante zero, junto da animacao), cera cedendo, sinete soltando"""
+    cera = atrito(.22, 900, 2.2, 900, [(0, .9), (.1, 1), (.22, 0)]); cera = N(pb(cera, 2200), -25); b = pa(g('impactSoft_heavy_001.ogg'), 90); b = N(b * np.exp(-np.arange(len(b)) / seg(.055)), -18); m = N(pa(tabua(150), 120), -20); pap = N(borda(pa(g('Paper_Sound_-_1.wav'), 350)[seg(.1):seg(.3)], .004, .1), -25)
     lat = N(pa(g('impactMetal_light_002.ogg'), 900), -31); solta = N(borda(pa(g('Paper_Sound_-_2.wav'), 700)[seg(.1):seg(.34)], .02, .08), -27); est_ = N(pa(apara(g('wood_squeak_01.ogg'), -14, -30), 800), -33)
-    return [sala(teto(grave(junta((d1, 0, .9, -.2), (cera, .36, .8), (b, .68, 1.), (m, .68, .8), (lat, .685, .8, .15), (est_, .98, .7), (solta, 1.02, .8, .2), (pa(lat, 1500), 1.16, .5, .2)), 190, .6), -2), .17)]
+    return [sala(teto(grave(junta((b, 0, 1.), (m, 0, .8), (pap, .0, 1.1), (lat, .004, 1.2, .15), (cera, .02, 1.3), (est_, .26, .7), (solta, .3, .8, .2), (pa(lat, 1500), .42, .5, .2)), 190, .6), -2), .17)]
 def envelope():
     """lacre quebrando, aba abrindo, cartas saindo"""
     q = pa(g('wood-twigs-break-01.wav'), 500); j = np.argmax(np.abs(q)); q = N(borda(q[j - seg(.005): j + seg(.11)], .002, .05), -20); im = N(pa(g('impactPlank_medium_001.ogg'), 200), -23); pg = pa(g('cover-paper-tear-02.wav'), 260); pg = N(borda(pg[seg(.55):seg(1.2)], .04, .15), -21); pp = N(borda(pa(g('book-page-02.wav'), 300), .05, .15), -24)
@@ -149,7 +150,7 @@ def clique():
 def abre():
     a = N(borda(pa(g('pageturn1.wav'), 320), .02, .1), -22); b = pa(g('bookOpen.ogg'), 170); return [sala(teto(junta((N(b, -24), 0, .8), (a[:seg(.42)], .03, .8, .1)), -4), .09), sala(teto(junta((N(b, -24), 0, .7), (N(borda(pa(g('book_flip.8.ogg'), 320), .01, .1), -22)[:seg(.42)], .02, .8, -.1)), -4), .09)]
 def fecha():
-    b = N(pa(g('bookClose.ogg'), 130), -21); a = N(borda(pa(g('book_flip.4.ogg'), 420), .01, .05), -25); return [sala(teto(junta((a[:seg(.2)], 0, .7), (tom(b, k), .1, 1.)), -4), .1) for k in (.92, 1.)]
+    b = N(pa(g('bookClose.ogg'), 130), -21); a = N(borda(pa(g('book_flip.4.ogg'), 420), .01, .05), -25); a = a[seg(.03):seg(.2)]; b = b[max(0, np.argmax(np.abs(b)) - seg(.006)):]; return [sala(teto(junta((borda(a, .003, .05), 0, .7), (tom(b, k), .018, 1.)), -4), .1) for k in (.92, 1.)]
 def entra():
     """aldrava: duas batidas na porta da frente e o trinco"""
     k = N(pa(g('impactWood_heavy_001.ogg'), 110), -19); k2 = N(pa(g('impactWood_heavy_003.ogg'), 110), -19); t = N(apara(pa(g('DoorOpen.wav'), 160), -20, -36), -23); m = N(pa(g('impactMetal_light_001.ogg'), 700), -30)
@@ -202,6 +203,10 @@ def _trem(ns, d, env, v=.8):
 def acusa():
     """golpe surdo, gongo e cordas tremendo que somem devagar"""
     L = [(timp('D2', 4), 0, 1.3), (N(gongo('gong_hit_mf.wav')[:, :seg(3.4)], -25), 0, 1.), P(0, 'D1', .9, 2.6), P(0, 'D2', .9, 2.4), P(0, 'G#2', .8, 2.4), P(.0, 'Eb3', .6, 2.), B(0, 'D2', .9, 1.8), (N(_trem([('cello', 'D3'), ('cello', 'G#3'), ('viola', 'Eb4')], 3.4, [(0, .7), (.35, .35), (1.6, .8), (3.4, 0)]), -23), 0, 1.)]; return [cauda(fim(L, .3, SALAO, -1.5, .8)[:, :seg(4.)], -58, .5)]
+def misterio():
+    """ninguem na mesa tem as cartas: baque surdo, cordas graves tremendo num tritono que incha e some, um brilho gelado de vibrafone"""
+    tr = _trem([('cello', 'D3'), ('cello', 'G#3'), ('viola', 'F4'), ('cello', 'D2')], 1.35, [(0, .1), (.12, .45), (.5, 1), (.8, .7), (1.35, 0)]); L = [(N(timp('D2', 1), -23), 0, 1.), B(0, 'D2', .7, .9), P(0, 'D1', .5, 1.), (N(tr, -19), 0, 1.), (junta(V(.3, 'G#5', .5, .8, .3), V(.38, 'C#6', .45, .7, -.3)) * .4, 0, 1.)]
+    y = fim(L, .2); n = seg(1.58); return [borda2(y[:, :n], .0005, .35)]
 def certo():
     L = [B(0, 'D2', .8, 1.5)] + [P(.01 * i, n, .6, 1.7) for i, n in enumerate(('D3', 'F#3', 'B3', 'E4'))] + [V(.07 * i, n, .85, 1.7, (-.4, -.1, .1, .4)[i]) for i, n in enumerate(('A4', 'D5', 'F#5', 'A5'))] + [V(.36, 'B5', .8, 1.5), (giro(.9, 2., 3, .6), .0, .5)]; return [fim(L, .28)]
 def errado():
@@ -225,7 +230,7 @@ def derrota():
     for b, ns in ((0, ('F3', 'C#4', 'E4')), (2, ('G3', 'Bb3', 'C#4')), (3.5, ('F3', 'B3', 'E4'))): L += [P(b * q + .02 * i, n, .42, 1.25 if b < 3 else 2.2) for i, n in enumerate(ns)]
     L += [B(0, 'D2', .7, .6), B(q, 'C#2', .6, .6), B(2 * q, 'A1', .7, .9), B(3.5 * q, 'D2', .7, 2.), V(3.5 * q + .25, 'B4', .5, 2., .3), (giro(1.3, 2., 0), 0, .5), (giro(1.3, 2., 1), 2 * q, .5)]; return [cauda(fim(L, .3), -55, .4)]
 PISO = dict(acusa=-46, vitoria=-46, derrota=-46, palpite=-44, certo=-46, errado=-44, suavez=-44, mostra=-46, passagem=-46, trovao=-44, clique=-40, passopedra=-42)   # ate onde guardar a cauda (dB abaixo do maximo)
-TUDO = 'clique abre fecha dadosacode dadosrola passomadeira passotapete passopedra porta passagem carta cartavira reparte lacre palpite naotem mostra acusa envelope certo errado vitoria derrota suavez relogio lapis trovao entra sai erro'.split()
+TUDO = 'clique abre fecha dadosacode dadosrola passomadeira passotapete passopedra porta passagem carta cartavira reparte lacre palpite naotem mostra acusa envelope certo errado vitoria derrota suavez relogio lapis trovao entra sai erro misterio'.split()
 if __name__ == '__main__':
     for n in sys.argv[1:] or TUDO:
         try: v = globals()[n]()
