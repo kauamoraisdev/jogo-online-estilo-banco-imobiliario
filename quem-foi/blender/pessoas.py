@@ -6,13 +6,13 @@ from pessoas_fundo import fundo_img
 def fundo_retrato(k, c, larg):
     m = bpy.data.materials.new('fundo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a = No(m); uv = a.n('UVMap'); im = a.n('TexImage', {'Vector': uv.outputs[0]}, image=fundo_img(k)); e = a.n('Emission', {'Color': im.outputs[0], 'Strength': 1.}); o_ = a.n('OutputMaterial', {0: e.outputs[0]}); y = .9; w = larg * (2.6 + y) / 2.6 * .5 * 1.06; h = w * 4 / 3; cz = -larg * 4 / 3 * .18 - .035
     P, F = grade(A([[(-w, 0, -h), (w, 0, -h)], [(-w, 0, h), (w, 0, h)]]), False); o = malha('fundo', P, F, m); o.location = c + A([0, y, cz]); u = o.data.uv_layers.new(name='uv'); u.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
-def luzes(c, cor, k=1.):
+def luzes(c, cor, k=1., rec=1.):
     """chave quente de lado, recorte forte atras dos dois lados, enchimento fraco na cor da pessoa"""
-    cl = A(lin(cor)); cl = cl / cl.max(); cl = cl * (.45 if cor == COR[5] else 1) + (.55 if cor == COR[5] else 0); luz(c + A([-.95, -1.05, .70]), c, 27 * k, .38, (1, .86, .70)); luz(c + A([1.3, -1.2, -.15]), c, 3.2 * k, 1.2, tuple(.45 + .55 * cl)); luz(c + A([.85, .75, .55]), c + A([0, 0, -.02]), 62 * k, .28, (1, .74, .45)); luz(c + A([-.95, .75, .35]), c, 46 * k, .28, tuple(.35 + .65 * cl))
+    cl = A(lin(cor)); cl = cl / cl.max(); cl = cl * (.45 if cor == COR[5] else 1) + (.55 if cor == COR[5] else 0); luz(c + A([-.95, -1.05, .70]), c, 27 * k, .38, (1, .86, .70)); luz(c + A([1.3, -1.2, -.15]), c, 3.2 * k, 1.2, tuple(.45 + .55 * cl)); luz(c + A([.85, .75, .55]), c + A([0, 0, -.02]), 62 * k * rec, .28, (1, .74, .45)); luz(c + A([-.95, .75, .35]), c, 46 * k * rec, .28, tuple(.35 + .65 * cl))
     luz(c + A([-.16, -1.9, .30]), c, 2.2 * k, .12, (1, .97, .92))       # brilho nos olhos
 def retrato(k, esc, spp, sai):
     limpa(); S = cena(int(480 * esc), int(640 * esc), spp, exp=.15, quique=8); mundo(tuple(.03 + .04 * x for x in lin(COR[k])), .5); t = time.time(); c, larg = globals()['ret' + str(k)](); print('montagem', round(time.time() - t, 1))
-    fundo_retrato(k, c, larg); luzes(c, COR[k]); D = 2.6; alt = larg * 640 / 480; cz = c[2] - alt * .18; o = camera((c[0], c[1] - D, cz + .10), (c[0], c[1], cz)); o.data.sensor_fit = 'HORIZONTAL'; o.data.lens = 36 * D / larg; o.data.dof.use_dof = True; o.data.dof.focus_distance = D - .12; o.data.dof.aperture_fstop = o.data.lens / 42.; grava(sai); print('total', round(time.time() - t, 1))
+    fundo_retrato(k, c, larg); luzes(c, COR[k], 1., {7: .55, 5: .75, 0: .8}.get(k, 1.)); D = 2.6; alt = larg * 640 / 480; cz = c[2] - alt * .18; o = camera((c[0], c[1] - D, cz + .10), (c[0], c[1], cz)); o.data.sensor_fit = 'HORIZONTAL'; o.data.lens = 36 * D / larg; o.data.dof.use_dof = True; o.data.dof.focus_distance = D - .12; o.data.dof.aperture_fstop = o.data.lens / 42.; grava(sai); print('total', round(time.time() - t, 1))
 def ret2():
     p, sims, x = genaro('retrato'); q = Pose(p.J); genaro_colher(p, x); q.gira('spine03', (0, 0, 1), 6).gira('neck02', (0, 0, 1), -8).gira('head', (0, 1, 0), 5).gira('head', (1, 0, 0), 2); o = q.ponto('upperarm01.R', p.J['upperarm01.R'][0]); u = q.ponto('upperarm01.L', p.J['upperarm01.L'][0])
     q.braco('R', o + A([-.10, -.30, -.10]), (-1, .1, -1), mao=(.45, -.9, .35), palma=(.85, .45, -.1)); q.dedos('R', (78, 82, 86, 90), (38, 30, 35)); q.braco('L', na_frente(x['r'], .135, x['qz'] + .29, .042), (1, .4, -.4), mao=(-1, -.36, -.10), palma=(-.3, 1, -.1)); q.dedos('L', (16, 18, 20, 24), (8, 10, 12), 5)
@@ -20,6 +20,8 @@ def ret2():
 # ===== folha de passos =====
 ELEV = float(os.environ.get('ELEV', 38))
 JEITO = {1: dict(passo=.46, sobe=.075, ginga=.010, braco=20, abre=.11, lado=6, rola=1.5, coisa='maleta'), 4: dict(passo=.38, sobe=.07, ginga=.030, braco=22, abre=.15, lado=6, rola=5),
+    0: dict(passo=.26, sobe=.05, ginga=.010, braco=14, abre=.13, lado=4, rola=1.5, inclina=1), 3: dict(passo=.27, sobe=.05, ginga=.026, braco=18, abre=.18, lado=8, rola=4, inclina=1), 5: dict(passo=.48, sobe=.09, ginga=.012, braco=32, abre=.10, lado=8, rola=2, inclina=5),
+    6: dict(passo=.34, sobe=.08, ginga=.020, braco=18, abre=.14, lado=5, rola=4, inclina=8), 7: dict(passo=.31, sobe=.05, ginga=.034, braco=18, abre=.12, lado=9, rola=4, inclina=0),
     2: dict(passo=.36, sobe=.07, ginga=.028, braco=24, abre=.16, lado=7, rola=5)}      # modo de andar de cada um
 def parada(p, j, resp=0.):
     q = Pose(p.J); q.desl = A([0, 0, -.012 + .004 * resp]); a = j.get('abre', .1); q.gira('spine02', (1, 0, 0), -1.2 * resp).gira('neck02', (1, 0, 0), -5).gira('head', (1, 0, 0), -j.get('olha', 12) + resp)

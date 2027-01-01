@@ -20,7 +20,7 @@ class Pessoa:
             c = V[GRUV['helper-' + l.lower() + '-eye']]; c = (c.max(0) + c.min(0)) / 2; r = .5 * np.ptp(V[GRUV['helper-' + l.lower() + '-eye'], 0]); dd = np.linalg.norm((V - c) * A([1, .8, 1.15]), axis=1); V += (olhos - 1) * (V - c) * (1 - suave(r * .9, r * 2.5, dd))[:, None]
         if bolsa:                                        # tira a bolsa de baixo dos olhos: alisa so aquela area
             E = np.unique(np.sort(np.concatenate([[(f[i], f[(i + 1) % len(f)]) for i in range(len(f))] for f in GRU['body']]), 1), axis=0); m = np.zeros(len(V))
-            for l in 'LR': c = V[GRUV['helper-' + l.lower() + '-eye']]; r = .5 * np.ptp(c[:, 0]); c = (c.max(0) + c.min(0)) / 2; dd = np.linalg.norm((V - c) * A([.85, .8, 1.]), axis=1) / r; m = np.maximum(m, suave(1.05, 1.5, dd) * suave(4.2, 3.0, dd) * suave(-.15, -.75, (V[:, 2] - c[2]) / r))
+            for l in 'LR': c = V[GRUV['helper-' + l.lower() + '-eye']]; r = .5 * np.ptp(c[:, 0]); c = (c.max(0) + c.min(0)) / 2; dd = np.linalg.norm((V - c) * A([.85, .8, 1.]), axis=1) / r; m = np.maximum(m, suave(1.05, 1.5, dd) * suave(2.9, 2.1, dd) * suave(-.15, -.75, (V[:, 2] - c[2]) / r))
             m[13380:] = 0; p_ = m > 1e-3; E = E[p_[E].any(1)]; n_ = np.zeros(len(V)); np.add.at(n_, E.ravel(), 1)
             for _ in range(26): S_ = np.zeros_like(V); np.add.at(S_, E[:, 0], V[E[:, 1]]); np.add.at(S_, E[:, 1], V[E[:, 0]]); V = V + (bolsa * m / np.maximum(n_, 1))[:, None] * (S_ - V * n_[:, None]) * .6
         for b, des, raio, q in infla:                        # volume extra: empurra para fora em volta de um ponto (barriga, peito)

@@ -41,12 +41,12 @@ def moldura(c,l,z,w,h,m,lado=0,e=.022,p=.018):
     for a in((-w/2,-h/2,w/2,-h/2+e),(-w/2,h/2-e,w/2,h/2),(-w/2,-h/2,-w/2+e,h/2),(w/2-e,-h/2,w/2,h/2)):
         if lado==0: caixa(c+a[0],l,c+a[2],l+p,z+a[1],z+a[3],m,.005)
         else: x=sorted((c,c-lado*p)); caixa(x[0],l+a[0],x[1],l+a[2],z+a[1],z+a[3],m,.005)
-def ceu_lua(c,l,z,w,h,lua=None,forca=1.3,cor=('0c1a38','3f6aa8')):
+def ceu_lua(c,l,z,w,h,lua=None,forca=1.3,cor=('0c1a38','3f6aa8'),esc=1.3):
     """fundo de noite atras da janela"""
     m=bpy.data.materials.new('noite'); m.use_nodes=True; t=m.node_tree; Lk=t.links.new; t.nodes.clear(); o=PL._no(t,'ShaderNodeOutputMaterial'); e=PL._no(t,'ShaderNodeEmission'); e.inputs[1].default_value=forca; Lk(e.outputs[0],o.inputs[0])
-    g=PL._no(t,'ShaderNodeTexCoord'); n=PL._no(t,'ShaderNodeTexNoise',Scale=1.3,Detail=7.); Lk(g.outputs['Object'],n.inputs['Vector']); r=PL._no(t,'ShaderNodeValToRGB'); Lk(n.outputs[0],r.inputs[0]); q=r.color_ramp.elements; q[0].position=.35; q[0].color=H(cor[0]); q[1].position=.72; q[1].color=H(cor[1]); Lk(r.outputs[0],e.inputs[0])
+    g=PL._no(t,'ShaderNodeTexCoord'); n=PL._no(t,'ShaderNodeTexNoise',Scale=esc,Detail=7.); Lk(g.outputs['Object'],n.inputs['Vector']); r=PL._no(t,'ShaderNodeValToRGB'); Lk(n.outputs[0],r.inputs[0]); q=r.color_ramp.elements; q[0].position=.35; q[0].color=H(cor[0]); q[1].position=.72; q[1].color=H(cor[1]); Lk(r.outputs[0],e.inputs[0])
     quadro(c,-l,z,w,h,m); 
-    if lua: o=bola(lua[0],l+.05,lua[1],lua[2],liso('lua','e8f0ff',1,emite=7))
+    if lua: o=bola(lua[0],l+.05,lua[1],lua[2],liso('lua','dfe8f6',1,emite=1.9,varia=.35))
 def janela(c,l,z0,w,h,mc=None,arco=False,nx=2,nz=4,luz=120,cor='8fb4ff',chuva=True,peitoril=True,lua=None,fundo=1.1):
     """janela na parede do fundo com luar entrando"""
     l+=.15; m=mc or liso('caixilho_b','ece4d2',.45); ceu_lua(c,l-.14,z0+h/2,w,h,None,fundo); v=liso('vid_j','cfe0ff',.03,alfa=.12,coat=1); caixa(c-w/2,l-.07,c+w/2,l-.06,z0,z0+h,v,0)
@@ -71,6 +71,13 @@ def xadrez(ch,a,b,n=.5,rug=.14):
     m=bpy.data.materials.new(ch); m.use_nodes=True; t=m.node_tree; p=t.nodes['Principled BSDF']; g=PL._no(t,'ShaderNodeNewGeometry'); x=PL._no(t,'ShaderNodeTexChecker'); x.inputs['Scale'].default_value=1/n; x.inputs[1].default_value=H(a); x.inputs[2].default_value=H(b); mp=PL._no(t,'ShaderNodeMapping'); mp.inputs['Location'].default_value=(.01,.01,.013); t.links.new(g.outputs['Position'],mp.inputs[0]); t.links.new(mp.outputs[0],x.inputs[0]); t.links.new(x.outputs[0],p.inputs['Base Color']); p.inputs['Roughness'].default_value=rug; p.inputs['Coat Weight'].default_value=.3; PL._mats[ch]=m; return m
 def tapm(nome,c,l,w,h,mist=None,ganho=.8): plano(c-w/2,l-h/2,c+w/2,l+h/2,.014,figura('tap_'+nome,f'{TX}/tap_{nome}.png',.95,ganho,.85,sheen=.3,mist=mist),esp=.014)
 def piso(n,esc=1.8,**k): return tex('piso_'+n,n,esc,mundo=True,coat=k.pop('coat',.25),**k)
+def pinta_quadro(p):
+    import numpy as np; from PIL import Image, ImageFilter
+    w,h=640,820; R_=np.random.default_rng(6); y,x=np.mgrid[0:h,0:w].astype(np.float32); u,v=x/w,y/h; n=sum(np.asarray(Image.fromarray((R_.random((4*2**k,3*2**k))*255).astype('uint8')).resize((w,h),3),np.float32)/255/2**k for k in range(6))/2
+    mar=.60; t=np.clip(v/mar,0,1)[...,None]; a=np.array([.10,.16,.24])*(1-t)+np.array([.62,.52,.36])*t; nu=np.clip((n-.48)*3,0,1)[...,None]; a=a*(1-.55*nu)+np.array([.78,.66,.46])*.55*nu; d=np.hypot((u-.62)*w,(v-.24)*h)
+    a+=np.exp(-d/90)[...,None]*np.array([.55,.50,.36]); a[d<34]=[.98,.94,.78]; m=v>mar; prof=((v-mar)/(1-mar))[...,None]; ag=np.array([.30,.32,.30])*(1-prof)+np.array([.05,.10,.13])*prof; br=np.exp(-((u-.62)/(.05+.16*np.clip(prof[...,0],0,1)))**2)*(np.sin(v*420+n*26)>.1); ag=ag+br[...,None]*np.array([.62,.54,.34]); a[m]=ag[m]
+    mo=v>(mar-.13*np.clip(1-u/.5,0,1)*(.7+.6*n)); a[mo&~m]=[.07,.09,.09]; cas=(np.abs(u-.16)<.05)&(v>.40)&(v<.52)|(np.abs(u-.135)<.014)&(v>.35)&(v<.5); a[cas]=[.05,.06,.07]; a[(np.abs(u-.18)<.008)&(np.abs(v-.45)<.012)]=[1,.75,.3]
+    im=Image.fromarray((np.clip(a*(.92+.16*(n[...,None]-.5)),0,1)*255).astype('uint8')).filter(ImageFilter.ModeFilter(7)).filter(ImageFilter.GaussianBlur(.8)); im.save(p)
 CENAS={}
 def cena_(k): return lambda f:CENAS.setdefault(k,f)
 @cena_(0)
@@ -109,10 +116,10 @@ def jantar():
     for y in(2.75,4.45): poe('brass_candleholders',0,y,.80,partes=[2] if len(INFO['brass_candleholders'])>2 else [0],alt=.62); ponto(0,y,1.62,16,'ffb266',.05)
     poe('antique_ceramic_vase_01',0,3.6,.80,alt=.26)
     lustre(0,3.3,2.45,'Chandelier_03',1.15,46)
-    poe('fancy_picture_frame_02',0,.02,1.35,larg=1.15); foco(0,1.3,3.3,(0,0,1.9),26,'ffd9a0',50,.05)
+    pinta_quadro(TX+'/quadro_mar.png'); poe('fancy_picture_frame_02',0,.02,1.35,larg=1.15); quadro(0,-.085,1.35+.671*1.0,.69,.88,figura('q_mar',TX+'/quadro_mar.png',.5)); foco(0,1.3,3.3,(0,0,1.9),26,'ffd9a0',50,.05)
     for s in(-1,1): poe('ClassicConsole_01',s*1.5,.36,0,s=.9); poe('brass_vase_01',s*1.5,.34,.86,alt=.55); poe('ornate_mirror_01',s*1.5,.05,1.35,alt=1.05)
     for s in(-1,1): ponto(s*1.5,.6,1.5,4,'ffb870',.06)
-    area((-2.1,-5,2.8),(0,-3,.8),30,1.2,'6f8fd8',1.8); nevoa(.02)
+    area((-2.05,-5.6,2.8),(.3,-3.4,.4),85,1.2,'8fb0f0',1.8); area((2.05,-5.8,2.9),(-.3,-3.6,.5),80,1.2,'ffd2a0',1.6); area((0,-7.2,1.9),(0,-4.5,.1),26,1.6,'ffcf9a',.6); nevoa(.012)
     cam(.0,7.55,1.66,(0,1.2,1.34),27)
 @cena_(2)
 def adega():
@@ -129,8 +136,8 @@ def adega():
     T=tex('tij_a','church_bricks_03',1.2,ganho=.6,relevo=.5)
     for y in(.9,3.0,5.1): arco(y,y+.34,w/2-.14,T,1.35,.16); [caixa(*sorted((s*(w/2-.14),s*w/2))[:1],y,sorted((s*(w/2-.14),s*w/2))[1],y+.34,0,1.36,T,0) for s in(-1,1)]
     caixa(-w/2,-.25,-.62,0,0,3.2,P,0); caixa(.62,-.25,w/2,0,0,3.2,P,0); caixa(-.65,-.25,.65,0,2.05,3.2,P,0)
-    for i in range(9): caixa(-.62,-.25-.30*(i+1),.62,-.25-.30*i,-.1,.19*(i+1),tex('ped_d','stone_tile_wall',1,ganho=.8,rug=.7),.015)
-    caixa(-.85,-3,-.62,-.2,0,4,P,0); caixa(.62,-3,.85,-.2,0,4,P,0); foco(0,-1.9,3.7,(0,-.3,.5),240,'ffc67e',60,.2); caixa(-.7,-3.1,.7,-3.0,0,4.5,liso('fund_e','ffcf90',1,emite=.5),0)
+    for i in range(13): caixa(-.62,-.25-.30*(i+1),.62,-.25-.30*i,-.1,.19*(i+1),tex('ped_d','stone_tile_wall',1,ganho=.8,rug=.7),.015)
+    caixa(-.85,-4.6,-.62,-.2,0,5,P,0); caixa(.62,-4.6,.85,-.2,0,5,P,0); foco(0,-1.9,3.7,(0,-.3,.5),240,'ffc67e',60,.2); caixa(-.7,-4.7,.7,-4.6,0,5,P,0)
     for s in(-1,1):
         for i,y in enumerate((1.6,2.5,3.7,4.6)):
             x=s*1.22; poe('wine_barrel_01',x,y,.16,s=1.02,tomba=(90,0),rot=90*s); [caixa(x-.34,y+q-.05,x+.34,y+q+.05,0,.20,nogueira(),.01) for q in(-.22,.22)]
@@ -140,7 +147,7 @@ def adega():
     poe('wooden_crate_02',-.85,6.1,0,rot=25,s=1.0); [garrafa(-.95+.13*i,6.0+.05*i,.30,('1c3a24','3a0f16','20301a')[i%3],1.15) for i in range(4)]; poe('wooden_bucket_02',-.35,5.2,0,s=.8)
     poe('Lantern_01',-1.22,3.05,1.25,alt=.5) if False else None
     for y in(1.07,3.17): ponto(-1.35,y,1.75,10,'ffa550',.05)
-    area((-1.2,-7.6,2.4),(0,-3.5,.6),22,1,'6a86c8'); nevoa(.05,w=5,p=11,h=5)
+    area((-1.0,-7.4,2.5),(-.3,-4.6,.2),95,1.1,'86a4e0'); area((1.0,-7.2,2.5),(-.2,-5,.2),45,.8,'ffcf98'); ponto(0,4.0,2.3,26,'ffb870',.3); ponto(0,1.9,2.2,20,'ffb870',.3); foco(.5,6.9,2.5,(-1.2,3.9,.9),420,'ffc685',50,.15); foco(-.5,6.6,2.5,(1.2,3.6,.9),260,'ffc685',46,.15); ponto(0,5.4,2.2,16,'ffb870',.3); nevoa(.016,w=5,p=11,h=5)
     cam(-.15,8.1,1.55,(.08,2.0,1.22),29)
 @cena_(3)
 def estufa():
@@ -157,7 +164,7 @@ def estufa():
         for z in(.6,1.3,2.0): tubo([(s*w/2,0,z),(s*w/2,-d,z)],.018,F)
     for i in range(1,8): x=-w/2+w*i/8; tubo([(x,0,.55),(x,0,h+1.35*math.sqrt(max(0,1-(x/(w/2))**2)))],.018 if i!=4 else .035,F)
     for z in(1.2,1.9,2.7): tubo([(-w/2,0,z),(w/2,0,z)],.02,F)
-    ceu_lua(0,-9,5,34,18,(1.9,6.2,.85),1.1,('08152e','2f5c9a'))
+    ceu_lua(0,-9,5,34,18,(1.9,6.2,.85),.8,('071226','2a5288'),.16)
     R=random.Random(4)
     for i in range(26): x=-9+i*.75; poe('shrub_02',x,-2.6-R.random()*2,-.2,partes=[R.randrange(4)],alt=R.uniform(1.2,2.6),rot=R.uniform(0,360))
     fonte(0,2.6,0,.80); ponto(0,2.6,.75,10,'7ff0e0',.1)
@@ -167,11 +174,11 @@ def estufa():
     for x,y,n,p,a,r in((-1.75,1.0,'pachira_aquatica_01',[7],2.2,0),(1.75,.9,'pachira_aquatica_01',[6],1.9,70),(-1.8,2.7,'pachira_aquatica_01',[3],1.9,20),(1.85,2.6,'anthurium_botany_01',[0],1.1,0),(-1.75,4.1,'calathea_orbifolia_01',[0],.95,10),(1.8,4.2,'calathea_orbifolia_01',[1],.95,60),(.95,.7,'anthurium_botany_01',[2],.95,30),(-.9,.7,'calathea_orbifolia_01',[2],.9,80),(1.75,5.5,'anthurium_botany_01',[1],1.0,0),(-1.8,5.4,'fern_02',[0],.75,0),(-1.2,1.8,'fern_02',[1],.6,0),(1.25,1.9,'fern_02',[0],.6,99)): z=vaso(x,y,0,.24,.34); pv(n,x,y,a,z-.03,p,r)
     poe('potted_plant_01',-1.1,5.0,0,alt=1.15,rot=30); poe('potted_plant_02',1.2,5.15,0,alt=.85); poe('watering_can_metal_01',.72,4.55,0,s=1.25,rot=70); poe('potted_plant_02',-1.15,3.5,0,alt=.7,rot=70); poe('potted_plant_01',1.3,3.4,0,alt=.95,rot=130)
     for x,y,n in((-.55,4.9,'flower_gazania'),(.55,1.25,'flower_gazania')): z=vaso(x,y,0,.15,.2); [poe(n,x+R.uniform(-.08,.08),y+R.uniform(-.08,.08),z-.02,partes=[q],s=1.6,rot=R.uniform(0,360)) for q in range(5)]
-    g=liso('gota','ffd890',.4,emite=22)
+    g=liso('gota','ffc468',.4,emite=7)
     for k,(y,z0) in enumerate(((1.2,2.9),(3.6,2.9),(6,2.9))):
         for i in range(17): t=i/16; bola(-w/2+w*t,y,z0-.35*math.sin(math.pi*t),.026,g)
         ponto(0,y,2.45,13,'ffcf8a',.5)
-    area((5,-.5,9),(0,-3,0),900,3,'8fb8ff'); ponto(-.6,5.2,1.8,9,'ffd9a0',.4); nevoa(.018,w=7,p=10,h=6,cor='dff0ff')
+    area((5,-.5,9),(0,-3,0),900,3,'8fb8ff'); area((-2.0,-7.0,2.9),(-.4,-3.8,.5),120,1.2,'ffdcae'); area((2.0,-7.0,3.0),(.6,-3.6,.5),120,1.2,'bfe0ff'); ponto(0,1.3,2.0,34,'ffd9a0',.4); nevoa(.010,w=7,p=10,h=6,cor='dff0ff')
     cam(.1,7.5,1.5,(0,1.6,1.55),25)
 @cena_(4)
 def biblioteca():
@@ -195,14 +202,14 @@ def escritorio():
     M=mogno(); z=.80
     for s in(-1,1): a=sorted((s*.55,s*1.10)); caixa(a[0],1.75,a[1],2.62,.06,z-.06,M,.012); moldura(s*.825,2.62,.40,.42,.50,M)
     caixa(-.55,2.45,.55,2.50,.1,z-.06,M,.01); moldura(0,2.50,.42,.90,.46,M); caixa(-1.20,1.66,1.20,2.70,z-.06,z,M,.02); caixa(-1.02,1.80,1.02,2.56,z,z+.005,tex('couro_mt','leather_white',.8,tinta='24505a',ganho=1.0,rug=.45),.002)
-    banqueiro(-.55,2.12,z,8,16); R=random.Random(3)
+    banqueiro(-.55,2.12,z,10,30); R=random.Random(3)
     for i in range(6): o=caixa(-.105,-.148,.105,.148,0,.003,liso('papel','efe6cf',.8),0); o.location=(.02+R.uniform(-.25,.35),-(2.25+R.uniform(-.1,.14)),z+.007+i*.003); o.rotation_euler[2]=R.uniform(-.6,.6)
     P=preto(); t=(.86,2.05); caixa(t[0]-.12,t[1]-.10,t[0]+.12,t[1]+.10,z,z+.08,P,.035); cil(t[0],t[1]+.02,z+.08,z+.10,.065,latao(),n=28); tubo([(t[0]-.15,-(t[1]-.04),z+.14),(t[0]-.08,-(t[1]-.04),z+.18),(t[0]+.08,-(t[1]-.04),z+.18),(t[0]+.15,-(t[1]-.04),z+.14)],.026,P)
     pilha(-.92,2.35,z,4,7); poe('magnifying_glass_01',.32,2.42,z+.02,s=1.1,tomba=(90,0),rot=25); poe('mantel_clock_01',.45,1.86,z,s=.9); poe('bronze_shark_statue',-.1,1.85,z,s=.5) if False else None
-    poe('ArmChair_01',.0,1.15,0,rot=0,s=1.18); poe('sofa_02',1.55,4.1,0,rot=-78,s=1.0) if False else None; poe('mid_century_lounge_chair',1.25,4.15,0,rot=150,s=.92); poe('mid_century_lounge_chair',-1.35,4.0,0,rot=205,s=.92)
+    poe('ArmChair_01',.0,1.15,0,rot=0,s=1.18); poe('sofa_02',1.55,4.1,0,rot=-78,s=1.0) if False else None; pass
     globo(-1.75,1.3,0,.30); poe('bull_head',1.65,.2,2.72,alt=.5); poe('horse_head',-1.65,.2,2.72,alt=.5)
-    ponto(-.55,2.40,1.18,13,'ffcf80',.05); ponto(-.55,2.75,1.55,12,'ffcf80',.15); foco(.3,4.8,3.2,(0,2.2,.7),150,'ffc98c',58,.3); foco(-1.65,2.2,3.3,(-1.65,.3,1.5),30,'ffc98c',60,.1); foco(1.65,2.2,3.3,(1.65,.3,1.5),30,'ffc98c',60,.1); nevoa(.018,cor='dfeaff')
-    cam(.1,6.45,1.58,(0,1.0,1.38),27)
+    ponto(-.55,2.40,1.18,24,'ffc870',.05); ponto(-.35,2.85,1.50,26,'ffc470',.15); foco(.3,4.8,3.2,(0,2.2,.7),330,'ffc078',52,.3); foco(-.4,2.6,2.6,(-.4,2.2,.8),90,'ffc878',60,.1); foco(-1.65,2.2,3.3,(-1.65,.3,1.5),30,'ffc98c',60,.1); foco(1.65,2.2,3.3,(1.65,.3,1.5),30,'ffc98c',60,.1); nevoa(.018,cor='dfeaff')
+    cam(.1,5.45,1.66,(0,1.0,1.30),26)
 @cena_(6)
 def musica():
     casca(5,7.5,4.0,papel('pm','43348c'),piso('wooden_floor_01',2.4,ganho=.62,tinta='ffd6b0',coat=.5),rod=liso('rod','e9dfc8',.5),lambri=liso('lamb_m','d8cdb6',.5),alt_l=.9)
@@ -267,24 +274,31 @@ def suite():
     cam(.45,6.6,1.60,(-.05,1.0,1.42),26)
 @cena_(10)
 def garagem():
-    T=tex('tij_g','church_bricks_03',1.5,ganho=.62,sat=.55,relevo=.4); casca(5.0,8,3.4,T,tex('ciment','garage_floor',2.6,ganho=.75,sat=.3,tinta='b8c8d8',rug=.22,coat=.5,mundo=True),corn=False,teto=nogueira())
+    T=tex('tij_g','church_bricks_03',1.5,ganho=1.0,sat=.6,relevo=.4); casca(5.0,8,3.4,T,tex('ciment','garage_floor',2.6,ganho=1.0,sat=.3,tinta='b8c8d8',rug=.22,coat=.5,mundo=True),corn=False,teto=nogueira())
     for i in range(5): caixa(-2.5,.5+i*1.5,2.5,.72+i*1.5,3.12,3.4,tex('viga','dark_wood',1,ganho=.7),.015)
-    carro(.25,.95,1.10); foco(-.21,5.45,.95,(-.5,9,.2),60,'fff0cc',70,.05); foco(.71,5.45,.95,(1.0,9,.2),60,'fff0cc',70,.05)
+    carro(.25,.95,1.10); area((.25,-6.0,.9),(.25,-8,.0),26,.9,'fff0cc',.3)
     M=tex('tampo_g','wood_table_large',1.3,ganho=.9,rug=.6); caixa(-2.3,.03,2.3,.06,1.35,2.45,tex('painel_f','wood_table_large',1,ganho=.8,rug=.7),.008); mesa(-2.4,.05,2.4,.62,.92,M,.07,.08)
     for i in range(9): x=-2.0+i*.5; poe(('pipe_wrench','cross_pein_hammer','handsaw_wood')[i%3],x,.09,(1.65,1.70,1.60)[i%3],alt=(.52,.42,.24)[i%3],rot=90 if i%3==2 else 0)
     poe('metal_toolbox',-1.7,.35,.92,s=1.1,rot=8); poe('metal_jerrycan',-1.15,.35,.92,alt=.42); poe('metal_tool_chest',1.75,.36,.92,s=.9); poe('wooden_ladder_02',-2.05,1.6,0,alt=2.3,rot=90)
     for i in range(4): poe('old_tyre',1.95,2.1,i*.19,larg=.74,tomba=(90,0),rot=i*25)
     poe('old_tyre',2.25,3.1,0,larg=.74,rot=78); poe('barrel_03',-1.95,2.9,0,alt=.92); poe('metal_jerrycan',-1.65,3.55,0,alt=.46,rot=35); poe('tool_cart',-1.95,4.3,0,rot=90,s=.85)
-    poe('hanging_industrial_lamp',.25,3.0,1.98,alt=1.15); foco(.25,3.0,2.12,(.25,3.0,0),260,'ffdca0',110,.08,.4); ponto(0,.9,2.6,16,'ffcf92',.3); area((-2.3,-6,2.9),(0,-3.5,.6),90,1.4,'86a8e8',2); area((2.4,-5,2.9),(.3,-3.5,.6),36,.5,'bcd0ff',2.4); nevoa(.03,cor='e6eeff')
+    poe('hanging_industrial_lamp',.25,3.0,1.98,alt=1.15); foco(.25,3.0,2.02,(.25,3.0,0),420,'ffdca0',120,.08,.5); foco(-1.0,1.9,3.0,(-1.0,.1,1.7),150,'ffd49a',80,.2); foco(1.3,1.9,3.0,(1.3,.1,1.6),150,'ffd49a',80,.2); area((-2.2,-6.6,2.8),(.1,-4.3,.6),240,1.4,'ffdcb0',1.8); area((2.3,-6.0,2.8),(.3,-4.0,.6),170,.7,'9fc0ff',2.4); ponto(-1.6,4.2,2.3,30,'ffcf92',.4); nevoa(.010,cor='e6eeff')
     cam(-.55,7.75,1.28,(.12,2.5,1.08),27)
+def brilho(p,f=.32):
+    import numpy as np; from PIL import Image, ImageFilter
+    im=Image.open(p).convert('RGB'); a=np.asarray(im,np.float32)/255; l=a.max(2,keepdims=True); q=a*np.clip((l-.78)/.22,0,1); W=im.size[0]; g=0
+    for k,w in((.008,.5),(.03,.35),(.09,.25)): g=g+w*np.asarray(Image.fromarray((q*255).astype('uint8')).filter(ImageFilter.GaussianBlur(W*k)),np.float32)/255
+    y,x=np.mgrid[-1:1:a.shape[0]*1j,-1:1:a.shape[1]*1j]; v=1-.20*np.clip(np.hypot(x,y)-.55,0,1)[...,None]
+    a=(1-(1-a)*(1-np.clip(g*f*2.2,0,1)))*v; Image.fromarray((np.clip(a,0,1)*255+.5).astype('uint8')).save(p.replace('.png','b.png'))
 if __name__=='__main__':
     a=sys.argv; sai=a[1]; quais=list(range(11)) if a[2]=='todas' else [int(x) for x in a[2].split(',')]; alt=int(a[3]) if len(a)>3 else 960; am=int(a[4]) if len(a)>4 else 160
-    TRATA.update({'ArmChair_01':dict(ganho=.8,tinta={4:'3f8a5a',5:'8a3a28',8:'b0442e'}.get(quais[0],'8a5a3a')),'dining_chair_02':dict(ganho=1.3),'shrub_02':dict(ganho=.5,tinta='8fc0c0'),'pachira_aquatica_01':dict(ganho=1.1),'wine_barrel_01':dict(ganho=1.0)})
-    EXP={0:.5,1:.6,2:.7,3:.5,4:.75,5:.65,6:.6,7:.5,8:.55,9:.4,10:.45}
+    TRATA.update({'ArmChair_01':dict(ganho=.8,tinta='8a5a3a'),'dining_chair_02':dict(ganho=1.3),'shrub_02':dict(ganho=.5,tinta='8fc0c0'),'pachira_aquatica_01':dict(ganho=1.1),'wine_barrel_01':dict(ganho=1.55)})
+    EXP={0:.5,1:.6,2:.7,3:.5,4:.75,5:.65,6:.6,7:.5,8:.55,9:.4,10:.7}
     for k in quais:
+        TRATA['ArmChair_01']=dict(ganho=1.0 if k==8 else .8,tinta={4:'3f8a5a',5:'8a3a28',8:'b0442e'}.get(k,'8a5a3a'))
         nova(); grupo('sala'); mundo('5f78a8',.05); CENAS[k]()
         for o in bpy.data.objects:   # lampada de apoio nao aparece nem no reflexo
             if o.type=='LIGHT':
                 o.visible_camera=False
                 if o.data.type!='AREA': o.visible_glossy=False
-        motor(round(alt*.75),alt,am,.02 if am>100 else .05,exp=EXP[k]); bpy.context.scene.render.filepath=f'{sai}{k}.png'; bpy.ops.render.render(write_still=True); print('FEITA',k,flush=True)
+        motor(round(alt*.75),alt,am,.02 if am>100 else .05,exp=EXP[k]); bpy.context.scene.render.filepath=f'{sai}{k}.png'; bpy.ops.render.render(write_still=True); brilho(f'{sai}{k}.png'); print('FEITA',k,flush=True)

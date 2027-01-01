@@ -189,7 +189,7 @@ def _origem(nome,partes):
         col=bpy.data.collections.get(fn)
         for o in col.objects:
             for s in o.material_slots:
-                if s.material: _trata(nome,s.material)
+                if s.material: _trata(nome,s.material); _acende(s.material)
     src=bpy.data.collections[fn]; lst=INFO[nome]; ids=partes if partes is not None else range(len(lst)); nm=[lst[i] for i in ids]
     mn=Vector([min(x[1][i] for x in nm) for i in range(3)]); mx=Vector([max(x[2][i] for x in nm) for i in range(3)])
     c=bpy.data.collections.new('I_'+nome+('' if partes is None else '_'+'_'.join(map(str,partes))))
@@ -198,6 +198,15 @@ def _origem(nome,partes):
         if o: c.objects.link(o)
     c.instance_offset=(mn+mx)/2; _ins[k]=(c,mx-mn); return _ins[k]
 TRATA={}
+ACESO={'flame':('ffb347',12),'Chandelier_02_bulb':('ffdc9c',7),'Chandelier_03_glass':('ffc27a',2.2),'hanging_industrial_lamp_glass':('ffdca0',5),'wooden_lantern_01_glass':('ff9c40',1.1)}
+def _acende(m):
+    """chama de vela e vidro de lampada vem apagados do acervo"""
+    for k,(c,f) in ACESO.items():
+        if k in m.name and m.use_nodes:
+            for b in m.node_tree.nodes:
+                if b.type=='BSDF_PRINCIPLED':
+                    for q in list(b.inputs['Emission Color'].links): m.node_tree.links.remove(q)
+                    b.inputs['Emission Color'].default_value=H(c); b.inputs['Emission Strength'].default_value=f
 def _trata(nome,m):
     """ajustes finos de cor por peca"""
     if nome not in TRATA or not m.use_nodes: return

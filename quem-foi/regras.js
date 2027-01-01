@@ -57,7 +57,7 @@
   };
   const ativos = S => S.js.filter(p => !p.elim), daVez = S => S.js[S.vez];
   const quem = S => S.fase === 'responde' ? S.pal.resp : ['vez', 'anda', 'palpite', 'depois'].includes(S.fase) ? S.vez : -1;
-  const comecaVez = (S, agora) => { conta(S, { t: 'vez', q: S.vez }, agora); S.d = null; S.pal = null; fase(S, 'vez'); };
+  const comecaVez = (S, agora) => { conta(S, { t: 'vez', q: S.vez }, agora); S.d = null; S.pal = null; S.auto = false; fase(S, 'vez'); };
   const passa = (S, agora) => { S.veio[daVez(S).b] = false; if (ativos(S).every(p => p.fora)) return acaba(S, null, agora); let v = S.vez; do { v = (v + 1) % S.js.length; if (v === S.comeca) S.rodada++; } while (S.js[v].elim); S.vez = v; comecaVez(S, agora); };
   const acaba = (S, v, agora) => { S.venc = v; conta(S, { t: 'envelope', q: v }, agora); fase(S, 'fim'); };
   const poeNaSala = (S, b, s) => { S.pos[b] = { s, v: vaga(S, s, b) }; };
@@ -84,18 +84,21 @@
     }
   };
   /* devolve texto de erro ou nada */
-  const age = (S, id, a, agora) => { const i = S.js.findIndex(p => p.id === id); if (i < 0 || !Object.prototype.hasOwnProperty.call(A, a?.t)) return 'Agora não dá'; if (a.fs !== undefined && a.fs !== S.fs) return ''; if (quem(S) !== i) return a.t === 'mostra' ? 'Não é sua vez de mostrar' : 'Não é a sua vez'; return A[a.t](S, i, a, agora) || undefined; };
+  const age = (S, id, a, agora) => { const i = S.js.findIndex(p => p.id === id); if (i < 0 || !Object.prototype.hasOwnProperty.call(A, a?.t)) return 'Agora não dá'; if (a.fs !== undefined && a.fs !== S.fs) return ''; if (quem(S) !== i) return a.t === 'mostra' ? 'Não é sua vez de mostrar' : 'Não é a sua vez'; const r = A[a.t](S, i, a, agora) || undefined; if (!r) { S.js[i].sono = false; if (S.vez === i) S.auto = false; } return r; };
+  /* quanto a pessoa tem para jogar. Estourou uma vez: a maquina termina aquela vez (S.auto), e dali em diante ela tem pouco tempo (sono) ate tocar em algo de novo */
+  const prazo = S => { const p = S.js[quem(S)]; if (!S.op.tempo || !p) return 0; if (S.fase === 'responde') return Math.min(p.sono ? 15 : 40, S.op.tempo); if (S.fase === 'depois') return Math.min(40, S.op.tempo); return p.sono ? 20 : S.op.tempo; };
   /* o relogio: abre a partida, faz as maquinas jogarem e joga por quem dormiu. auto(p) = a maquina joga por essa pessoa agora? */
   const tique = (S, agora, auto) => {
     if (S.fase === 'fim' || agora < S.livre) return false; if (S.fase === 'abre') { comecaVez(S, agora); return true; }
-    const i = quem(S), p = S.js[i], maq = p.bot || p.fora || auto?.(p), dt = agora - S.livre, lim = S.op.tempo ? (S.fase === 'responde' || S.fase === 'depois' ? Math.min(40, S.op.tempo) : S.op.tempo) * 1000 : Infinity; if (maq ? dt < S.pensa : dt < lim) return false;
+    const i = quem(S), p = S.js[i], maq = p.bot || p.fora || auto?.(p) || (S.auto && i === S.vez), dt = agora - S.livre, lim = (prazo(S) || Infinity) * 1000; if (maq ? dt < S.pensa : dt < lim) return false;
+    if (!maq && ['vez', 'anda', 'palpite'].includes(S.fase)) p.sono = S.auto = true;
     let a = raiz.Maquina.decide(vista(S, p.id), p.bot ? S.op.nivel : 'medio'); if (!p.bot && a.t === 'acusar') a = { t: { vez: 'rolar', palpite: 'ficar', depois: 'fim' }[S.fase] }; /* ninguem acusa no lugar de uma pessoa */ const e = A[a.t](S, i, a, agora); if (e) { console.error('maquina', S.fase, a, e); if (S.fase === 'responde') A.mostra(S, i, { k: p.mao.find(c => [S.pal.b, 8 + S.pal.o, 16 + S.pal.s].includes(c)) }, agora); else passa(S, agora); } return true;
   };
   const encerra = (S, agora) => { if (S.fase !== 'fim') acaba(S, null, agora); };
   /* o que esta pessoa pode saber. A tela e as maquinas so usam isto */
   const vista = (S, id) => {
     const eu = S.js.findIndex(p => p.id === id), m = S.js[eu], pal = S.pal && { ...S.pal, carta: eu >= 0 && (S.pal.q === eu || S.pal.resp === eu) ? S.pal.carta : null };
-    return { id: S.id, eu, js: S.js.map(p => ({ id: p.id, nome: p.nome, b: p.b, bot: p.bot, fora: p.fora, elim: p.elim, n: p.mao.length })), mao: m?.mao || [], vistas: m?.vistas || [], mostrei: m?.mostrei || [], env: S.fase === 'fim' || m?.elim ? S.env : null, op: S.op, pos: S.pos, obj: S.obj, veio: S.veio, vez: S.vez, rodada: S.rodada, d: S.d, pal, acu: S.acu && { ...S.acu, certo: S.fase === 'fim' && S.acu.certo }, venc: S.venc, hist: S.hist, ev: S.ev, ne: S.ne, fs: S.fs, fase: S.fase, livre: S.livre, quem: quem(S), pode: { passagem: S.fase === 'vez' && podePassagem(S), palpite: S.fase !== 'fim' && S.fase !== 'abre' && podePalpite(S) } };
+    return { id: S.id, eu, js: S.js.map(p => ({ id: p.id, nome: p.nome, b: p.b, bot: p.bot, fora: p.fora, elim: p.elim, sono: !!p.sono, n: p.mao.length })), mao: m?.mao || [], vistas: m?.vistas || [], mostrei: m?.mostrei || [], env: S.fase === 'fim' || m?.elim ? S.env : null, op: S.op, pos: S.pos, obj: S.obj, veio: S.veio, vez: S.vez, rodada: S.rodada, d: S.d, pal, acu: S.acu && { ...S.acu, certo: S.fase === 'fim' && S.acu.certo }, venc: S.venc, hist: S.hist, ev: S.ev, ne: S.ne, fs: S.fs, fase: S.fase, livre: S.livre, quem: quem(S), prazo: S.fase === 'fim' || S.fase === 'abre' ? 0 : prazo(S), auto: !!S.auto, pode: { passagem: S.fase === 'vez' && podePassagem(S), palpite: S.fase !== 'fim' && S.fase !== 'abre' && podePalpite(S) } };
   };
 
   /* as cartas viajam embaralhadas: quem espiar a conexao nao le a mao dos outros de cara. Nao e cofre de banco: o codigo da sala abre, e por isso outro celular consegue assumir a partida */

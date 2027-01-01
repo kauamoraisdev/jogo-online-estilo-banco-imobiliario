@@ -24,7 +24,7 @@ def ramiro(modo):
     # bolso com canetas
     zb = zn - .150; aba(r, [(.072, zb), (.075, zb - .075)], [(.138, zb - .002), (.132, zb - .078)], vd, .006, .004); costura(r, [(.071, zb), (.138, zb - .002)], viv, .0019, sobe=.011); costura(r, [(.075, zb - .008), (.135, zb - .010)], lin_, .0009, sobe=.0115, ponto=.006)
     for x, c in ((.092, '#c8332b'), (.106, '#1d2c6b')): C, N = na_roupa(r, [(x, zb - .03), (x + .001, zb + .024)], 1, .008); P, F = tubo(curva(C, 6), (.0038, .0040, .0040, .0040, .0038, .0025), 10); prega(r, malha('caneta', P, F, mat('caneta', c, .25, Coat_Weight=.6), 1), P, np.zeros(len(P), int))
-    punhos(p, br, 1.80, 2.06, .009, grossura=.003); saia_peca(p, r, 'aba', zc + .012, p.alt * .24, vd, (10, 350), .05, .006, 72, 24, onda=.006, cai=.35); calca(p, tecido('calca', '#2b3431', .85)[0], .014, zc); sapatos(p, couro('sapato', '#4a2716', .3), mat('sola', '#150d09', .7))
+    punhos(p, br, 1.80, 2.06, .009, grossura=.003); saia_peca(p, r, 'aba', zc + .012, p.alt * .24, vd, (-4, 364), .03, .006, 76, 24, onda=.005, cai=.35); calca(p, tecido('calca', '#2b3431', .85)[0], .014, zc); sapatos(p, couro('sapato', '#4a2716', .3), mat('sola', '#150d09', .7))
     # estetoscopio
     bo = mat('borracha', '#15191b', .35, Coat_Weight=.3); cr = metal('cromo', '#cfd6da', .14); at = anel_pescoco(p, zn - .004, zn - .004, (.034,), 64, .03, sobre=r)[0]; fr = lambda pts: na_roupa(r, pts, 1, .019)[0]; e1 = fr([(.100, zn - .05), (.108, zn - .12), (.104, zn - .19), (.096, zn - .235)]); e2 = fr([(-.100, zn - .05), (-.110, zn - .13), (-.108, zn - .22), (-.098, zn - .285)]); C = curva(np.vstack([e1[::-1], at[14:51:4], e2]), 120)
     for _ in range(12): C[1:-1] = .25 * C[:-2] + .5 * C[1:-1] + .25 * C[2:]
@@ -58,7 +58,7 @@ def frasco(p, q, l, c, e=1.5, liquido='#ffa21f'):
     for a, b, z, r in ((.006, -.012, .016, .0022), (-.009, -.010, .022, .0016), (.001, -.015, .025, .0018)): P, F = esfera(c + A([a, b, z]) * e, r * e, 12); poe_mundo(p, q, l, P, F, vd)
 def ret1():
     p, sims, x = ramiro('retrato'); q = Pose(p.J); q.gira('spine03', (0, 0, 1), -5).gira('neck02', (0, 0, 1), 4).gira('head', (0, 1, 0), -5).gira('head', (1, 0, 0), 3); c = A([-.195, -.290, x['zn'] - .115]); q.braco('R', c + A([-.045, .035, -.040]), (-.6, .3, -1), mao=(.70, -.60, .15), palma=(.15, -.1, 1)); q.dedos('R', (26, 30, 34, 38), (6, 14, 14), 5); q.braco('L', na_frente(x['r'], .150, x['zn'] - .300, .030), (.7, .5, -.8), mao=(-.80, -.20, .50), palma=(-.1, 1, .1)); q.dedos('L', ((25, 40, 30), (32, 50, 40), (42, 60, 45), (50, 66, 50)), (-6, 6, 8)); q.faz(); frasco(p, q, 'R', c)
-    retrato_pose(p, q, sims, dobra=.35, tensao=12, cresce=.05); return olho_c(p, q), .82
+    retrato_pose(p, q, sims, dobra=.35, tensao=12, cresce=.05); return olho_c(p, q), .74
 # ---------- Capitao Nestor ----------
 def nestor(modo):
     bon = modo == 'passos'; p = Pessoa(4, dict(sexo=1, idade=.86, musc=.55, peso=.78, alt=.4, prop=.4, det={'stomach/stomach-pregnant-incr': .5, 'neck/neck-scale-vert-decr': .5}),
