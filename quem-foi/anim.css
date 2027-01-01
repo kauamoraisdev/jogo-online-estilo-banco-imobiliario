@@ -1,0 +1,55 @@
+/* Quem Foi? - animacoes. Tudo comeca com qa- para nao bater com a tela. Troque a letra aqui por fora: :root{--qa-titulo:...;--qa-texto:...} */
+.qa-palco,.qa-palco *,.qa-cena,.qa-cena *{box-sizing:border-box}
+.qa-palco{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;background:#0b171e;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;contain:strict}
+.qa-arrasta{cursor:grabbing}
+.qa-mundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.qa-tab{position:absolute;left:0;top:0;display:block;max-width:none;will-change:transform;pointer-events:none}
+.qa-borda{position:absolute;pointer-events:none}
+.qa-cima,.qa-baixo{left:0}.qa-esq,.qa-dir{top:0}
+.qa-cima{top:0;background:linear-gradient(#0b171e,rgba(11,23,30,0))}.qa-baixo{bottom:0;background:linear-gradient(rgba(11,23,30,0),#0b171e)}
+.qa-esq{left:0;background:linear-gradient(90deg,#0b171e,rgba(11,23,30,0))}.qa-dir{right:0;background:linear-gradient(90deg,rgba(11,23,30,0),#0b171e)}
+.qa-camada{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none}
+.qa-chuva,.qa-raio{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.qa-raio{background:#cfe2ff;opacity:0;will-change:opacity}
+.qa-fogo{position:absolute;background:radial-gradient(closest-side,rgba(255,176,78,.5),rgba(255,140,50,.2) 48%,rgba(255,130,40,0));will-change:transform,opacity}
+
+.qa-peca,.qa-coisa{position:absolute;left:0;top:0;width:0;height:0;will-change:transform}
+.qa-corpo{position:absolute;will-change:transform;transform-origin:50% 90%}
+.qa-corpo>*{display:block;width:100%;height:100%}
+.qa-fundo .qa-anel,.qa-fundo .qa-sombra,.qa-fundo .qa-eu{display:none}
+.qa-corta{overflow:hidden;clip-path:inset(0 0 8% 0)}
+.qa-sombra{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(4,10,14,.62),rgba(4,10,14,.4) 45%,rgba(4,10,14,0))}
+.qa-anel{display:none;position:absolute;border-radius:50%}
+.qa-vez .qa-anel{display:block}
+.qa-anel:before,.qa-anel:after{content:"";position:absolute;left:0;top:0;right:0;bottom:0;border-radius:50%;border:.8em solid #fff3cf;box-shadow:0 0 0 .7em var(--cor),inset 0 0 0 .35em var(--cor)}
+.qa-anel:before{background:radial-gradient(closest-side,rgba(255,226,150,0) 40%,rgba(255,226,150,.5))}
+.qa-anel:after{animation:qa-pulso 1.7s ease-out infinite}
+@keyframes qa-pulso{0%{transform:scale(1);opacity:.9}75%,100%{transform:scale(1.75);opacity:0}}
+.qa-eu{display:none;position:absolute;left:0;width:0;height:0;transform-origin:0 0}
+.qa-meu .qa-eu{display:block}
+.qa-eu div{position:absolute;left:-17px;top:-32px;width:34px;height:30px;animation:qa-flutua 1.5s ease-in-out infinite}
+.qa-eu div:before,.qa-eu div:after{content:"";position:absolute;left:0;top:0;width:34px;height:28px;background:#10202a;clip-path:polygon(0 0,100% 0,50% 100%)}
+.qa-eu div:after{left:5px;top:3.5px;width:24px;height:19px;background:#f2b53c}
+@keyframes qa-flutua{50%{transform:translateY(-7px)}}
+
+.qa-nome{position:absolute;left:0;top:0;width:0;height:0}
+.qa-nome span{position:absolute;transform:translate(-50%,-50%);white-space:pre;text-align:center;font:700 20px/1.12 var(--qa-texto,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);color:#fbf3df;letter-spacing:.01em;padding:0 5px;text-shadow:0 0 3px rgba(8,16,22,.95),0 0 6px rgba(8,16,22,.9),0 1px 2px #08121a,0 0 12px rgba(8,16,22,.7)}
+.qa-aceso span{color:#ffe09a}
+
+.qa-realce{position:absolute;left:0;top:0}
+.qa-casa{position:absolute;padding:.55em;animation:qa-nasce .3s ease-out backwards}
+.qa-casa div{width:100%;height:100%;border-radius:1.9em;background:rgba(244,164,38,.8);border:.6em solid #fff1c9;box-shadow:0 0 0 .3em rgba(70,38,6,.5);animation:qa-onda 1.9s ease-in-out infinite;will-change:opacity}
+.qa-sala{position:absolute;animation:qa-nasce .35s ease-out backwards,qa-respira 1.9s ease-in-out .4s infinite}
+@keyframes qa-nasce{from{opacity:0;transform:scale(.55)}}
+@keyframes qa-onda{0%,55%,100%{opacity:.62}22%{opacity:1}}
+@keyframes qa-respira{50%{opacity:.66}}
+.qa-toque{position:absolute;border-radius:50%;border:1em solid #fff3cf}
+.qa-poeira{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(240,226,196,0) 45%,rgba(240,226,196,.55) 75%,rgba(240,226,196,0))}
+.qa-buraco{position:absolute}
+.qa-furo,.qa-tampa{position:absolute;left:0;top:0;width:100%;height:100%;border-radius:1em}
+.qa-furo{background:linear-gradient(#05090c 62%,#2b2018);border:.7em solid #6d4a2b;transform:scale(1,.08);opacity:0;transition:transform .22s ease-out,opacity .1s}
+.qa-tampa{background:linear-gradient(90deg,#8a5c35 0 24%,#6b4526 24% 26%,#8a5c35 26% 49%,#6b4526 49% 51%,#8a5c35 51% 74%,#6b4526 74% 76%,#8a5c35 76%);border:.7em solid #5a3a20;transform-origin:50% 0;transition:transform .24s ease-out}
+.qa-aberto .qa-furo{transform:none;opacity:1}
+.qa-aberto .qa-tampa{transform:translateY(-34%) scaleY(.34)}
+@media (prefers-reduced-motion:reduce){.qa-palco *,.qa-cena *{animation:none!important;transition:none!important}}
+/*CENAS*/

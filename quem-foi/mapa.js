@@ -1,0 +1,93 @@
+/* Quem Foi? · planta do casarao (so dados). Casa (c,l): inteiro = centro da casa. Ver docs/CONTRATO.md
+   Conferir: node blender/planta-confere.js */
+(function (raiz) {
+  const DX = 102, DY = DX * Math.sin(62 * Math.PI / 180);
+  const p = (c, l, dir) => ({ c, l, dir });
+  const Mapa = {
+    C: 22, L: 29,
+    // a cozinha, b jantar, c adega, d estufa, e biblioteca, f escritorio, g musica, h jogos, i estar, j suite, k garagem
+    grade: [
+      '#ddddd#.iiiiii.eeeeeee',
+      'ddddddd.iiiiii.eeeeeee',
+      'ddddddd.iiiiii.eeeeeee',
+      'ddddddd.iiiiii.eeeeeee',
+      'ddddddd.iiiiii.eeeeeee',
+      'ddddddd.iiiiii..eeeeee',
+      '#dddddd.iiiiii..eeeeee',
+      '........iiiiii..eeeeee',
+      'gggggg................',
+      'gggggg..++++++..ffffff',
+      'gggggg..++++++..ffffff',
+      'gggggg..++++++..ffffff',
+      'gggggg..++++++..ffffff',
+      'aaaaaa..++++++..ffffff',
+      'aaaaaa.........hhhhhhh',
+      'aaaaaa..bbbbbb.hhhhhhh',
+      'aaaaaa..bbbbbb.hhhhhhh',
+      'aaaaaa..bbbbbb.hhhhhhh',
+      'aaaaaa..bbbbbb.hhhhhhh',
+      'aaaaaa..bbbbbb.hhhhhhh',
+      '........bbbbbb.hhhhhhh',
+      '......................',
+      'ccccccc........jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj',
+      'ccccccc.kkkkkk.jjjjjjj'
+    ],
+    // rotulo: lugar sugerido para o nome do comodo (faixa de chao limpa)
+    salas: [
+      { nome: 'Cozinha', portas: [p(6, 13, 'O'), p(4, 20, 'N')], passagem: null,
+        vagas: [[2.6, 16.7], [3.8, 16.8], [1.4, 16.7], [2.7, 17.9], [4.1, 17.9], [1.5, 17.9], [4.5, 14.6], [1, 14.5]],
+        coisas: [[2.1, 14.7], [3.1, 14.7], [0, 14.4], [0, 15.6], [0, 16.8], [5, 17], [5.1, 18.3], [0.4, 18.7]],
+        alcapao: null, rotulo: [2.5, 13.6], foco: [0, 13, 5, 19] },
+      { nome: 'Sala de Jantar', portas: [p(8, 14, 'S'), p(7, 18, 'L'), p(12, 21, 'N')], passagem: null,
+        vagas: [[10.5, 18.2], [11.7, 18.2], [9.3, 18.2], [9.9, 19.4], [11.1, 19.4], [12.9, 18.2], [8.7, 19.4], [8.5, 16.3]],
+        coisas: [[11.1, 15.8], [10.1, 15.8], [12.1, 15.8], [13.05, 17.2], [13.05, 19.3], [10.6, 20.15], [9.3, 20.15], [7.9, 20.1]],
+        alcapao: null, rotulo: [10.5, 15.3], foco: [8, 15, 13, 20] },
+      { nome: 'Adega', portas: [p(5, 21, 'S'), p(7, 25, 'O')], passagem: 4,
+        vagas: [[2.6, 24.3], [3.8, 24.3], [3.2, 25.5], [4.4, 25.5], [1.4, 24.3], [2, 25.5], [5, 24.2], [5.5, 26.4]],
+        coisas: [[3.6, 26.7], [1, 27.9], [2.2, 28], [3.4, 27.9], [0.8, 26.6], [0.8, 25.4], [0.7, 23.5], [6.1, 23.4]],
+        alcapao: [2.4, 26.8], rotulo: [3, 22.9], foco: [0, 22, 6, 28] },
+      { nome: 'Estufa', portas: [p(6, 7, 'N'), p(7, 3, 'O')], passagem: 9,
+        vagas: [[2.7, 3.6], [3.9, 3.6], [1.5, 3.5], [5.1, 3.6], [3.3, 4.9], [2.1, 4.8], [4.6, 2.3], [1.5, 2.3]],
+        coisas: [[1.6, 1.2], [4.5, 1.2], [0.7, 2.9], [0.9, 4.5], [0.6, 5.3], [2.9, 6], [5.4, 4.9], [4.5, 6]],
+        alcapao: [1.6, 5.9], rotulo: [3, 0.3], foco: [0, 0, 6, 6] },
+      { nome: 'Biblioteca', portas: [p(15, 7, 'L'), p(18, 8, 'N')], passagem: 2,
+        vagas: [[18.2, 4], [19.4, 4], [17, 4], [17.6, 5.2], [18.8, 5.2], [20.2, 1.9], [16.1, 2.9], [16.1, 1.7]],
+        coisas: [[17.8, 1.85], [19.1, 1.85], [15.3, 1.6], [20.4, 3.2], [20.5, 4.3], [16.3, 5.2], [17.1, 6.3], [19, 6.3]],
+        alcapao: [20.2, 5.4], rotulo: [18, 0.5], foco: [15, 0, 21, 7] },
+      { nome: 'Escritório', portas: [p(15, 10, 'L'), p(17, 8, 'S')], passagem: null,
+        vagas: [[18.5, 11.6], [19.7, 11.6], [17.4, 11.6], [17.9, 12.7], [19.1, 12.7], [20.3, 12.7], [20.9, 11.6], [17.8, 10.3]],
+        coisas: [[19.4, 9.8], [20.6, 9.8], [18.3, 9.4], [16, 11.1], [16.1, 12.1], [16.1, 13], [16.9, 13.1], [21.15, 12.9]],
+        alcapao: null, rotulo: [19, 9.1], foco: [16, 9, 21, 13] },
+      { nome: 'Sala de Música', portas: [p(3, 7, 'S'), p(6, 10, 'O')], passagem: null,
+        vagas: [[2.6, 10.3], [3.7, 10.3], [2.9, 9.2], [4, 9.1], [2.5, 11.5], [3.6, 11.5], [4.8, 11.5], [1.3, 11.5]],
+        coisas: [[0.5, 8.6], [1.5, 8.6], [5.1, 8.95], [1.9, 12.2], [3.05, 12.2], [4.2, 12.2], [5.25, 12.25], [0.6, 12.2]],
+        alcapao: null, rotulo: [2.5, 8.1], foco: [0, 8, 5, 12] },
+      { nome: 'Salão de Jogos', portas: [p(15, 13, 'S'), p(14, 18, 'L'), p(18, 21, 'N')], passagem: null,
+        vagas: [[17.6, 17.6], [18.8, 17.6], [16.4, 17.6], [16.6, 18.8], [17.8, 18.7], [15.4, 16.2], [15.4, 15.05], [16.2, 19.9]],
+        coisas: [[18, 15.2], [17, 15.2], [19, 15.2], [20.35, 18.5], [15.1, 19.1], [15.1, 20], [19.2, 20], [21, 17.3]],
+        alcapao: null, rotulo: [18, 14.4], foco: [15, 14, 21, 20] },
+      { nome: 'Sala de Estar', portas: [p(10, 8, 'N'), p(11, 8, 'N'), p(7, 5, 'L'), p(14, 4, 'O')], passagem: null,
+        vagas: [[10.5, 3.4], [11.7, 3.4], [9.3, 3.4], [9.9, 4.6], [11.1, 4.6], [10.5, 5.8], [11.7, 5.8], [9.3, 5.8]],
+        coisas: [[10.3, 1.85], [11.3, 1.85], [8.1, 6.2], [8, 7.1], [9, 7], [12.2, 7], [13, 5.4], [13, 6.4]],
+        alcapao: null, rotulo: [10.5, 0.6], foco: [8, 0, 13, 7] },
+      { nome: 'Suíte', portas: [p(16, 21, 'S'), p(14, 25, 'L')], passagem: 3,
+        vagas: [[16.8, 25.7], [18, 25.7], [19.2, 25.7], [17.4, 26.9], [18.6, 26.9], [19.8, 26.9], [17.3, 23.9], [16, 23.4]],
+        coisas: [[19.2, 23.3], [20.4, 23.3], [15.1, 22.2], [15.1, 23.4], [15.1, 26], [17.4, 27.95], [18.7, 27.95], [20.9, 27.95]],
+        alcapao: [15.6, 27.2], rotulo: [18, 22.5], foco: [15, 22, 21, 28] },
+      { nome: 'Garagem', portas: [p(9, 22, 'S'), p(12, 22, 'S')], passagem: null,
+        vagas: [[10.3, 25.7], [10.3, 26.8], [9.2, 25.2], [9.2, 26.3], [10.3, 24.6], [9.2, 27.4], [10.3, 27.9], [8.2, 27.9]],
+        coisas: [[7.9, 24.1], [7.9, 25], [7.9, 25.9], [10.5, 23.4], [13.1, 23.6], [7.9, 23.2], [7.95, 26.9], [9.2, 28.25]],
+        alcapao: null, rotulo: [10.5, 23.4], foco: [8, 23, 13, 28] }
+    ],
+    inicio: [[7, 0], [14, 0], [21, 8], [21, 21], [14, 28], [7, 28], [0, 20], [0, 7]],
+    envelope: [10.5, 11],
+    img: { w: 2400, h: 2820, x0: 129, y0: 165, dx: DX, dy: DY }
+  };
+  raiz.Mapa = Mapa;
+  if (typeof module !== 'undefined' && module.exports) module.exports = Mapa;
+})(typeof window !== 'undefined' ? window : globalThis);
