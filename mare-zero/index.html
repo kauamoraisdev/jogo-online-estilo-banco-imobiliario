@@ -7,7 +7,7 @@
 <meta name="description" content="Jogo de tiro em primeira pessoa para celular. Até 10 amigos na mesma sala.">
 <meta name="theme-color" content="#0b0d0f"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Maré Zero">
 <link rel="manifest" href="app.webmanifest"><link rel="icon" href="icone.png"><link rel="apple-touch-icon" href="icone-180.png">
-<link rel="preload" href="fontes/bc600.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="capa.jpg" as="image"><link rel="preload" href="fontes/bc600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="ui.css?v=1"><link rel="stylesheet" href="hud.css?v=1">
 </head>
 <body>
@@ -15,11 +15,12 @@
   <canvas id="tela"></canvas>
   <div id="hud" hidden></div>
   <div id="menu" data-livre></div>
-  <div id="carga"><h1>Maré Zero</h1><div><i></i></div><p>Carregando</p></div>
+  <div id="carga"><h1>Maré Zero</h1><p>Carregando</p><div><i></i></div></div>
 </div>
 <div id="vire" hidden><svg viewBox="0 0 48 48"><rect x="15" y="6" width="18" height="36" rx="3"/><path d="M22 37h4"/></svg><b>Vire o celular</b><p>O jogo só funciona na horizontal.</p><button>Já virei</button></div>
 <script>/* guarda o convite de instalar do Android, que pode chegar antes do jogo abrir */addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.mzInstala=e;dispatchEvent(new Event("mz-instala"))});addEventListener("appinstalled",function(){window.mzInstala=null;dispatchEvent(new Event("mz-instala"))})</script>
 <script>/* versao nova do jogo entra inteira aqui, ao abrir (sw.js) */if("serviceWorker"in navigator)navigator.serviceWorker.getRegistration().then(function(r){if(!r||!r.waiting||!navigator.serviceWorker.controller)return;navigator.serviceWorker.addEventListener("controllerchange",function(){location.reload()},{once:true});r.waiting.postMessage("entra")})</script>
+<script>/* uma dica por vez enquanto carrega; para sozinha quando a tela de carga sai */(function(){var n=0;try{n=!localStorage.getItem("mz-visto")}catch(e){}var d=["Recarregar antes de acabar a munição é mais rápido.","Correndo, o tiro abre. Pare um instante antes de atirar.","Parado e mirando, o primeiro tiro vai exato.","Andando em silêncio, quase ninguém ouve você.","A fumaça esconde de verdade, até das máquinas.","Em Ajustes, você muda o lugar e o tamanho de cada botão.","Cabem 10 amigos na sala. É só mandar o código.","Madeira fina e vidro não seguram bala. Concreto segura."].sort(function(){return Math.random()-.5});if(n)d.unshift("A primeira vez demora um pouco mais. Depois abre rápido.");var p=document.querySelector("#carga p"),i=0;p.textContent=d[0];var t=setInterval(function(){if(!p.isConnected||p.dataset.erro)return clearInterval(t);p.style.opacity=0;setTimeout(function(){if(p.dataset.erro)return;p.textContent=d[i=(i+1)%d.length];p.style.opacity=1},300)},5200)})()</script>
 <script type="module" src="jogo.js?v=1"></script>
 </body>
 </html>

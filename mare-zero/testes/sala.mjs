@@ -1,5 +1,5 @@
 /* Sala com N celulares: cria, entra pelo codigo, joga, dono sai, outro assume. node testes/sala.mjs [n] */
-import {nav,abre} from './ajuda.mjs';const N=+(process.argv[2]||3),S=process.env.SAIDA||'/tmp/claude-0/s/402155607738/scratchpad/';const b=await nav();const c=[];const ok=(t,v)=>console.log(v?'OK  ':'FALHOU',t);
+import {nav,abre,ataca} from './ajuda.mjs';const N=+(process.argv[2]||3),S=process.env.SAIDA||'/tmp/claude-0/s/402155607738/scratchpad/';const b=await nav();const c=[];const ok=(t,v)=>console.log(v?'OK  ':'FALHOU',t);
 for(let i=0;i<N;i++)c.push(await abre(b,{w:640,h:320,url:'?q=economico&blocos',op:{nome:'Jog'+i}}));
 await c[0].pg.getByText('Amigos',{exact:true}).tap();await c[0].pg.getByText('Criar sala').tap();const cod=await c[0].pg.evaluate(()=>MZ.Rede.cod);
 for(let i=1;i<N;i++){const p=c[i].pg;await p.getByText('Amigos',{exact:true}).tap();await p.locator('input.cod').tap();await p.keyboard.type(cod.toLowerCase())}
@@ -8,6 +8,6 @@ const dir=await Promise.all(c.slice(1).map(x=>x.pg.evaluate(()=>[...MZ.Rede.pare
 await c[0].pg.getByText('Começar',{exact:true}).tap();await Promise.all(c.map(x=>x.pg.waitForFunction(()=>MZ.Partida.fase==='jogando'&&MZ.J.eu,null,{timeout:60000,polling:300}).catch(()=>{})));/* Intervencao: 15 s de compra antes */
 const est=()=>Promise.all(c.map(x=>x.pg.isClosed()?null:x.pg.evaluate(()=>({papel:MZ.Rede.papel,fase:MZ.Partida.fase,pl:MZ.Partida.placar.join('-'),n:MZ.J.atores.size,eu:!!MZ.J.eu,at:[...MZ.J.atores.values()].map(a=>a.id+':'+a.pos.toArray().map(v=>v.toFixed(1))).sort()}))));let e=await est();ok('todos jogando',e.every(x=>x.fase==='jogando'&&x.eu&&x.n===e[0].n));
 const dist=e.slice(1).map(x=>Math.max(...x.at.map((s,i)=>{const p=q=>q.split(':')[1].split(',').map(Number),u=p(s),v=p(e[0].at[i]);return Math.hypot(u[0]-v[0],u[2]-v[2])})));ok('posicoes iguais (maior diferenca '+dist.map(d=>d.toFixed(1))+' m)',dist.every(d=>d<3));
-const r=await c[1].pg.evaluate(async()=>{const {J}=MZ;const a=J.eu,b=[...J.atores.values()].find(x=>x.time!==a.time&&x.vivo);const v0=b.vida;MZ.Rede.acerto(a,b,40,'serra4','tronco',a.dir.clone().set(1,0,0));return b.id+' '+v0});await c[1].pg.waitForTimeout(700);console.log('acerto',r,await c[0].pg.evaluate(id=>MZ.J.atores.get(id).vida,r.split(' ')[0]));
+const r=await c[1].pg.evaluate(()=>{const a=MZ.J.eu;return [...MZ.J.atores.values()].find(x=>x.time!==a.time&&x.vivo).id}),ra=await ataca(c[0].pg,c[1].pg,r);ok('acerto honesto do convidado vale',!ra,ra);console.log('recusas',JSON.stringify(await c[0].pg.evaluate(()=>MZ.Rede.recusas||{})));
 await c[0].pg.close();await c[1].pg.waitForTimeout(16000);e=await est();ok('outro assumiu',e.slice(1).filter(x=>x.papel==='dono').length===1&&e.slice(1).every(x=>x.fase==='jogando'));console.log(e.slice(1).map(x=>[x.papel,x.fase,x.n,x.pl].join(' ')));
 c.forEach((x,i)=>console.log(i,[...new Set(x.erros)].slice(0,6)));await b.close();

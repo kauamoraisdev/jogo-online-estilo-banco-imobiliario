@@ -1,6 +1,7 @@
 /* O mapa: carrega visual + colisao, responde raios, anda capsulas e acha caminho.
    Arquivos em dados/mapa/: visual.glb, colisao.glb (nome da malha = material: concreto_*, metal_*, madeira_*, terra_*, vidro_*...), mapa.json {spawns:[[[x,y,z,yaw],...],[...]], sol:[x,y,z], ...}. Sem arquivos usa o mapa de blocos. */
 import * as THREE from 'three';
+import { json } from './baixa.js';
 import { gltf } from './carrega.js';
 import { MeshBVH } from 'three-mesh-bvh';
 import { J, V, lim } from './base.js';
@@ -20,7 +21,8 @@ export const Mundo = {
   grupo: new THREE.Group(), bvh: null, mat: null, dados: null, sol: V(-.45, .8, .38).normalize(), pronto: false,
   async carrega(prog = () => {}) {
     let col, vis, dados; const nav = J.q.has('blocos') ? null : fetch('dados/mapa/nav.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
-    if (!J.q.has('blocos')) try { dados = await (await fetch('dados/mapa/mapa.json')).json(); col = (await gltf('dados/mapa/colisao.glb')).scene; prog(.2); vis = (await gltf('dados/mapa/visual.glb', e => e.total && prog(.2 + .7 * e.loaded / e.total))).scene; } catch (e) { console.warn('sem mapa, usando blocos', e.message); col = vis = null; }
+    /* blocos so para teste (?blocos). Sem o mapa de verdade o jogo nao abre: cada um jogaria num lugar diferente */
+    if (!J.q.has('blocos')) { dados = await json('dados/mapa/mapa.json'); col = (await gltf('dados/mapa/colisao.glb')).scene; prog(.2); vis = (await gltf('dados/mapa/visual.glb', e => e.total && prog(.2 + .7 * e.loaded / e.total))).scene; }
     if (!col) { this.blocos = true; col = new THREE.Group(); for (const [m, x, y, z, a, b, c] of BLOCOS) { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), new THREE.MeshStandardMaterial({ color: { concreto: '#8d8f90', metal: '#4d6a7d', madeira: '#8a6a45', areia: '#b59c6c', tijolo: '#8b5a48' }[m], roughness: .85 })); o.position.set(x, y, z); o.name = m; o.castShadow = o.receiveShadow = true; col.add(o); } vis = col.clone(); dados = { spawns: [[[-27, 0, -8, -1.57], [-27, 0, -3, -1.57], [-27, 0, 3, -1.57], [-27, 0, 8, -1.57], [-24, 0, -18, -1.57], [-24, 0, 18, -1.57]], [[27, 0, -8, 1.57], [27, 0, -3, 1.57], [27, 0, 3, 1.57], [27, 0, 8, 1.57], [24, 0, -18, 1.57], [24, 0, 18, 1.57]]] }; }
     this.dados = dados; if (!this.blocos) await Mapa.monta(vis, dados); if (dados.sol) this.sol.fromArray(dados.sol).normalize(); this.grupo.add(vis); this.visual = vis; this.montaColisao(col); if (!leNav(this, await nav)) this.montaNav(); this.pronto = true; prog(1);
   },

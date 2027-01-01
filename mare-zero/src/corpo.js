@@ -15,9 +15,10 @@ import { Mundo } from './mundo.js';
 import { Mapa } from './mapa.js';
 import { Q } from './render.js';
 import { Partida } from './partida.js';
-import { passada, partes } from './atores.js';
+import { passada } from './atores.js';
 import { cegueira } from './combate.js';
 import { gltf } from './carrega.js';
+import { json } from './baixa.js';
 import { modeloMundo, Sonda, skinDe, pegaDet, leve } from './skins.js';
 import { Queda } from './queda.js';
 const D = 'dados/soldados/', OPS = ['m1', 'm2', 'm3', 'b1', 'b2', 'b3'], MAXA = 24, { PI, sin, cos, min, max, abs, hypot, sqrt, exp, atan2 } = Math;
@@ -322,20 +323,14 @@ E.on('granada', d => { const c = cs.get(d.g?.por); if (c && !c.gr && d.g.por.tip
 E.on('facada', d => { const c = de(d); if (c) c.faca = J.t; }); E.on('pouso', d => { const c = de(d); if (c) c.m.baixo.bate(-.075 * lim(d.forca, .3, 1)); });
 E.on('dano', d => { const c = de(d); if (!c || !d.a.vivo) return; const f = lim((d.dano || 20) / 34, .35, 1.4), m = c.m, dx = d.dir?.x || 0, dz = d.dir?.z || 0, s = sin(d.a.yaw), k = cos(d.a.yaw), fr = -dx * s - dz * k, la = dx * k - dz * s; // fr > 0: bala indo para a frente do corpo
   if (d.parte === 'cabeca') { m.cab.bate(-fr * .34 * f); m.cabY.bate(-la * .4 * f); m.peito.bate(-fr * .06 * f); } else if (d.parte === 'perna') { m.baixo.bate(-.045 * f); m.rola.bate(-la * .10 * f); m.peito.bate(-.10 * f); } else { m.peito.bate(-fr * .16 * f); m.giro.bate((Math.random() - .5) * .22 * f); m.rola.bate(-la * .10 * f); m.cab.bate(fr * .10 * f); } });
-E.on('renasce', d => { const c = de(d); if (c) { if (c.queda) Queda.solta(c); c.queda = null; c.some = 0; c.nasceu = true; c.regime = ''; c.rec = c.gr = c.ferr = c.tr = null; c.faca = c.tAt = -9; c.porte = c.cego = c.ocup = c.baixa = c.salto = 0; c.lean = undefined; c.ay = undefined; for (const m of Object.values(c.m)) m.zera(); c.quadros = 99; } });
+E.on('renasce', d => { const c = de(d); if (c) { for (const [n, o] of c.armas) if (o !== c.arma && !d.a.kit?.includes(n.split('|')[0])) { o.userData.solta?.(); c.armas.delete(n); } if (c.queda) Queda.solta(c); c.queda = null; c.some = 0; c.nasceu = true; c.regime = ''; c.rec = c.gr = c.ferr = c.tr = null; c.faca = c.tAt = -9; c.porte = c.cego = c.ocup = c.baixa = c.salto = 0; c.lean = undefined; c.ay = undefined; for (const m of Object.values(c.m)) m.zera(); c.quadros = 99; } });
 E.on('morte', d => { const c = de(d); if (c) c.morte = { dir: d.dir?.clone?.() || null, parte: d.parte, arma: d.arma }; }); E.on('nivel', () => { for (const c of cs.values()) c.quadros = 99; });
-/* ===== sem os dados do esqueleto: capsulas de `partes`, so para o jogo continuar jogavel ===== */
-let simples = null; const lp = [], CAPS = new THREE.CapsuleGeometry(1, 1, 3, 8), corTime = [new THREE.MeshBasicMaterial({ color: 0x3a4654 }), new THREE.MeshBasicMaterial({ color: 0xa08a68 })];
-function semDados() {
-  for (const [a, g] of simples) if (J.atores.get(a.id) !== a || J.fase !== 'jogo') { g.removeFromParent(); simples.delete(a); } if (J.fase !== 'jogo') return;
-  for (const a of J.atores.values()) { let g = simples.get(a); if (!g) { g = new THREE.Group(); for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(CAPS, corTime[a.time === 1 ? 1 : 0])); simples.set(a, g); J.cena.add(g); } g.visible = a !== J.eu && a.vivo; if (!g.visible) continue; partes(a, lp); lp.forEach((c, i) => { const m = g.children[i]; m.position.addVectors(c.a, c.b).multiplyScalar(.5); T.a.subVectors(c.b, c.a); const l = T.a.length() || .001; m.quaternion.setFromUnitVectors(CIMA, T.a.divideScalar(l)); m.scale.set(c.r, (l + 2 * c.r) / 3, c.r); }); }
-}
 /* ===== por quadro ===== */
 const vivo = (c, a, dt) => a !== J.eu || !a.vivo;
 export const Corpo = {
   cs, dt: 0, ms: 0,
   async inicia() {
-    try { prepara(await (await fetch(D + 'anim.json')).json()); } catch (e) { console.warn('soldados: sem dados/soldados/anim.json, usando capsulas'); simples = new Map(); return; } preparaPegas(); texD = new Float32Array(NO * 12 * MAXA); tex = new THREE.DataTexture(texD, NO * 3, MAXA, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; for (let i = MAXA; i--;) livres.push(i); molde = boneco(); mats.liso = material(cor1(150, 150, 145, 255), cor1(128, 128, 210, 255)); mats.sombra = new THREE.ShaderMaterial({ vertexShader: VSOMBRA, fragmentShader: FSOMBRA, uniforms: { tOssos: { value: tex }, uLinha: { value: 0 } } }); criaBolhas(); if (!Sonda.d) await Sonda.carrega(); det = await pegaDet();
+    prepara(await json(D + 'anim.json')); preparaPegas(); texD = new Float32Array(NO * 12 * MAXA); tex = new THREE.DataTexture(texD, NO * 3, MAXA, THREE.RGBAFormat, THREE.FloatType); tex.needsUpdate = true; for (let i = MAXA; i--;) livres.push(i); molde = boneco(); mats.liso = material(cor1(150, 150, 145, 255), cor1(128, 128, 210, 255)); mats.sombra = new THREE.ShaderMaterial({ vertexShader: VSOMBRA, fragmentShader: FSOMBRA, uniforms: { tOssos: { value: tex }, uLinha: { value: 0 } } }); criaBolhas(); if (!Sonda.d) await Sonda.carrega(); det = await pegaDet();
     await Promise.all(OPS.map(async n => { try { const r = await gltf(D + n + '.glb'), g = []; let mt; r.scene.traverse(o => { if (o.isMesh) { g[+(o.name.match(/\d/) || [0])[0]] = metros(o); mt = o.material; } }); const c = mt.map, k = mt.normalMap; k.colorSpace = THREE.NoColorSpace; c.anisotropy = Q.aniso; k.anisotropy = min(2, Q.aniso); geos[n] = g; mats[n] = material(c, k); mats[n + 's'] = material(c, k, true); mt.dispose(); } catch (e) { geos[n] = null; } }));
     OPS.forEach((n, i) => { if (!geos[n]) { const t = OPS.slice(i < 3 ? 0 : 3, i < 3 ? 3 : 6).find(x => geos[x]); if (t) { geos[n] = geos[t]; mats[n] = mats[t]; mats[n + 's'] = mats[t + 's']; } } });
     { const a = { id: 'x', time: 0, yaw: 0, pitch: 0, recP: 0, recY: 0, ag: 0, ads: 0, vel: V(), vis: V(), pos: V(), chao: true, arma: 'serra4', estado: 'pronta', skins: {}, cegoD: 0 }, c = novo(a); pose(c, a, .016); Queda.grava(c, a, ESQ()); solta(c); }
@@ -356,7 +351,7 @@ export const Corpo = {
     u.pose = o => { if (o.porte !== undefined) c.posa = o.porte; for (const k of ['pitch', 'yaw', 'ag', 'ads']) if (o[k] !== undefined) a[k] = o[k]; }; u.passo = dt => { if (u.fim) return; pose(c, a, min(dt || .016, .1)); escreve(c); poeArma(c, a, true); }; u.solta = () => { if (u.fim) return; u.fim = true; g.removeFromParent(); w.userData.solta?.(); if (c.obj) { c.obj.removeFromParent(); livres.push(c.linha); } }; u.passo(.016); return g;
   },
   passo(dt) {
-    if (simples) return semDados(); if (!NO) return; const t0 = performance.now(), cam = J.camera, tg = Math.tan(cam.fov * PI / 360) / .52; pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frus.setFromProjectionMatrix(pv); nB = 0; let n = 0; const l1 = Q.fps <= 30 ? 7 : 10, l2 = Q.fps <= 30 ? 17 : 26;
+    if (!NO) return; const t0 = performance.now(), cam = J.camera, tg = Math.tan(cam.fov * PI / 360) / .52; pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); frus.setFromProjectionMatrix(pv); nB = 0; let n = 0; const l1 = Q.fps <= 30 ? 7 : 10, l2 = Q.fps <= 30 ? 17 : 26;
     for (const c of cs.values()) if (J.atores.get(c.a.id) !== c.a || J.fase !== 'jogo') solta(c); if (J.fase !== 'jogo') { bolhas.count = 0; return; }
     for (const a of J.atores.values()) {
       let c = cs.get(a) || novo(a); const ver = a !== J.eu || !a.vivo, o = c.obj; if (!ver || (!a.vivo && !c.morte && !c.queda)) { if (o) o.visible = false; if (c.arma) c.arma.visible = false; if (c.gran) c.gran.visible = false; c.quadros = 99; if (a === J.eu && a.vivo) c.nasceu = true; continue; }

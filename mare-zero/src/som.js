@@ -8,6 +8,8 @@
    Caminho: voz -> canal -> jogo (pausa) -> surdez (clarao, explosao) -> soma -> compressor -> teto (-2 dBFS, -1 dBTP) -> volume geral -> saida. */
 import { E, J, V, lim, mix } from './base.js';
 import { Mundo } from './mundo.js';
+import { ARMAS } from './config.js';
+import { json } from './baixa.js';
 const DIR = 'dados/som/', AR = 343, MUTE = .0012;
 /* por perfil grafico: vozes ao mesmo tempo, quantas com HRTF (som na orelha certa, frente e tras), eco em tempo real */
 const PERFIL = { economico: [24, 0, false], equilibrado: [32, 8, true], alto: [32, 12, true], competitivo: [32, 12, true], maximo: [32, 14, true] };
@@ -83,9 +85,14 @@ async function busca(n) {
   const q = tab?.pacotes[n]; if (!q || pac.has(n)) return; if (indo.has(n)) return indo.get(n);
   const p = (async () => { for (let k = 0; k < 3; k++) try { const a = await fetch(DIR + q.arq + '?' + tab.v); if (!a.ok) throw new Error(a.status); const b = await decodifica(await a.arrayBuffer(), q.nativo ? 0 : q.taxa); pac.set(n, { b, m: marca(b) }); E.emit('som-pacote', { n }); return; } catch (e) { if (k === 2) console.info('som sem pacote', n, e.message || e); await new Promise(f => setTimeout(f, 1500 * (k + 1))); } })().finally(() => indo.delete(n)); indo.set(n, p); return p;
 }
+/* memoria: som aberto ocupa 15 a 40 vezes o arquivo. No menu, o que so toca na partida fica baixado mas fechado; abre quando a partida comeca e sai da memoria na volta ao menu. Arma que ninguem leva ha 2 rodadas tambem sai */
+const TARDE = ['lugar', 'pontos', 'granadas', 'corpo', 'caudas', 'salas'], baixado = new Set(), uso = new Map(); let faseAnt = 'menu', nRod = 0;
+function guarda(n) { if (baixado.has(n)) return; baixado.add(n); fetch(DIR + tab.pacotes[n].arq + '?' + tab.v, { priority: 'low' }).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).catch(() => baixado.delete(n)); }
+function mudaFase() { faseAnt = J.fase; if (!tab) return; uso.clear(); nRod = 0; if (faseAnt !== 'menu') { Som.larga('fecho'); return TARDE.forEach(n => pede(n)); } for (const n of TARDE) Som.larga(n); for (const n in ARMAS) if (pac.has(n) && n !== J.op.arma1 && n !== J.op.arma2) Som.larga(n); }
+E.on('rodada', d => { if (d.fase !== 'compra') return; nRod++; for (const n in ARMAS) { if (!pac.has(n)) continue; let leva = false; for (const a of J.atores.values()) if (a.kit?.includes(n)) { leva = true; break; } if (leva || !uso.has(n)) uso.set(n, nRod); else if (nRod - uso.get(n) >= 2) { uso.delete(n); Som.larga(n); } } });
 const espera = []; let puxando = 0;
 /* pede um pacote. ja = passa na frente. Dois de cada vez, para nao brigar com o mapa e as armas */
-export function pede(n, ja) { if (!tab?.pacotes[n] || pac.has(n) || indo.has(n)) return; const i = espera.indexOf(n); if (i >= 0) { if (!ja) return; espera.splice(i, 1); } ja ? espera.unshift(n) : espera.push(n); puxa(); }
+export function pede(n, ja) { if (!tab?.pacotes[n] || pac.has(n) || indo.has(n)) return; if (!ja && J.fase === 'menu' && TARDE.includes(n)) return guarda(n); const i = espera.indexOf(n); if (i >= 0) { if (!ja) return; espera.splice(i, 1); } ja ? espera.unshift(n) : espera.push(n); puxa(); }
 function puxa() { while (puxando < 2 && espera.length) { puxando++; busca(espera.shift()).finally(() => { puxando--; puxa(); }); } }
 /* ===== teto: reto ate -4 dBFS e dai dobra ate -2 (a sobra e para o pico entre amostras: -1 dBTP), em 4x para nao criar chiado. So trabalha no que escapa do compressor. O compressor do navegador aumenta tudo sozinho (LIM_.g dB com estes ajustes, medido): pre desconta ===== */
 const LIM_ = { t: -5, g: 1.89 };
@@ -115,7 +122,7 @@ export const Som = {
   async inicia() {
     for (const n of ['pointerdown', 'touchend', 'click', 'keydown']) addEventListener(n, toque, { capture: true, passive: true });
     document.addEventListener('visibilitychange', () => { if (!S) return; document.hidden ? S.ctx.suspend().catch(nada) : acorda(); }); for (const n of ['pageshow', 'focus']) addEventListener(n, acorda);
-    fetch(DIR + 'tabela.json').then(q => q.json()).then(t => { tab = t; E.emit('som-tabela', t); }).catch(() => console.info('sem tabela de som'));
+    json(DIR + 'tabela.json').then(t => { tab = t; E.emit('som-tabela', t); }).catch(() => console.info('sem tabela de som'));
   },
   pede, busca, tem: n => !!tab?.sons[n] && pac.has(tab.sons[n].p), dura: (n, k = 0) => tab?.sons[n]?.r[k]?.[1] || 0,
   /* tira da memoria um pacote que nao vai ser usado agora (musica durante a partida) */
@@ -145,7 +152,7 @@ export const Som = {
   /* o tiro ganha espaco: o lugar abaixa e volta */
   abaixa(q, s = .7) { if (!S) return; const g = S.abaixo.gain, t = S.ctx.currentTime; g.cancelScheduledValues(t); g.setTargetAtTime(q, t, .012); g.setTargetAtTime(1, t + .12, s / 2.5); },
   passo() {
-    if (J.camera) { orelha.copy(J.camera.position); const q = J.camera.quaternion; inv.x = -q.x; inv.y = -q.y; inv.z = -q.z; inv.w = q.w; } this.orelha = orelha; if (!S) { if (agenda.length) agenda.length = 0; return; } const c = S.ctx, t = c.currentTime, n = performance.now();
+    if (J.fase !== faseAnt) mudaFase(); if (J.camera) { orelha.copy(J.camera.position); const q = J.camera.quaternion; inv.x = -q.x; inv.y = -q.y; inv.z = -q.z; inv.w = q.w; } this.orelha = orelha; if (!S) { if (agenda.length) agenda.length = 0; return; } const c = S.ctx, t = c.currentTime, n = performance.now();
     /* o jogo parou (menu de pausa)? O relogio J.t so para nesse caso */
     if (J.fase === 'jogo' && !document.hidden) { if (J.t !== tVivo) { tVivo = J.t; tParou = n; if (parada) descongela(); } else if (!parada && n - tParou > 90) congela(); } else { tVivo = -1; tParou = n; if (parada) descongela(); }
     if (c.state !== 'running') { for (let i = agenda.length - 1; i >= 0; i--) if (agenda[i].t < J.t) agenda.splice(i, 1); return; }

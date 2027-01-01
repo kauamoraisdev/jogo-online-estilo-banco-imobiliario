@@ -4,7 +4,7 @@
    Como os materiais nao mudam: o alvo e marcado como "isXRRenderTarget" com cor sRGB guardada em RGBA8. Para o three isso quer dizer "trate como se fosse a tela": tom, exposicao (ajuste de brilho) e neblina ja saem prontos de cada material, com o MESMO programa do desenho direto.
      Por isso trocar de perfil nao recompila nada, a cor e igual em todos os perfis e o alvo gasta 4 bytes por ponto em vez de 8.
    So com opcao (tudo desligado por padrao): J.op.grao (granulado) e J.op.aberra (aberracao cromatica). Desfoque de movimento nao existe no jogo.
-   Pos.poe({aa: 0 | 'fxaa' | 2 | 4 (amostras), bloom: 0..1, nitidez: 0..1}, largura, altura) · Pos.desenha(r, cena, camera) · Pos.conta() = {passes, bytes, alvos}. */
+   Pos.poe({aa: 0 | 'fxaa' | 2 | 4 (amostras), bloom: 0..1, nitidez: 0..1, passos: alcance da busca do FXAA, forca: 0..1 (quanto o FXAA mexe na borda; menos = soldado longe com mais contraste), suave: 0..1 (borra tambem o ponto solto)}, largura, altura) · Pos.desenha(r, cena, camera) · Pos.conta() = {passes, bytes, alvos}. */
 import * as THREE from 'three';
 import { J } from './base.js';
 const VERT = 'varying vec2 vU; void main() { vU = position.xy * .5 + .5; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -33,7 +33,7 @@ void main() {
     vec2 o = vU + (hz ? vec2(0., ps * .5) : vec2(ps * .5, 0.)), st = hz ? vec2(uP.x, 0.) : vec2(0., uP.y), p1 = o - st, p2 = o + st; float d1 = L(LE(p1)) - lm, d2 = L(LE(p2)) - lm, k = 1.5; bool f1 = abs(d1) >= g, f2 = abs(d2) >= g;
     for (int i = 0; i < PASSOS; i++) { if (f1 && f2) break; if (!f1) { p1 -= st * k; d1 = L(LE(p1)) - lm; f1 = abs(d1) >= g; } if (!f2) { p2 += st * k; d2 = L(LE(p2)) - lm; f2 = abs(d2) >= g; } k = min(k + .75, 4.); }
     float t1 = hz ? vU.x - p1.x : vU.y - p1.y, t2 = hz ? p2.x - vU.x : p2.y - vU.y, t = min(t1, t2) / (t1 + t2); bool certo = ((t1 < t2 ? d1 : d2) < 0.) != (lc - lm < 0.);
-    float sub = clamp(abs((2. * (ln + ls + le + lw) + nw + ne + sw + se) / 12. - lc) / ct, 0., 1.); sub = sub * sub * (3. - 2. * sub); float q = max(certo ? .5 - t : 0., sub * sub * SUAVE); c = LE(vU + (hz ? vec2(0., q * ps) : vec2(q * ps, 0.)));
+    float sub = clamp(abs((2. * (ln + ls + le + lw) + nw + ne + sw + se) / 12. - lc) / ct, 0., 1.); sub = sub * sub * (3. - 2. * sub); float q = max(certo ? .5 - t : 0., sub * sub * SUAVE) * FORCA; c = LE(vU + (hz ? vec2(0., q * ps) : vec2(q * ps, 0.)));
   }
 #endif
 #ifdef NITIDEZ
@@ -73,7 +73,7 @@ export const Pos = {
     passes = 0; if (!cfg) { r.render(cena, camera); return; }
     r.setRenderTarget(alvo); r.render(cena, camera); const T = alvo.texture, tam = (t, k = 1) => [k / t.width, k / t.height];
     if (cfg.bloom) { passe(r, M.claro, T, bl[0], 1 / W, 1 / H); passe(r, M.desce, bl[0].texture, bl[1], ...tam(bl[0])); passe(r, M.desce, bl[1].texture, bl[2], ...tam(bl[1])); const ac = r.autoClear; r.autoClear = false; passe(r, M.sobe, bl[2].texture, bl[1], ...tam(bl[2], .5)); passe(r, M.sobe, bl[1].texture, bl[0], ...tam(bl[1], .5)); r.autoClear = ac; }
-    const k = chaves(), id = k.join() + (cfg.passos || 5); let m = M.fim.get(id); if (!m) { m = mat(FINAL); for (const x of k) m.defines[x] = 1; m.defines.PASSOS = cfg.passos || 5; m.defines.SUAVE = '.3'; M.fim.set(id, m); }
+    const k = chaves(), id = [k.join(), cfg.passos || 5, cfg.suave || 0, cfg.forca || 1].join('/'); let m = M.fim.get(id); if (!m) { m = mat(FINAL); for (const x of k) m.defines[x] = 1; m.defines.PASSOS = cfg.passos || 5; m.defines.SUAVE = (cfg.suave || 0).toFixed(2); m.defines.FORCA = (cfg.forca || 1).toFixed(2); M.fim.set(id, m); }
     const u = m.uniforms; u.tB.value = bl[0]?.texture || null; u.uBrilho.value = cfg.bloom || 0; u.uNit.value = cfg.nitidez || 0; u.uTempo.value = J.t; passe(r, m, T, null, 1 / W, 1 / H);
   },
   /* passes extras do ultimo quadro e memoria dos alvos (o que o three pede ao aparelho: cor e profundidade com amostras + cor e profundidade simples) */

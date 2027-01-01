@@ -14,6 +14,7 @@
 import * as THREE from 'three';
 import { E, J } from './base.js';
 import { gltf, textura } from './carrega.js';
+import { json } from './baixa.js';
 import { item, podeUsar } from './catalogo.js';
 const D = 'dados/armas/';
 export const MAT = ['aco', 'alum', 'poli', 'borr', 'niq', 'lat', 'branco', 'amar', 'lente', 'espA', 'espB', 'cartucho', 'cobre', 'furo', 'tecido', 'lamina'];
@@ -22,7 +23,7 @@ export const NP = PECA.length;
 /* ===== luz do lugar ===== */
 export const Sonda = {
   d: null,
-  async carrega() { try { const s = await (await fetch('dados/mapa/sondas.json')).json(), b = atob(s.b64), n = b.length, f = new Float32Array(n); for (let i = 0; i < n; i++) { const v = b.charCodeAt(i) / 255; f[i] = i % 19 === 18 ? v : v * v * s.max; } this.d = { ...s, f }; } catch { this.d = null; } },
+  async carrega() { try { const s = await json('dados/mapa/sondas.json'), b = atob(s.b64), n = b.length, f = new Float32Array(n); for (let i = 0; i < n; i++) { const v = b.charCodeAt(i) / 255; f[i] = i % 19 === 18 ? v : v * v * s.max; } this.d = { ...s, f }; } catch { this.d = null; } },
   novo: () => ({ amb: new Float32Array(18).fill(.4), sol: 1 }),
   em(p, o) {
     const d = this.d; if (!d) return o; const nx = d.n[0], nz = d.n[2], H = d.alturas, f = d.f, a = o.amb; let gx = (p.x - d.origem[0]) / d.passo[0], gz = (p.z - d.origem[2]) / d.passo[2]; gx = Math.max(0, Math.min(nx - 1.001, gx)); gz = Math.max(0, Math.min(nz - 1.001, gz)); const ix = gx | 0, iz = gz | 0, fx = gx - ix, fz = gz - iz, iy = p.y < H[1] ? 0 : 1, fy = Math.max(0, Math.min(1, (p.y - H[iy]) / (H[iy + 1] - H[iy]))); a.fill(0); let sol = 0;

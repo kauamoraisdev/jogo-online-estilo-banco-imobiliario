@@ -1,0 +1,25 @@
+/* Partidas INTEIRAS com maquinas, sem desenho (Node): os 4 modos nos 3 niveis, conferindo placar, troca de lado, rodadas sem fim, gente presa, gente fora do mapa, numeros quebrados e memoria.
+   node --expose-gc testes/qa-partidas.mjs [partidas=2]   (1 processo por nivel; FONTE nao e usado, AJUDA=pasta de testes de outra copia) */
+import {fork} from 'child_process';import {fileURLToPath} from 'url';
+const {jogo,ok,fim,med}=await import(process.env.TESTES?'file://'+process.env.TESTES+'/bots-ajuda.mjs':'./bots-ajuda.mjs');
+const NP=+(process.argv[2]||2),NIV=['facil','medio','dificil'];
+async function parte(nivel){
+  const M=await jogo(),{J,E,Partida,Mundo}=M,out={nivel,l:[],erros:[],mem:[]};let ev=null;const ce=console.error;console.error=(...a)=>{out.erros.push(a.map(String).join(' ').slice(0,200));ce(...a)};
+  E.on('rodada',d=>{if(ev&&d.fase==='intervalo'){const I=Partida.int;ev.rod.push({n:I.rodada,atq:I.atq,time:d.time,mot:d.motivo,dur:+(J.t-ev.ini).toFixed(1),pl:[...I.placar]})}if(ev&&d.fase==='acao')ev.ini=J.t});
+  E.on('morte',d=>{if(!ev)return;ev.mortes++;if(!d.por||d.por===d.a)ev.suic++;else if(d.por.time===d.a.time&&Partida.modo!=='todos')ev.amigo++});
+  for(let s=0;s<NP;s++)for(const [modo,total,eu] of [['intervencao',10,false],['intervencao',10,true],['equipes',10,false],['todos',8,false],['duelo',2,false]]){
+    M.semente(s*77+NIV.indexOf(nivel)*1000+modo.length+(eu?5:0));ev={modo,eu,rod:[],mortes:0,suic:0,amigo:0,ini:0,preso:[],fora:[],nan:0};const ant=new Map();try{M.inicia(modo==='duelo'?{modo:'equipes',nivel,total,meta:10}:{modo,nivel,total},eu&&{})}catch(e){out.erros.push(modo+' '+e.message);continue}
+    const t0=J.t;let g=0;try{while(Partida.fase!=='fim'&&g++<120*60*45){M.passo();if(g%12)continue;for(const a of J.atores.values()){if(!Number.isFinite(a.pos.x+a.pos.y+a.pos.z+a.vida)){ev.nan++;continue}if(a.vivo&&(a.pos.y<-3||Math.abs(a.pos.x)>60||Math.abs(a.pos.z)>60))ev.fora.push([a.id,a.pos.x|0,a.pos.y|0,a.pos.z|0]);const i=a.ia;if(!i||!a.vivo){ant.delete(a.id);continue}let q=ant.get(a.id);if(!q||Partida.fase!=='jogando'||i.anda<.3||Math.hypot(a.pos.x-q.x,a.pos.z-q.z)>.5){ant.set(a.id,{x:a.pos.x,z:a.pos.z,t:J.t});continue}if(J.t-q.t>4&&!q.ok){q.ok=1;ev.preso.push([a.id,+a.pos.x.toFixed(1),+a.pos.y.toFixed(1),+a.pos.z.toFixed(1),i.est])}}}}catch(e){out.erros.push(modo+' PAROU: '+e.stack.slice(0,400))}
+    const A=[...J.atores.values()],I=Partida.int;out.l.push({modo,eu,fim:Partida.fase==='fim',min:+((J.t-t0)/60).toFixed(1),pl:I?[...I.placar]:Partida.placar&&[...Partida.placar],rod:ev.rod,mortes:ev.mortes,suic:ev.suic,amigo:ev.amigo,kills:A.reduce((s,a)=>s+a.kills,0),mk:A.reduce((s,a)=>s+a.mortes,0),maxk:Math.max(...A.map(a=>a.kills)),tk:[0,1].map(t=>A.filter(a=>a.time===t).reduce((s,a)=>s+a.kills,0)),preso:ev.preso,fora:ev.fora.slice(0,4),nan:ev.nan});
+    Partida.encerra();ev=null;globalThis.gc?.();out.mem.push({mb:+(process.memoryUsage().heapUsed/1e6).toFixed(1),at:J.atores.size})}
+  return out}
+if(process.send)process.on('message',async n=>{process.send(await parte(n));process.exit(0)});
+else{
+  const R=await Promise.all(NIV.map(n=>new Promise(r=>{const f=fork(fileURLToPath(import.meta.url),process.argv.slice(2),{execArgv:['--expose-gc']});f.on('message',r);f.on('exit',c=>c&&r({nivel:n,l:[],erros:['processo saiu '+c],mem:[]}));f.send(n)})));
+  for(const r of R){for(const p of r.l){const nome=r.nivel+' '+p.modo+(p.eu?' (1 pessoa parada)':'');console.log('  ',nome,JSON.stringify({pl:p.pl,min:p.min,rodadas:p.rod.length,durMed:med(p.rod.map(x=>x.dur)),motivos:p.rod.reduce((o,x)=>(o[x.mot]=(o[x.mot]||0)+1,o),{}),mortes:p.mortes,suic:p.suic,amigo:p.amigo}));
+      ok(nome+': terminou',p.fim,p.min+' min');ok(nome+': sem numero quebrado nem gente fora do mapa',!p.nan&&!p.fora.length,JSON.stringify(p.fora));ok(nome+': ninguem preso mais de 4 s',!p.preso.length,JSON.stringify(p.preso.slice(0,5)));
+      if(p.modo==='intervencao'){const v=[0,1].map(t=>p.rod.filter(x=>x.time===t).length);ok(nome+': placar = rodadas vencidas',v.join()===p.pl.join(),v+' / '+p.pl);const seis=p.rod.filter(x=>x.n<=6).map(x=>x.atq),dep=p.rod.filter(x=>x.n>6&&x.n<=12).map(x=>x.atq);ok(nome+': trocou de lado depois da 6a',new Set(seis).size===1&&(!dep.length||(new Set(dep).size===1&&dep[0]!==seis[0])),seis+' | '+dep);ok(nome+': nenhuma rodada passou de 135 s',p.rod.every(x=>x.dur<135),Math.max(...p.rod.map(x=>x.dur)));ok(nome+': numeros das rodadas em ordem',p.rod.every((x,i)=>x.n===i+1))}
+      else if(p.modo!=='todos')ok(nome+': placar = abates do time',p.tk.join()===p.pl.join()&&(Math.max(...p.pl)===(p.modo==='duelo'?10:40)||p.min>=8),p.tk+' / '+p.pl);else ok(nome+': o primeiro fechou a conta',p.maxk===20,p.maxk);
+      ok(nome+': mortes batem',p.mortes===p.mk&&p.kills===p.mortes-p.suic,[p.mortes,p.mk,p.kills,p.suic].join())}
+    ok(r.nivel+': sem erros',!r.erros.length,r.erros.slice(0,3).join(' | '));const m=r.mem.map(x=>x.mb);ok(r.nivel+': memoria estavel e ninguem sobra na cena',r.mem.every(x=>x.at===0)&&m.at(-1)<m[1]+12,m.join(' '))}
+  fim('qa-partidas')}

@@ -24,7 +24,7 @@ import { Treino } from './treino.js';
 import { Eco } from './eco.js';
 const { passoHud } = Hud;
 import { inicio, solo, entra, parado } from './menu.js';
-const barra = document.querySelector('#carga i'), prog = v => barra.style.transform = 'scaleX(' + Math.min(1, v) + ')';
+const barra = document.querySelector('#carga i'), prog = v => { tProg = performance.now(); barra.style.transform = 'scaleX(' + Math.min(1, v) + ')'; }; let tProg = 0;
 let ant = 0, acum = 0, par = 0;
 /* um passo do relogio fixo (config PASSO). Bots e granadas andam a cada 2 passos. */
 export function simula() {
@@ -38,8 +38,11 @@ function quadro(t) {
 /* se a aba ficar escondida o dono da sala continua mandando estado (o navegador deixa 1x por segundo) */
 setInterval(() => { if (document.hidden && J.online && J.fase === 'jogo') { const n = performance.now() / 1000; let k = Math.min(20, Math.floor((n - (J.oculto || n)) / .05)); J.oculto = n; k *= 6; while (k-- > 0) simula(); Rede.passo(.05); } else J.oculto = performance.now() / 1000; }, 500);
 async function abre() {
+  /* internet lenta: avisa, para ninguem achar que travou */
+  const lento = setInterval(() => { const p = document.querySelector('#carga p'); if (p && performance.now() - tProg > 15000 && !p.dataset.erro) { p.dataset.erro = 1; p.style.opacity = 1; p.textContent = 'A internet está lenta. Continuo baixando, não precisa fechar.'; } }, 1000);
   try { await Render.inicia(); prog(.05); await Mundo.carrega(v => prog(.05 + v * .55)); J.cena.add(Mundo.grupo); await Render.ambiente(); await Luz.inicia(); prog(.65); await Promise.all([Corpo.inicia(), Arma1p.inicia(), Efeitos.inicia(), Som.inicia(), Ambiente.inicia()].map(p => p.then(() => prog(.65 + (abre.n = (abre.n || 0) + 1) * .06)))); await Desempenho.inicia(); prog(1); }
-  catch (e) { console.error(e); document.querySelector('#carga p').textContent = 'Não deu para abrir neste aparelho: ' + e.message; return; }
+  catch (e) { console.error(e); const c = document.querySelector('#carga'), av = c.querySelector('p'), b = document.createElement('button'), gl = /webgl|context/i.test(e.message || ''); av.dataset.erro = 1; av.style.opacity = 1;
+    av.textContent = e.rede ? 'A internet falhou ao baixar o jogo. O que já baixou fica guardado.' : gl ? 'Este aparelho não conseguiu ligar o 3D. Feche outros apps e abas ou atualize o sistema do celular.' : 'O jogo não abriu. Feche outros apps e tente de novo.'; b.textContent = 'Tentar de novo'; b.onclick = () => location.reload(); av.after(b); return; } finally { clearInterval(lento); }
   inicio(); requestAnimationFrame(t => { ant = t / 1000; quadro(t + 16); }); const c = document.querySelector('#carga'); c.style.opacity = 0; setTimeout(() => c.remove(), 600); if (J.q.has('sala')) entra(J.q.get('sala')); else if (J.q.has('solo')) solo(); window.MZ = { J, E, Partida, Rede, Mundo, Render, Corpo, Arma1p, Efeitos, Som, Ambiente, Desempenho, Luz, Mapa, simula, C, Combate, Bots, Hud, Treino, Eco }; document.documentElement.dataset.pronto = 1;
 }
 abre();

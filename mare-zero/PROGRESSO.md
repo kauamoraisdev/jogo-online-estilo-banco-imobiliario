@@ -12,13 +12,15 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | 12 armas equilibradas | mz-combate | simulado com atirador de erro escolhido, não medido em pessoas (`Relatorios/equilibrio.md`) |
 | Mesmo resultado em 30, 60, 90 e 120 fps (partida com 8 atores e 200 sequências ao acaso) | mz-combate | testado localmente (`testes/combate.mjs`) |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
-| Sala por código até 10, troca de dono, escolher time, dono remove jogador | diretor | testado localmente com 3 clientes (`testes/sala.mjs`, `testes/sala-gerir.mjs`); 8 a 10 clientes ainda não |
+| Sala por código até 10, troca de dono, escolher time, dono remove jogador | diretor | testado localmente com 10 clientes em rede local (`testes/sala-cheia.mjs`), sem desenho 3D; internet de verdade e celulares reais ainda não |
+| Sala protegida: o dono confere tiro, movimento e granada que chegam dos outros (`src/juiz.js`) | diretor | em teste (`testes/qa-ataques.mjs`). Continua sendo uma sala entre amigos: quem é dono da sala manda no jogo e isso não se resolve sem servidor |
+| Quem cai e volta recupera time, abates e dinheiro | diretor | em teste (`testes/qa-volta.mjs`) |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
 | Terminal Bruma, arte e luz assada finais | mz-mapa | testado localmente (`testes/bots-nav.mjs` 10 de 10, fotos em Alto e Econômico): 15,5 MB, 196 mil triângulos; até A 42,6 m ataque x 26,9 m defesa, até B 36,0 x 29,2 m (medido pelo mz-mapa); fps em aparelho não medido |
 | Toque com vários dedos, câmera, sensibilidades, pulo e tiro com memória | mz-controles | testado localmente (`testes/controles.mjs`, `testes/controles-regras.mjs`) |
 | Giroscópio | mz-controles | simulado (sensor virtual); falta iPhone e Android reais |
 | Teclado, mouse e controle Bluetooth | mz-controles | implementado sem teste |
-| Colete, fumaça e clarão como regra (bots, mira e radar respeitam) | mz-combate, diretor | testado localmente (`testes/colete.mjs`, `testes/fumaca.mjs`); fumaça ainda sem desenho e sem som |
+| Colete, fumaça e clarão como regra (bots, mira e radar respeitam) | mz-combate, diretor | testado localmente (`testes/colete.mjs`, `testes/fumaca.mjs`) |
 | HUD de jogo, compra, objetivo, assistir companheiro, resumo do treino | mz-hud | testado localmente em 6 telas (`testes/hud-*.mjs`) |
 | Editor de HUD: mover, tamanho, opacidade, desfazer, testar, modelos de 2 a 5 dedos e canhoto, 3 perfis, código; fechar e abrir mantém | mz-hud | testado localmente (`testes/hud.mjs`, `testes/hud-perfis.mjs`); conforto na mão só em aparelho |
 | Bots: visão, som, cobertura, granadas, compra e objetivo | mz-bots | testado localmente, bot x bot (`testes/bots-*.mjs`): ninguém preso, ataque vence 54% no médio, 53% no difícil e 65% no fácil |
@@ -26,19 +28,37 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Eco do Duelo (replay dos últimos 6 s e dica) | mz-bots | testado localmente |
 | Menus: início, jogar, treino, amigos e sala, ajustes, arsenal, pausa, fim, Eco do Duelo | mz-menus | testado localmente em 42 telas e 6 tamanhos (`testes/menus*.mjs`); teclado, compartilhar, instalar e voltar do Android só em aparelho |
 
+## M1B: realismo
+| Recurso | Dono | Estado |
+|---|---|---|
+| 12 armas em 3D, faca Prisma, canivete Pódio, Cais-9 e Serra-4 em Maré de Vidro, inspeção, recargas | mz-arte-armas | testado localmente por fotos de cada recarga; dedos entram 5 a 15 mm em algumas alavancas |
+| 6 operadores, animação de corpo inteiro, arma em terceira pessoa | mz-arte-corpo | testado localmente por fotos |
+| Clarão, fumaça, explosão, marcas por material, vidro que quebra | mz-efeitos | testado localmente por fotos |
+| 238 sons em 25 pacotes, tiros por sala, passos por piso, som do lugar | mz-som | medido em arquivo (volume e sincronia, média 3,8 ms); não ouvido em alto-falante de celular |
+| Céu, sol, sombras e acabamento de imagem | mz-arte-luz | em andamento: seis câmeras de revisão e comparação Econômico x Alto |
+| Soldado e arma escolhida na tela inicial | diretor | testado localmente em 6 tamanhos |
+| Estande de treino mobiliado com placas de 10, 20 e 30 m | diretor | testado localmente (`testes/treino.mjs`); bala atravessa a mobília copiada, só no visual |
+| Tela de abertura com foto do jogo e dicas | diretor | em teste |
+
+## Abrir e instalar
+| Recurso | Dono | Estado |
+|---|---|---|
+| Ícone, tela cheia e abrir sem internet depois da primeira vez | mz-desempenho | testado localmente (`testes/sw.mjs`); instalar no iPhone e no Android só em aparelho |
+| Download completo: 34,4 MB | mz-desempenho | medido |
+| Perfil escolhido sozinho na primeira vez e resolução que se ajusta | mz-desempenho | testado localmente (`testes/desempenho.mjs`); os limites são hipótese até medir em celular |
+| Caminhos dos bots prontos em arquivo (797 ms para 16 ms) | diretor | testado localmente (`ferramentas/nav.mjs --confere`) |
+
 ## Agora
-Em andamento: mz-arte-armas, mz-arte-corpo, mz-som.
+Em andamento: mz-arte-luz (acabamento), mz-desempenho (medição 5v5 e memória), mz-qa (revisão independente).
 
 ## Próximo passo
-Com os menus prontos fecha o M1: revisão por mz-qa e mz-desempenho e pedido de autorização para colocar no link. Depois mz-arte-corpo, mz-efeitos, mz-som, mz-arte-luz.
+Corrigir o que a revisão achar, montar o pacote final e pedir autorização para colocar no link. Depois disso: M3 contas, M4 amigos e voz, M5 servidor online, M6 ranqueada. Esses quatro dependem de um servidor e de contas que ainda não existem.
 
 ## A decidir depois de testar no celular
 - Serra-4 contra colete cheio passa da meta de 0,40 s de longe (0,42 s a 45 m; 0,50 s a 70 m).
 - Atirar logo ao nascer acaba com a proteção de quem nasceu.
 - Nível fácil favorece o ataque (65%); quatro ajustes tentados não mudaram acima do acaso.
-- Montar a navegação leva 0,5 a 1,2 s aqui: guardar pronta no arquivo do mapa (mz-desempenho).
 - Picos de `passoBots` (99% até 3 a 7 ms) sem causa provada: medir em celular.
-- Mapa: céu provisório e cinza (mz-arte-luz troca), sombra em blocos na sala sob o mezanino, estande de treino vazio, defesa chega em A 2,5 a 3 s antes do ataque (acompanhar em partida real).
-- Aba Som dos ajustes fica escondida até `Som.toca` existir (mz-som).
-- Telas de menu no tablet têm muito espaço vazio embaixo; início ganha um soldado em 3D quando o mz-arte-corpo entregar.
+- Mapa: defesa chega em A 2,5 a 3 s antes do ataque (acompanhar em partida real).
 - Brilho: `menu.js` multiplica `toneMappingExposure`; o mz-arte-luz tem que manter esse fator.
+- Inimigo agachado a 2 m fica só 2,5 dB acima do som do lugar: ouvir em celular antes de mexer.

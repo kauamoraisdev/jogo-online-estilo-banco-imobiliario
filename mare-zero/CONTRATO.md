@@ -85,3 +85,12 @@ Soldado de `Corpo.vitrine` no Pátio de verdade, com a luz da sonda e a arma esc
 
 ## Publicar
 `node ferramentas/monta.mjs` monta `jogo.js` e escreve a lista em `sw.js`. Se só `dados/` mudou, rode `node ferramentas/lista-sw.mjs`. Conferir: `node ferramentas/lista-sw.mjs --confere`.
+
+## Rede: quem decide o quê
+- O dono da sala decide vida, placar, dinheiro e rodada. O convidado só obedece ao dono (`Rede.trata` recusa o resto). Com a ligação direta aberta, o correio público só serve para entrar e sair.
+- Tudo que chega de outro celular passa por `src/juiz.js` antes de valer: `tiroVale` (vivo, time, arma do kit, dano, cadência, distância, parede), `anda` (velocidade), `granadaBoa`, `estadoBom`, `tiroBom`. Há folga para a demora da internet: na dúvida, vale. As recusas ficam contadas em `Rede.recusas`.
+- Mensagem nova para o dono = conferir no juiz primeiro. Mudou dano, cadência, `cab` ou `fura` em `config.js`? O juiz lê de lá, não precisa mexer.
+- Troca de dono: só quando o dono some (6 s ou mais sem falar). Celular que volta de outro app ganha prazo antes de concluir que os outros sumiram (`tGap`).
+- Dinheiro dos outros é segredo: cada um recebe só o seu (`bo`). O cofre (`cf`) com o de todos vai só para os 2 primeiros da fila de substitutos, fora dos atores, e é aberto em `assume()`. Quem cai fica em `Rede.saidos` e recupera time, abates e dinheiro ao voltar (pelo id da aba ou pelo nome).
+- Limite conhecido: o dono da sala pode trapacear, porque não há servidor. Serve para jogar entre amigos, não para ranqueada.
+- Teste de tiro em sala: use `ataca(donoPg, pg, id)` de `testes/ajuda.mjs`. Chamar `Rede.acerto` de longe, sem ver o alvo, é recusado.
