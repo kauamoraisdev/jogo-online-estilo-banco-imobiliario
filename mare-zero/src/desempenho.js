@@ -89,7 +89,7 @@ export const Desempenho = {
   },
   refaz() { J.op.perfilMedido = null; J.op.medida = null; salvaOp(); },
   passo(dt) {
-    this.fps += (1 / Math.max(dt, .001) - this.fps) * .05; if (Arma1p.prontos?.size !== nPr) armaNova(); else if (fila.length) J.render.initTexture(fila.pop());
+    this.fps += (1 / Math.max(dt, .001) - this.fps) * .05; if (Arma1p.prontos?.size !== nPr) armaNova(); else if (fila.length) { const t = fila.pop(); if (!t.userData.fora) J.render.initTexture(t); /* a arma pode ter saido da memoria enquanto esperava a vez */ }
     if (J.op.fpsMax !== fpsAnt) perfilNovo();
     if (J.fase === 'jogo' && !J.medindo) { if (tZera > 0) { tZera -= dt; R.zera(); } else { const f = Partida.fase, eu = J.eu, pausa = f === 'compra' || f === 'intervalo' || f === 'contagem' || f === 'fim' || !eu || !eu.vivo, m = R.quadro(dt * 1000, performance.now() / 1000, pausa || J.t - tAcao > 2.5, pausa); if (m) { if (m === 'esc') poeEsc(); else { this.teto = R.teto; poeEsc(); } calor = R.quedas; if (R.externo && !avisou && pausa) { avisou = true; aviso('Limite de ' + Math.round(R.teto) + ' quadros para manter o jogo liso', 3); } } } } else R.zera();
     if (MOSTRA) this.numeros(dt);

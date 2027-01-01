@@ -13,8 +13,11 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Mesmo resultado em 30, 60, 90 e 120 fps (partida com 8 atores e 200 sequências ao acaso) | mz-combate | testado localmente (`testes/combate.mjs`) |
 | Só na horizontal, com aviso para virar | diretor | testado localmente |
 | Sala por código até 10, troca de dono, escolher time, dono remove jogador | diretor | testado localmente com 10 clientes em rede local (`testes/sala-cheia.mjs`), sem desenho 3D; internet de verdade e celulares reais ainda não |
-| Sala protegida: o dono confere tiro, movimento e granada que chegam dos outros (`src/juiz.js`) | diretor | em teste (`testes/qa-ataques.mjs`). Continua sendo uma sala entre amigos: quem é dono da sala manda no jogo e isso não se resolve sem servidor |
-| Quem cai e volta recupera time, abates e dinheiro | diretor | em teste (`testes/qa-volta.mjs`) |
+| Sala protegida: o dono confere tiro, movimento e granada que chegam dos outros (`src/juiz.js`) | diretor | testado localmente (`testes/qa-ataques.mjs`). Continua sendo uma sala entre amigos: quem é dono da sala manda no jogo e isso não se resolve sem servidor |
+| Quem cai e volta recupera time, abates e dinheiro; dono que cai não zera o dinheiro de ninguém | diretor | testado localmente (`testes/qa-volta.mjs`) |
+| Celular que perde a imagem 3D abre de novo e volta para a sala | diretor | testado localmente (`testes/volta-imagem.mjs`); falta iPhone real |
+| Amigos veem a aparência da arma um do outro | diretor | testado localmente (`testes/aparencias.mjs`) |
+| Encontro pela internet (servidores públicos gratuitos, os mesmos do quiz) | diretor | implementado sem teste daqui: as portas são bloqueadas neste ambiente |
 | Regras do 5v5 Intervenção (compra, ativar, interromper, troca de lado, pares extras) | diretor | testado localmente: regras (`testes/rodada.mjs`), no jogo com bots e em sala com 2 clientes no Terminal Bruma (`testes/intervencao.mjs`) |
 | Terminal Bruma, arte e luz assada finais | mz-mapa | testado localmente (`testes/bots-nav.mjs` 10 de 10, fotos em Alto e Econômico): 15,5 MB, 196 mil triângulos; até A 42,6 m ataque x 26,9 m defesa, até B 36,0 x 29,2 m (medido pelo mz-mapa); fps em aparelho não medido |
 | Toque com vários dedos, câmera, sensibilidades, pulo e tiro com memória | mz-controles | testado localmente (`testes/controles.mjs`, `testes/controles-regras.mjs`) |
@@ -35,21 +38,22 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | 6 operadores, animação de corpo inteiro, arma em terceira pessoa | mz-arte-corpo | testado localmente por fotos |
 | Clarão, fumaça, explosão, marcas por material, vidro que quebra | mz-efeitos | testado localmente por fotos |
 | 238 sons em 25 pacotes, tiros por sala, passos por piso, som do lugar | mz-som | medido em arquivo (volume e sincronia, média 3,8 ms); não ouvido em alto-falante de celular |
-| Céu, sol, sombras e acabamento de imagem | mz-arte-luz | em andamento: seis câmeras de revisão e comparação Econômico x Alto |
+| Céu, sol, sombras e acabamento de imagem | mz-arte-luz | testado localmente (`testes/luz.mjs`): seis câmeras, Econômico x Alto e contraste do inimigo em `Relatorios/luz.md` |
 | Soldado e arma escolhida na tela inicial | diretor | testado localmente em 6 tamanhos |
 | Estande de treino mobiliado com placas de 10, 20 e 30 m | diretor | testado localmente (`testes/treino.mjs`); bala atravessa a mobília copiada, só no visual |
-| Tela de abertura com foto do jogo e dicas | diretor | em teste |
+| Tela de abertura com foto do jogo e dicas | diretor | testado localmente em 4 tamanhos |
 
 ## Abrir e instalar
 | Recurso | Dono | Estado |
 |---|---|---|
 | Ícone, tela cheia e abrir sem internet depois da primeira vez | mz-desempenho | testado localmente (`testes/sw.mjs`); instalar no iPhone e no Android só em aparelho |
-| Download completo: 34,4 MB | mz-desempenho | medido |
+| Internet ruim: tenta 4 vezes, avisa e oferece "Tentar de novo" | diretor | testado localmente (`testes/internet-ruim.mjs`) |
+| Até o menu 28,0 MB; tudo guardado 34,7 MB; na segunda vez, zero | mz-desempenho | medido (`Relatorios/desempenho.md`) |
 | Perfil escolhido sozinho na primeira vez e resolução que se ajusta | mz-desempenho | testado localmente (`testes/desempenho.mjs`); os limites são hipótese até medir em celular |
 | Caminhos dos bots prontos em arquivo (797 ms para 16 ms) | diretor | testado localmente (`ferramentas/nav.mjs --confere`) |
 
 ## Agora
-Em andamento: mz-arte-luz (acabamento), mz-desempenho (medição 5v5 e memória), mz-qa (revisão independente).
+Em andamento: mz-qa (passada final da revisão independente).
 
 ## Próximo passo
 Corrigir o que a revisão achar, montar o pacote final e pedir autorização para colocar no link. Depois disso: M3 contas, M4 amigos e voz, M5 servidor online, M6 ranqueada. Esses quatro dependem de um servidor e de contas que ainda não existem.

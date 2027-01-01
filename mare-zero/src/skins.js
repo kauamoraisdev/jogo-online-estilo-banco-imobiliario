@@ -5,7 +5,7 @@
        Volta na hora: se o arquivo ainda nao chegou, comeca com uma forma simples e troca sozinho. Pega a luz das sondas do mapa sozinho quando e desenhado.
    . vitrine(arma, skin) -> Promise<Object3D>: modelo inteiro de primeira pessoa para o arsenal do menu (tambem Arma1p.vitrine e Arma1p.vitrineFim). Metros, cano -Z, cima +Y, sem maos.
        Usa a primeira DirectionalLight e as PointLights da cena em que estiver; o ambiente e proprio (luz de estudio), .userData.estudio({amb: 6 x [r,g,b], sol}) muda. .userData.solta() quando sair da tela.
-   . pegaArma(arma, skin) -> Promise<{geo, tex, pinos, piv}> · materialArma(dados, skin, primeira) · solta(arma, skin): uso de arma1p.js.
+   . pegaArma(arma, skin) -> Promise<{geo, tex, pinos, piv}> · materialArma(dados, skin, primeira) · solta(dados): devolve (conta quantos usam). Uso de arma1p.js.
    . Sonda.em(p, alvo) -> luz do lugar: alvo.amb = Float32Array 18 (6 direcoes +x -x +y -y +z -z x RGB linear, irradiancia/pi), alvo.sol 0..1 (dados/mapa/sondas.json, mistura das 8 vizinhas).
    . skinDe(ator, arma) = id do item equipado que pode mesmo ser usado, ou '' (eu: J.op.skins; outros: a.skins).
    Skin so troca material e desenho: medidas, mira, pinos e tempos sao sempre os da arma basica.
@@ -231,10 +231,13 @@ const escUv = (g, k) => { const u = g.attributes.uv; if (k && u) { for (let i = 
 export function geoDe(o) { o.updateWorldMatrix(true, false); const g = o.geometry, p = g.attributes.position, n = p.count, f = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
 export const vet = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, new THREE.Vector3(v[0], v[2], -v[1])])); // Blender -> three
 const extras = (r, o) => Object.assign({}, r.scene.userData, o.parent?.userData, o.userData, o.geometry.userData);
+/* o arsenal guarda as 3 ultimas armas vistas, para voltar sem piscar */
+const vistas = []; const guardaVista = d => { vistas.push(d); if (vistas.length > 3) solta(vistas.shift()); };
 export function pegaArma(arma, skin = '') {
-  const n = arqDe(arma, skin); if (!cache.has(n)) cache.set(n, gltf(D + n + '.glb').then(r => { let o = null; r.scene.traverse(x => { if (x.isMesh && !o) o = x; }); const x = extras(r, o), m = o.material, d = { nome: n, geo: escUv(geoDe(o), x.uvk), tex: { nor: m.normalMap, masc: m.aoMap }, pinos: vet(x.pinos), piv: vet(x.piv), info: x.info || {}, mats: x.mats || {} }; for (const t of [d.tex.nor, d.tex.masc]) if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = leve() ? 1 : 4; } m.dispose(); return d; }).catch(e => { cache.delete(n); throw e; })); return cache.get(n);
+  const n = arqDe(arma, skin); let e = cache.get(n); if (!e) { cache.set(n, e = { uso: 0, p: null }); e.p = gltf(D + n + '.glb').then(r => { let o = null; r.scene.traverse(x => { if (x.isMesh && !o) o = x; }); const x = extras(r, o), m = o.material, d = { nome: n, geo: escUv(geoDe(o), x.uvk), tex: { nor: m.normalMap, masc: m.aoMap }, pinos: vet(x.pinos), piv: vet(x.piv), info: x.info || {}, mats: x.mats || {} }; for (const t of [d.tex.nor, d.tex.masc]) if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = leve() ? 1 : 4; } m.dispose(); d.e = e; return d; }).catch(x => { cache.delete(n); throw x; }); } e.uso++; return e.p;
 }
-export function solta(arma, skin = '') { const n = arqDe(arma, skin), p = cache.get(n); if (!p) return; cache.delete(n); p.then(d => { d.geo.dispose(); d.tex.nor?.dispose(); d.tex.masc?.dispose(); }).catch(() => {}); }
+/* cada pegaArma conta um uso; solta(dados) devolve. So sai da memoria quando ninguem mais usa: a arma comum e a com aparencia dividem o mesmo arquivo */
+export function solta(d) { const e = d?.e; if (!e || --e.uso > 0) return; if (cache.get(d.nome) === e) cache.delete(d.nome); d.geo.dispose(); for (const t of [d.tex.nor, d.tex.masc]) if (t) { t.userData.fora = true; t.dispose(); } }
 /* ===== terceira pessoa ===== */
 let mundo = null, geoCaixa = null; const matsM = new Map(), tmpS = Sonda.novo(), tmpV = new THREE.Vector3(), tmpM = new THREE.Matrix4(), tmpE = new THREE.Euler();
 export const pegaMundo = () => mundo || (mundo = gltf(D + 'mundo.glb').then(r => { const o = {}; r.scene.traverse(x => { if (x.isMesh) { const u = extras(r, x); o[u.arma || x.name] = { geo: geoDe(x), pinos: vet(u.pinos), piv: vet(u.piv) }; } }); return o; }).catch(() => null));
@@ -252,6 +255,6 @@ export function modeloMundo(arma, skin = '') {
 export async function vitrine(arma, skin) {
   skin ||= ''; const d = await pegaArma(arma, skin), mat = await materialArma(d, skin, false), g = new THREE.Group(), m = new THREE.Mesh(d.geo, mat), u = g.userData, amb = Array.from({ length: 6 }, () => new THREE.Color()); g.add(m); mat.uniforms.uAmb = { value: amb }; mat.uniforms.uSolV = { value: new THREE.Vector3(1, 1, 1) }; mat.uniforms.uVM = { value: new THREE.Matrix3() }; u.mat = mat; u.pinos = d.pinos; u.piv = d.piv; u.arma = arma; u.skin = skin;
   u.estudio = ({ amb: a, sol = 1 } = {}) => { const q = a || [[.5, .55, .6], [.35, .36, .38], [1.1, 1.12, 1.15], [.1, .1, .11], [.55, .55, .56], [.4, .42, .46]]; q.forEach((v, i) => amb[i].setRGB(...v)); mat.uniforms.uSolV.value.setScalar(sol); }; u.estudio();
-  m.onBeforeRender = (r, s, cam) => mat.uniforms.uVM.value.setFromMatrix4(cam.matrixWorld); u.solta = () => { g.removeFromParent(); mat.dispose(); }; if (d.piv.bala) mat.uniforms.uPeca.value[PECA.indexOf('bala')].makeScale(0, 0, 0); return g;
+  m.onBeforeRender = (r, s, cam) => mat.uniforms.uVM.value.setFromMatrix4(cam.matrixWorld); u.solta = () => { u.solta = () => {}; g.removeFromParent(); mat.dispose(); guardaVista(d); }; if (d.piv.bala) mat.uniforms.uPeca.value[PECA.indexOf('bala')].makeScale(0, 0, 0); return g;
 }
 export const pronto = () => Promise.all([Sonda.carrega(), pegaDet(), pegaMundo()]);

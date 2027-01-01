@@ -14,7 +14,7 @@ Medido em 1/1/2027 por mz-desempenho, no Chromium, numa máquina de 4 núcleos *
 | Baixado na 2ª vez, com o jogo guardado | 0 | 0 | 0 |
 | Memória da placa de vídeo, tela de 844x390 com 3 pontos por pixel, ASTC | 79,7 MB | 115,5 MB | 145,6 MB |
 | Som aberto no menu | 27,3 MB | 27,3 MB | 27,3 MB |
-| Objetos de JavaScript, no menu / após 4 rodadas | 11,0 / 14,9 MB | 11,4 / 15,7 MB | 11,4 / 15,6 MB |
+| Objetos de JavaScript, no menu / após 4 rodadas | 11,0 / 14,8 MB | 11,4 / 15,4 MB | 11,4 / 16,2 MB |
 | Chamadas de desenho por quadro, mediana / máximo | 87 / 105 | 95 / 99 | 100 / 105 |
 | Triângulos por quadro, mediana / máximo (mil) | 284 / 316 | 305 / 316 | 307 / 316 |
 | Trocas de programa por quadro, mediana / máximo | 27 / 32 | 29 / 36 | 31 / 36 |
@@ -32,7 +32,7 @@ Os 28,0 MB já contam a compressão do servidor nos textos (calculada com gzip).
 | Som aberto no menu | 55,9 MB | 27,3 MB |
 | Programas que nasciam durante a partida (Alto, com acabamentos) | 4 | 0 |
 | Montar o mapa de navegação | 700 a 800 ms | 21 a 33 ms (lido de arquivo) |
-| Objetos na cena, do fim da 1ª ao da 4ª rodada (Alto) | 137 para 175 | 135 para 149 |
+| Objetos na cena, do fim da 1ª ao da 4ª rodada (Equilibrado) | 127 para 175 | 123 para 159 |
 | Limite de quadros do perfil | nenhum: tela de 120 Hz rodava solta | respeita o perfil e a taxa da tela |
 
 **O custo:** a abertura ganhou um ensaio geral, que desenha tudo uma vez atrás da tela de carga. Aqui, com desenho por software, ele leva de 4 a 7,5 s e a abertura passou de cerca de 6 para 7,5 a 9 s. Em celular o tempo ainda não foi medido.
@@ -72,9 +72,9 @@ Placa de vídeo com 3 pontos por pixel, no menu e já com tudo da partida carreg
 | Equilibrado | 89,2 | 13,6 | 12,7 | 115,5 MB |
 | Alto | 104,6 | 28,3 | 12,7 | 145,6 MB |
 
-- **Som na partida:** 44 a 47 MB, conforme as armas em uso. É conta: o teste mediu 62,3 a 64,8 MB com o tema do menu ainda aberto, e no jogo ele (18,1 MB) sai 1,6 s depois de a partida começar.
+- **Som na partida:** 44 a 49 MB, conforme as armas em uso. É conta: o teste mediu 62,3 a 66,9 MB com o tema do menu ainda aberto, e no jogo ele (18,1 MB) sai 1,6 s depois de a partida começar.
 - **Safari:** a Apple não publica o limite. Somando placa, som, objetos e malhas, o Alto fica perto de 220 MB na partida, sem contar o próprio navegador. Só um iPhone mostra se cabe.
-- **Sem compressão:** se um aparelho não aceitar nenhum formato, o jogo deveria ficar no Econômico. Isso ainda não existe.
+- **Sem compressão:** se um aparelho não aceitar nenhum formato, o Automático fica no Econômico (`src/render.js`).
 
 ## Partida 5v5 só com robôs
 
@@ -103,7 +103,7 @@ Som, rede, câmera, luz, mapa e tiros ficam em 0,04 ms ou menos em 99% dos quadr
 - **Primeira abertura, no Automático:** desenha por até 0,45 s uma cena com 6 soldados e escolhe Econômico, Equilibrado ou Alto. Os limites (6,5 e 11,5 ms) são **hipóteses**.
 - **Durante a partida:** a nitidez do cenário anda de 5 em 5 pontos, nunca abaixo do piso do perfil. Espera um momento calmo. Se subir e piorar, demora o triplo para tentar de novo.
 - **Se não bastar:** usa um limite de quadros menor que combine com a tela e avisa na pausa. Se a partida inteira foi ruim, a próxima começa um perfil abaixo (só no Automático).
-- **Vantagem entre perfis:** esse ajuste só mexe em nitidez e limite de quadros, nunca em alcance, fumaça ou inimigos. A comparação lado a lado de Econômico e Alto (Teste E do documento) não foi feita.
+- **Vantagem entre perfis:** esse ajuste só mexe em nitidez e limite de quadros, nunca em alcance, fumaça ou inimigos. A comparação lado a lado de Econômico e Alto (Teste E do documento) está em `luz.md`.
 - **Endereços de teste:** `?fps` mostra os números, `?mede` obriga a medir o perfil.
 
 ## Testes
@@ -111,9 +111,13 @@ Som, rede, câmera, luz, mapa e tiros ficam em 0,04 ms ou menos em 99% dos quadr
 | Teste | O que prova | Resultado |
 |---|---|---|
 | `testes/desempenho.mjs` | regulador com celulares de mentira: não oscila, respeita o piso, não troca no tiroteio | 15 de 15 |
-| `testes/desempenho-jogo.mjs` | 4 rodadas de 5v5: nenhum programa novo, memória estável, som abre e fecha | RESULTADO_DJ |
+| `testes/desempenho-jogo.mjs` | 4 rodadas de 5v5: nenhum programa novo, memória estável, som abre e fecha | 14 de 14 nos três perfis |
 | `testes/sw.mjs` | abre e joga sem internet, versão nova entra inteira, jogos vizinhos intactos | 14 de 14 |
 | `testes/som.mjs`, `testes/som-partida.mjs` | som igual depois da economia de memória | tudo certo |
+
+No teste de 4 rodadas os objetos de JavaScript ainda crescem 0,5 a 1,5 MB (limite do teste: 2 MB). Não achei a causa, e partidas inteiras em sequência não foram medidas.
+
+A limpeza de armas velhas dos soldados reduz a cena, mas em 4 rodadas a diferença é pequena (no máximo 4 armas por soldado antes, 3 depois) e o teste passa com ou sem ela.
 
 Todos pedem `node testes/srv.mjs 8320` e `PORTA=8320`, menos `desempenho.mjs` e `sw.mjs`.
 

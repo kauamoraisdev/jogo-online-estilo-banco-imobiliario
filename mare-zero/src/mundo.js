@@ -37,14 +37,16 @@ export const Mundo = {
   solEm(p) { ray.origin.copy(p).addScaledVector(this.sol, .05); ray.direction.copy(this.sol); return this.bvh.raycastFirst(ray, THREE.DoubleSide, 0, 120) ? 0 : 1; },
   /* anda a capsula do ator (pos = pes). Atualiza a.pos, a.vel, a.chao, a.piso */
   anda(a, dt) {
-    const n = Math.min(6, Math.max(1, Math.ceil(a.vel.length() * dt / .12))), h = dt / n, alt = a.agachado ? FIS.altAg : FIS.alt, r = FIS.raio; let chao = false;
+    const n = Math.min(6, Math.max(1, Math.ceil(a.vel.length() * dt / .12))), h = dt / n, alt = a.agachado ? FIS.altAg : FIS.alt, r = FIS.raio, pe = a.chao || a.tAr < .12; let chao = false;
     for (let k = 0; k < n; k++) {
       a.vel.y -= FIS.grav * h; a.pos.addScaledVector(a.vel, h); seg.start.set(a.pos.x, a.pos.y + r, a.pos.z); seg.end.set(a.pos.x, a.pos.y + alt - r, a.pos.z); cx.makeEmpty().expandByPoint(seg.start).expandByPoint(seg.end); cx.min.addScalar(-r); cx.max.addScalar(r); const y0 = seg.start.y, x0 = seg.start.x, z0 = seg.start.z;
       this.bvh.shapecast({ intersectsBounds: b => b.intersectsBox(cx), intersectsTriangle: t => { const d = t.closestPointToSegment(seg, tp, cp); if (d < r) { tv.subVectors(cp, tp); const l = tv.length(); if (l > 1e-6) { tv.multiplyScalar((r - d) / l); seg.start.add(tv); seg.end.add(tv); } } } });
-      const dx = seg.start.x - x0, dy = seg.start.y - y0, dz = seg.start.z - z0, l = Math.hypot(dx, dy, dz); if (l > 1e-5) { a.pos.x += dx; a.pos.y += dy; a.pos.z += dz; const c = dy > Math.abs(h * a.vel.y * .25) && dy / l > .55; if (c) { chao = true; a.queda = -a.vel.y; a.vel.y = 0; } else { tv.set(dx / l, dy / l, dz / l); const e = a.vel.dot(tv); if (e < 0) a.vel.addScaledVector(tv, -e); } }
+      const dx = seg.start.x - x0, dy = seg.start.y - y0, dz = seg.start.z - z0, l = Math.hypot(dx, dy, dz); if (l > 1e-5) { a.pos.x += dx; a.pos.y += dy; a.pos.z += dz; const c = dy > Math.abs(h * a.vel.y * .25) && dy / l > .55; if (c) { chao = true; a.queda = -a.vel.y; a.vel.y = 0; } else { const q = Math.hypot(dx, dz), hs = pe && q > 1e-5 && a.vel.y < .5 && a.vel.x * dx + a.vel.z * dz < -.3 * q ? this.topo(a.pos, -dx / q, -dz / q, r) : 0; if (hs) { a.pos.y += Math.min(hs, 3 * h); a.vel.y = 0; chao = true; continue; } tv.set(dx / l, dy / l, dz / l); const e = a.vel.dot(tv); if (e < 0) a.vel.addScaledVector(tv, -e); } }
     }
     a.chao = chao; if (a.pos.y < -20) a.caiu = true;
   },
+  /* encostou num degrau baixo e plano (ate 0,28 m, o que o corpo ja subia correndo)? Devolve quanto falta subir. Sem isto, quem saia parado e colado nele nao subia */
+  topo(p, x, z, r) { const m = f => p.y + .34 - this.toca(tq.set(p.x + x * f, p.y + .34, p.z + z * f), BAIXO, .36), a = m(r + .04); if (!(a - p.y > .02 && a - p.y <= .28)) return 0; return Math.abs(m(r + .14) - a) < .05 ? a - p.y : 0; },
   piso(p) { const r = this.raio(tq.set(p.x, p.y + .4, p.z), BAIXO, 1.2); return r ? r.mat : 'concreto'; },
   nasceEm: null, // treino.js troca os lugares: (time) => [x,y,z,yaw] ou null
   spawn(time, atores) { // o ponto do time mais longe dos inimigos; sem times, qualquer lugar espalhado do mapa que ninguem esteja vendo
