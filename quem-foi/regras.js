@@ -84,7 +84,7 @@
     }
   };
   /* devolve texto de erro ou nada */
-  const age = (S, id, a, agora) => { const i = S.js.findIndex(p => p.id === id); if (i < 0 || !Object.prototype.hasOwnProperty.call(A, a?.t)) return 'Agora não dá'; if (a.fs !== undefined && a.fs !== S.fs) return ''; if (quem(S) !== i) return a.t === 'mostra' ? 'Não é sua vez de mostrar' : 'Não é a sua vez'; const r = A[a.t](S, i, a, agora) || undefined; if (!r) { S.js[i].sono = false; if (S.vez === i) S.auto = false; } return r; };
+  const age = (S, id, a, agora) => { const i = S.js.findIndex(p => p.id === id); if (i >= 0 && a?.t === 'voltei') { /* quem dormiu tocou na tela: volta a mandar e o prazo recomeca */ const p = S.js[i], au = S.auto && S.vez === i; if (p.sono || au) { p.sono = false; if (au) S.auto = false; if (quem(S) === i) S.livre = Math.max(S.livre, agora); } return; } if (i < 0 || !Object.prototype.hasOwnProperty.call(A, a?.t)) return 'Agora não dá'; if (a.fs !== undefined && a.fs !== S.fs) return ''; if (quem(S) !== i) return a.t === 'mostra' ? 'Não é sua vez de mostrar' : 'Não é a sua vez'; const r = A[a.t](S, i, a, agora) || undefined; if (!r) { S.js[i].sono = false; if (S.vez === i) S.auto = false; } return r; };
   /* quanto a pessoa tem para jogar. Estourou uma vez: a maquina termina aquela vez (S.auto), e dali em diante ela tem pouco tempo (sono) ate tocar em algo de novo */
   const prazo = S => { const p = S.js[quem(S)]; if (!S.op.tempo || !p) return 0; if (S.fase === 'responde') return Math.min(p.sono ? 15 : 40, S.op.tempo); if (S.fase === 'depois') return Math.min(40, S.op.tempo); return p.sono ? 20 : S.op.tempo; };
   /* o relogio: abre a partida, faz as maquinas jogarem e joga por quem dormiu. auto(p) = a maquina joga por essa pessoa agora? */

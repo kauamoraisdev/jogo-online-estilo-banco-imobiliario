@@ -293,7 +293,7 @@ def brilho(p,f=.32):
 if __name__=='__main__':
     a=sys.argv; sai=a[1]; quais=list(range(11)) if a[2]=='todas' else [int(x) for x in a[2].split(',')]; alt=int(a[3]) if len(a)>3 else 960; am=int(a[4]) if len(a)>4 else 160
     TRATA.update({'ArmChair_01':dict(ganho=.8,tinta='8a5a3a'),'dining_chair_02':dict(ganho=1.3),'shrub_02':dict(ganho=.5,tinta='8fc0c0'),'pachira_aquatica_01':dict(ganho=1.1),'wine_barrel_01':dict(ganho=1.55)})
-    EXP={0:.5,1:.6,2:.7,3:.5,4:.75,5:.65,6:.6,7:.5,8:.55,9:.4,10:.7}
+    EXP={0:.5,1:.6,2:.7,3:.5,4:.75,5:.65,6:.6,7:.5,8:.55,9:.4,10:.58}
     for k in quais:
         TRATA['ArmChair_01']=dict(ganho=1.0 if k==8 else .8,tinta={4:'3f8a5a',5:'8a3a28',8:'b0442e'}.get(k,'8a5a3a'))
         nova(); grupo('sala'); mundo('5f78a8',.05); CENAS[k]()

@@ -190,6 +190,8 @@
   /* barra de tempo da jogada, so para quem tem que jogar */
   const relogio = () => { const t = document.querySelector('#acao .tempo'); if (!t) return; const lim = V && !V.auto ? V.prazo : 0, on = lim && !ocupado() && minha(), r = on ? Math.max(0, 1 - (Date.now() - tFase) / (lim * 1000)) : 0; t.style.transform = `scaleX(${r})`; t.classList.toggle('pouco', r < .25); if (on && r * lim < 6 && r > 0 && Math.ceil(r * lim) !== bip) { bip = Math.ceil(r * lim); SOM('relogio'); } };
   setInterval(() => { if (tela === 'jogo' && V) relogio(); }, 250);
+  /* qualquer toque de quem estava parado devolve o controle */
+  let acordou = 0; addEventListener('pointerdown', () => { if (tela !== 'jogo' || !V || V.eu < 0 || Date.now() - acordou < 1200 || !(V.js[V.eu].sono || (V.auto && V.vez === V.eu))) return; acordou = tFase = Date.now(); faz({ t: 'voltei' }); }, true);
 
   /* ---- bloco de anotacoes: o que esta pessoa viu entra sozinho; o resto e dela ---- */
   const sabe = k => { const t = {}; if (V.mao.includes(k)) V.js.forEach((p, i) => t[i] = i === V.eu ? 'tem' : 'nao'); else { if (V.eu >= 0) t[V.eu] = 'nao'; for (const [q, b, o, s, nao] of V.hist.concat(V.pal ? [[V.pal.q, V.pal.b, V.pal.o, V.pal.s, V.pal.nao]] : [])) if ([b, 8 + o, 16 + s].includes(k)) for (const i of nao) t[i] = 'nao'; for (const [c, de] of V.vistas) if (c === k) V.js.forEach((p, i) => t[i] = i === de ? 'tem' : 'nao'); } return t; };
