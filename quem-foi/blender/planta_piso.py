@@ -108,7 +108,13 @@ def chao():
     poe('h',*enche('plank_flooring_04',3.4,ganho=1.6,tinta=(1.05,.95,.9)))
     poe('i',*enche('diagonal_parquet',3.0,ganho=1.1,tinta=(1,.95,.88)))
     poe('j',*enche('wood_floor',3.0,ganho=1.45,tinta=(1.05,1,.95)))
-    d,r=enche('garage_floor',5,ganho=1.25,sat=.25,tinta=(.95,1,1.06)); poe('k',d,r)
+    d,r=enche('garage_floor',5,ganho=1.25,sat=.25,tinta=(.95,1,1.06))
+    gx,gy=cx-7.5,cy-22.5; of=np.clip((ruido(Hh,W,110,21)-.5)*2.2,-1,1)
+    for ox,oy,ra in((4.62,3.9,.55),(4.5,5.1,.42),(1.9,4.6,.30)):
+        m=np.clip(1.25-np.hypot(gx-ox,(gy-oy)*1.3)/ra-of*.7,0,1)[...,None]*.55; d=d*(1-m)+np.array([.10,.10,.11])*m; r=r*(1-m[...,0]*.8)
+    jg=(np.minimum(np.abs((gx%3)-0),np.abs(3-(gx%3)))<.012)|(np.minimum(np.abs(gy%3),np.abs(3-gy%3))<.012); d=d.copy(); d[jg]*=.55
+    fa=(np.abs(gx-.95)<.05)&(gy>.9)&(gy<5.7)&(False); 
+    poe('k',d.astype(np.float32),r.astype(np.float32))
     # cozinha: ladrilho quadriculado
     q=.5; ix,iy=np.floor((cx+.5)/q),np.floor((cy+.5)/q); fx,fy=((cx+.5)/q)%1,((cy+.5)/q)%1; par=((ix+iy)%2)[...,None]
     nz=ruido(Hh,W,60,4)[...,None]; var=(np.sin(ix*12.9898+iy*78.233)*43758.5453%1)[...,None]
@@ -147,6 +153,7 @@ def chao():
     # inicio de cada pessoa: medalhao de esmalte na cor dela
     cores=['2f6fde','2aa35a','ee7d1c','8a4bd6','17b5b8','d7322f','f2c21b','f0609e']
     for i,(c,l) in enumerate(M['inicio']):
+        if 0<l<L-1: l-=.08
         q=np.hypot(cx-c,cy-l); k=np.array(H(cores[i]))/255.
         for r0,co in((.33,ouro),(.30,k**1.6*1.0),(.17,ouro),(.145,creme)): m=q<r0; alb[m]=np.clip(co*mar,0,1)[m].astype(np.float32)
         rug[q<.33]=.15; alt[q<.33]=.65

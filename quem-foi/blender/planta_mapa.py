@@ -66,6 +66,14 @@ def paredes():
                     if not porta: ch=(a,b,alt(a,b,hz,f,u))
                 if run and ch!=run[1]: trecho(run[0]-.5,u-.5,f+.5,hz,*run[1],True,True); run=None
                 if ch and not run: run=(u,ch)
+    tem=lambda c,l,hz:(lambda a,b:a!=b and {a,b}!={'.','+'})(g(c,l),g(c,l+1) if hz else g(c+1,l))
+    for l in range(-1,L):
+        for c in range(-1,C):
+            viz=[(c,l,True),(c+1,l,True),(c,l,False),(c,l+1,False)]; ok=[(v,tem(*v)) for v in viz]; n=[v for v,q in ok if q]
+            if not n or (len(n)==2 and n[0][2]==n[1][2]): continue
+            ars={g(c+i,l+j) for i in(0,1) for j in(0,1)}; fora='#' in ars; x,y=c+.5,l+.5
+            if 'd' in ars and fora and ars<={'d','#'}: caixa(x-.07,y-.07,x+.07,y+.07,0,1.27 if l<0 or c<1 and l<5 or c==5 and l<1 else .97,caix,.012); continue
+            hh=(HN if l<0 and any(v[2] for v in n) else HI)+.012; m=.122 if fora else .092; caixa(x-m,y-m,x+m,y+m,0,hh,capf if fora else cap,.016)
     # portas: batentes, soleira dourada e folha aberta
     folha=tex('folha_p','wooden_panels',1.0,ganho=1.25,rug=.35,coat=.3)
     vistos=set()
@@ -119,10 +127,12 @@ def hall():
     ponto(c,l+.2,2.6,70,'ffd9a0',.35)
 def alcapao(c,l):
     """passagem secreta: alcapao aberto, degraus de pedra e luz fria la de dentro; igual nos quatro comodos"""
-    O=latao(); P=tex('pedra_p','stone_wall',1.0,ganho=1.0,sat=.5,relevo=.4); D=liso('degrau','b9c4bd',.7,varia=.15); F=tex('tabua_a','wood_floor_worn',.9,ganho=1.05,rug=.5); E=ferro()
+    O=latao(); P=tex('pedra_p','stone_wall',1.0,ganho=1.0,sat=.5,relevo=.4); F=tex('tabua_a','wood_floor_worn',.9,ganho=1.05,rug=.5); E=ferro()
     for a in((c-AW-.02,l-AH,c-AW+.01,l+AH),(c+AW-.01,l-AH,c+AW+.02,l+AH),(c-AW,l-AH-.02,c+AW,l-AH+.01),(c-AW,l+AH-.01,c+AW,l+AH+.02)): caixa(*a,-1.1,-.005,P,0)
     caixa(c-AW,l-AH,c+AW,l+AH,-1.15,-1.05,P,0); n=5
-    for i in range(n): w=2*AW/n; caixa(c-AW+i*w,l-AH,c-AW+(i+1)*w+.02,l+AH,-1.1,-.12-i*.155,D,.008)
+    for i in range(n):
+        w=2*AW/n; x1=c-AW+(i+1)*w; z=-.07-i*.135; caixa(c-AW+i*w,l-AH,x1,l+AH,-1.1,z,liso('degrau%d'%i,('c8c2b2','9a9788','6f7471','4b5a5e','33505a')[i],.75,varia=.15),.004)
+        if i<n-1: caixa(x1-.030,l-AH,x1+.006,l+AH,z-.02,z+.008,liso('beira_deg','2a2018',.6),.003); caixa(x1-.046,l-AH,x1-.030,l+AH,z-.01,z+.007,O,.002)
     b=.055
     for a in((c-AW-b,l-AH-b,c-AW,l+AH+b),(c+AW,l-AH-b,c+AW+b,l+AH+b),(c-AW,l-AH-b,c+AW,l-AH),(c-AW,l+AH,c+AW,l+AH+b)): caixa(*a,-.01,.035,O,.010)
     # tampa aberta para o norte
@@ -132,7 +142,7 @@ def alcapao(c,l):
     k=torno(0,0,0,[(.050,-.01),(.062,0),(.050,.01),(.040,0),(.050,-.01)],O,24); k.location=(0,-.06,.40); k.rotation_euler=(math.pi/2,0,0); g.append(k)
     e=bpy.data.objects.new('tampa',None); PL.COL.objects.link(e); e.location=(c,-(l-AH-.02),.03); e.rotation_euler=(-.16,0,0)
     for o in g: o.parent=e
-    q=ponto(c+.22,l+.02,-.42,16,'62f5d2',.05); ponto(c-.12,l,-.02,3.2,'62f5d2',.06); bola(c+.30,l-.26,-.52,.05,liso('luz_fria','8dffe2',.4,emite=12))
+    ponto(c+.34,l+.05,-.46,2.6,'4fe0ff',.04); ponto(c+.10,l,.10,.7,'4fe0ff',.06)
 def tap(nome,c,l,w,h,z=.012,ganho=.9,sat=.85,mist=None): plano(c-w/2,l-h/2,c+w/2,l+h/2,z,figura('tap_'+nome,f'{TX}/tap_{nome}.png',.95,ganho,sat*.9,sheen=.25,mist=mist),esp=.012)
 # ---------------- comodos ----------------
 def cozinha():
@@ -148,12 +158,12 @@ def cozinha():
     poe('tea_set_01',2.0,15.45,.80,partes=[0],alt=.16) if False else None
     poe('wicker_basket_02',-.02,19.15,0,s=1.7,partes=[0]); poe('wicker_basket_01',.62,19.12,0,s=1.3,rot=8)
     for i in range(6): poe('yellow_onion',.50+.10*(i%3),19.06+.11*(i//3),.06,s=1.15,rot=i*50,tomba=(i*20,0))
-    poe('wooden_crate_01',-.02,18.15,0,s=.85,rot=90); poe('wooden_broom',5.28,15.6,0,s=.62,rot=90,tomba=(0,0))
+    poe('wooden_crate_01',-.02,18.15,0,s=.85,rot=90); poe('wooden_stool_01',5.2,15.55,0,s=1.0)
     ponto(2.6,14.6,1.9,42,'ffd6a0',.25); ponto(1.0,17.6,1.9,26,'ffd6a0',.3); ponto(2.2,13.5,.7,5,'ff9a4a',.15); ponto(4.4,18,1.9,20,'ffd6a0',.3)
 def jantar():
     tap('jantar',11.1,16.55,4.5,3.5,mist=('7d3a40',.50)); M=mogno(); mesa(9.72,15.72,12.48,16.98,.78,M,.06,.11,torneado=True)
-    plano(9.66,16.22,12.54,16.50,.793,tex('trilho_m','rough_linen',1,tinta=None,sat=0,ganho=1.35,rug=.9),esp=.008)
-    pr=liso('louca','fbf7ec',.12,coat=1); O=latao()
+    plano(9.66,16.22,12.54,16.50,.793,tex('trilho_m','rough_linen',1,tinta='e0cfae',sat=0,ganho=1.0,rug=.9),esp=.008)
+    pr=liso('louca','e6dfcf',.18,coat=.5); O=latao()
     for x in(10.25,11.1,11.95):
         for y,s in((15.96,1),(16.75,-1)):
             torno(x,y,.785,[(0,0),(.09,0),(.155,.018),(.15,.022),(.09,.008),(0,.008)],pr,36); torno(x,y,.787,[(.140,.018),(.150,.0225),(.155,.018)],O,36); torno(x+.20,y-.04*s-.02,.785,[(0,0),(.035,0),(.006,.01),(.006,.07),(.035,.11),(.032,.16),(.028,.16),(.03,.11),(0,.075)],vidro(),18)
@@ -200,12 +210,12 @@ def estufa():
     for i,y in enumerate((.95,1.45,2.0,2.55,3.1,3.6,4.1)): planta(-.16,y,.55,(1,5,0,3,6,2,1)[i],1.35)
     for i,y in enumerate((1.0,1.45,1.9,2.35,2.8,3.25,3.7,4.15)): (planta(.28,y,.30,(8,2,6,4,5)[i%5],.85) if i%2 else flor(.30,y,.30,('flower_gazania','periwinkle_plant','flower_gazania')[i%3],(1,3,4),1.5))
     for x,y,k in((5.85,1.05,1.0),): 
-        torno(x,y,0,[(0,0),(.26,0),(.36,.34),(.40,.36),(.40,.42),(.33,.42),(.31,.36),(0,.36)],PT,36); poe('pachira_aquatica_01',x,y,.34,partes=[1],alt=1.5,rot=30); poe('pachira_aquatica_01',x+.05,y-.05,.34,partes=[3],alt=1.3,rot=150)
+        torno(x,y,0,[(0,0),(.26,0),(.36,.34),(.40,.36),(.40,.42),(.33,.42),(.31,.36),(0,.36)],PT,36); poe('pachira_aquatica_01',x,y,.34,partes=[7],alt=1.35,rot=30)
     poe('potted_plant_02',6.0,1.80,0,alt=.75,rot=90); poe('watering_can_metal_01',5.35,1.25,0,s=1.1,rot=60)
     fonte(3,2,0,.80); alcapao(*MP['salas'][3]['alcapao'])
     for x,y in((.15,5.25),): pass
     for i,(x,y,k) in enumerate(((6.22,4.05,.8),(6.24,4.55,.7),(6.22,5.1,.8))): planta(x,y,0,(3,2,0)[i],k*1.1)
-    for i,(x,y) in enumerate(((3.72,6.24),(5.15,6.26),(2.30,6.28))): (planta(x,y,0,(5,2,3)[i],.8))
+    for i,(x,y) in enumerate(((3.72,6.24),(5.15,6.26),(2.42,6.33))): (planta(x,y,0,(5,3,6)[i],(.8,.7,.6)[i]))
     flor(.72,6.28,0,'flower_gazania',(0,1,3),1.5); flor(3.95,6.3,0,'periwinkle_plant',(0,2),1.2); poe('planter_box_02',.02,4.95,0,s=.0001) if False else None
     poe('watering_can_metal_01',.05,4.85,0,s=1.5,rot=200); poe('wooden_bucket_01',5.45,.95,0,s=.8) if False else None; poe('trowel_01',.35,5.35,0,s=1.0,rot=30)
     # cordao de luzes
@@ -214,7 +224,7 @@ def estufa():
         for i in range(5): t=i/5; x=a[0]+(b[0]-a[0])*t; y=a[1]+(b[1]-a[1])*t; bola(x,y-.05,a[2]+(b[2]-a[2])*t-.10*math.sin(math.pi*t),.028,liso('gota','ffd890',.4,emite=14))
     ponto(1.6,1.0,1.6,22,'ffe2b0',.15); ponto(4.6,1.0,1.6,22,'ffe2b0',.15); ponto(3,4.4,2.4,48,'e9ffe0',.4); ponto(3,1.6,1.25,8,'9ff0e0',.1)
 def biblioteca():
-    tap('biblio',18.35,4.1,4.7,3.5,mist=('2f6b4c',.35)); estante(14.56,-.43,21.44,-.05,1.55,'S',5,3); estante(21.06,-.02,21.43,4.95,1.25,'O',4,5); estante(14.57,-.02,14.92,2.2,1.05,'L',3,6)
+    tap('biblio',17.72,4.15,3.75,3.2,mist=('2f6b4c',.35)); estante(14.56,-.43,21.44,-.05,1.55,'S',5,3); estante(21.06,-.02,21.43,4.95,1.25,'O',4,5); estante(14.57,-.02,14.92,2.2,1.05,'L',3,6)
     for x in(15.6,17.2,19.4,20.6): pilha(x,-.24,1.60,3,int(x*10))
     poe('marble_bust_01',18.2,-.24,1.58,alt=.42); poe('lion_head',16.4,-.24,1.58,alt=.34); poe('mantel_clock_01',20.0,-.24,1.58,s=1.3)
     for y in(.6,1.9,3.2,4.3): pilha(21.24,y,1.28,2,int(y*17),30)
@@ -281,11 +291,15 @@ def estar():
     poe('fancy_picture_frame_02',9.0,-.34,.55,larg=.42); poe('hanging_picture_frame_03',12.4,-.36,.62,alt=.45); poe('Ottoman_01',9.35,1.95,0,s=.62,rot=90) if False else None
     ponto(10.5,3.6,2.4,58,'ffc283',.35); ponto(9.0,5.8,2.1,26,'ffc283',.3); ponto(12,5.8,2.1,26,'ffc283',.3)
 def suite():
-    tap('suite',18.1,25.75,5.1,4.3,mist=('c98d9d',.55)); cama(18.45,21.76,20.95,24.62); poe('ClassicNightstand_01',18.02,21.95,0,s=.82); abajur(18.02,21.95,.57,.8,w=11,pe=.28,cup='f7d9d6')
+    tap('suite',18.5,25.75,4.55,4.1,mist=('c98d9d',.55)); cama(18.45,21.76,20.95,24.62); poe('ClassicNightstand_01',18.02,21.95,0,s=.82); abajur(18.02,21.95,.57,.8,w=11,pe=.28,cup='f7d9d6')
     poe('ClassicConsole_01',21.08,26.1,0,rot=-90,s=1.05,esc=(1,.85,.80)); o=poe('ornate_mirror_01',21.40,26.1,.80,rot=-90,alt=.80); poe('brass_vase_01',21.12,25.5,.80,alt=.3); poe('brass_vase_03',21.02,26.5,.80,alt=.16); poe('tea_set_01',21.05,26.15,.80,partes=[1],s=.9) if False else None
     poe('WoodenTable_02',20.55,26.1,0,larg=.40) if False else None
     banco_est(16.7,27.72,19.4,28.42,.50,tex('banco_t','velour_velvet',.9,ganho=1.0,rug=.7,sheen=.6)); alcapao(*MP['salas'][9]['alcapao'])
     ponto(17.2,23.4,2.1,34,'ffd0b0',.3); ponto(18.6,26.2,2.3,50,'ffd0b0',.35); ponto(16,26.6,2.0,22,'ffd0b0',.3); ponto(20.7,26.1,1.7,10,'ffd0b0',.1)
+def bomba(c,l):
+    V=liso('bomba_v','b3141c',.22,coat=1); K=liso('bomba_c','f0e6cf',.3,coat=.5); O=latao()
+    torno(c,l,0,[(0,0),(.21,0),(.21,.05),(.165,.07),(.155,.60),(.175,.63),(.175,.80),(.12,.84),(0,.84)],V,40); torno(c,l,.84,[(0,0),(.06,0),(.06,.03),(.11,.06),(.13,.13),(.10,.20),(0,.23)],liso('bomba_g','fff3d6',.3,emite=1.4),32)
+    o=cil(c,l,0,.02,.115,K,n=36,eixo='y',comp=.02); o.location=(c,-(l+.168),.71); tubo([(c+.17,-l,.55),(c+.26,-(l+.02),.35),(c+.24,-(l+.05),.14),(c+.18,-(l+.06),.30),(c+.17,-(l+.03),.45)],.018,preto()); caixa(c-.08,l+.15,c+.08,l+.165,.25,.45,O,.01)
 def garagem():
     am=liso('tinta_am','e8b32a',.6)
     for a in((10.98,24.20,11.04,28.45),(13.20,24.20,13.26,28.45),(10.98,24.20,13.26,24.26)): caixa(*a,0,.004,am,0)
@@ -294,20 +308,17 @@ def garagem():
     poe('metal_toolbox',7.80,24.10,.86,s=.9,rot=90); poe('metal_tool_chest',7.84,24.55,.28,s=.75,rot=90); poe('metal_jerrycan',7.84,25.3,.28,alt=.42,rot=90); poe('small_oil_can_01',7.84,26.55,.86,s=1) if 'small_oil_can_01' in INFO else None
     poe('metal_jerrycan',7.86,25.75,.28,alt=.42,rot=80); poe('handsaw_wood',7.85,25.0,.86,s=.7,rot=10,tomba=(0,90)); poe('pipe_wrench',7.85,25.95,.86,s=.8,tomba=(90,0),rot=60)
     for i in range(3): poe('old_tyre',13.08,22.95,i*.18,larg=.66,tomba=(90,0),rot=i*30)
-    poe('barrel_03',13.10,23.66,0,alt=.80,rot=40); poe('tool_cart',10.5,22.80,0,s=.66); poe('metal_toolbox',10.28,22.80,.60,s=.72,rot=10); poe('vintage_electric_kettle',10.7,22.8,.60,alt=.01) if False else None
-    poe('wooden_ladder_02',13.36,26.2,0,alt=2.2,rot=90,tomba=(90,0)) if False else None
+    poe('barrel_03',13.10,23.66,0,alt=.80,rot=40); poe('tool_cart',10.72,22.80,0,s=.62); poe('metal_toolbox',10.72,22.80,.57,s=.70,rot=10); bomba(10.06,22.80)
     for i,(x,y,t) in enumerate(((13.36,25.0,86),(13.36,27.4,86))): poe('old_tyre',x,y,0,larg=.62,rot=90,tomba=(0,0))
-    poe('bench_vice_01',7.98,26.45,.86,s=.16,rot=90) if 'bench_vice_01' in INFO else None; poe('cross_pein_hammer',7.95,24.85,.86,s=.9,tomba=(90,0),rot=70); poe('metal_jerrycan',7.72,28.22,0,alt=.44,rot=75); poe('tire_pump',7.68,22.72,0,alt=.55,rot=30)
+    poe('cross_pein_hammer',7.95,24.85,.86,s=.9,tomba=(90,0),rot=70); poe('metal_jerrycan',7.72,28.22,0,alt=.44,rot=75); poe('tire_pump',7.68,22.72,0,alt=.55,rot=30)
     pl=caixa(7.545,24.0,7.57,26.7,.90,1.55,tex('painel_f','wood_table_large',1,ganho=.9,rug=.7),.006)
     for i in range(7): y=24.25+i*.37; poe(('pipe_wrench','cross_pein_hammer','handsaw_wood')[i%3],7.60,y,1.02,alt=(.42,.34,.20)[i%3],rot=90,tomba=(0,0))
-    cil(9.6,26.9,.0,.003,.30,liso('oleo','2b2d30',.15),n=40); cil(9.75,26.72,.0,.0032,.14,liso('oleo','2b2d30',.15),n=30)
-    caixa(8.55,23.25,9.45,23.75,0,.02,liso('capacho','3a3f42',.95,varia=.3),.006)
     ponto(9.4,24.4,2.2,62,'ffeccc',.3); ponto(9.4,27.2,2.2,62,'ffeccc',.3); ponto(12.1,26.0,2.6,60,'ffeccc',.35); ponto(12.1,29.0,.8,6,'fff0c8',.2)
 def corredor():
     for c,l,w in((6.5,8.5,20),(6.5,12,26),(6.5,16,26),(6.5,19.8,24),(2.5,20.5,30),(10.5,8,22),(14.5,7,26),(14.5,11,26),(18.5,8,22),(10.5,14,22),(14,17.5,20),(11,21.5,34),(18,21,24),(7,25,20),(14,25,20),(7,2.5,20),(14,2,20),(3,7,22)): ponto(c,l,1.9,w*.8,'ffdcae',.35)
 def jardim():
-    G=tex('grama','grass_ground',3.5,tinta=(.42,.85,.78,1),ganho=1.5,rug=.30,relevo=.6,mundo=True); 
-    PL.plano(-9,-9,C+8,L+8,-.25,G,'grama',esp=0)
+    G=tex('grama','grass_ground',3.5,tinta=(.30,.66,.74,1),ganho=1.35,rug=.28,relevo=.6,mundo=True); 
+    for a in((-9,-9,C+8,-.55),(-9,L-.45,C+8,L+8),(-9,-.55,-.55,L-.45),(C-.45,-.55,C+8,L-.45),(-.55,-.55,.5,.5),(5.5,-.55,6.5,.5),(-.55,5.5,.5,6.5)): PL.plano(*a,-.25 if a[2]-a[0]>1.1 or a[3]-a[1]>1.1 else -.02,G,'grama',esp=0)
     R=random.Random(11); cs={}
     def moita(x,y,a,n=None):
         q=R.choice([('shrub_02',[0]),('shrub_02',[1]),('shrub_02',[2]),('fern_02',[0]),('fern_02',[1]),('celandine_01',[0])]) if n is None else n
@@ -328,13 +339,13 @@ def jardim():
     for x,y in((0,-.3),(6,-.35),(0,6)): [moita(x+R.uniform(-.3,.3),y+R.uniform(-.1,.45),R.uniform(.35,.55)) for _ in range(6)]
     # lampioes do jardim
     for c,l in((5.6,-.95),(15.4,-.95) ): pass
-TRATA.update({'anthurium_botany_01':dict(ganho=1.5),'calathea_orbifolia_01':dict(ganho=1.5),'potted_plant_01':dict(ganho=1.4),'potted_plant_02':dict(ganho=1.4),'flower_gazania':dict(ganho=1.4),'periwinkle_plant':dict(ganho=1.4),'shrub_02':dict(ganho=1.5,tinta='a8e0c8'),'fern_02':dict(ganho=1.35),'celandine_01':dict(ganho=1.3,tinta='b0e0cc'),'sofa_03':dict(ganho=1.3,tinta='c9805a'),'ArmChair_01':dict(ganho=.9,tinta='4f8f86'),'dining_chair_02':dict(ganho=1.5),'pachira_aquatica_01':dict(ganho=1.2),'wine_barrel_01':dict(ganho=1.25)})
+TRATA.update({'anthurium_botany_01':dict(ganho=1.5),'calathea_orbifolia_01':dict(ganho=1.5),'potted_plant_01':dict(ganho=1.4),'potted_plant_02':dict(ganho=1.4),'flower_gazania':dict(ganho=1.4),'periwinkle_plant':dict(ganho=1.4),'shrub_02':dict(ganho=1.15,tinta='8fd8d8'),'fern_02':dict(ganho=1.0),'celandine_01':dict(ganho=.8,tinta='9fdcd8'),'sofa_03':dict(ganho=1.3,tinta='c9805a'),'ArmChair_01':dict(ganho=.9,tinta='4f8f86'),'dining_chair_02':dict(ganho=1.5),'pachira_aquatica_01':dict(ganho=1.2),'wine_barrel_01':dict(ganho=1.25)})
 def monta():
     nova(); grupo('casa'); fundo(); paredes(); hall()
     for f in(cozinha,jantar,adega,estufa,biblioteca,escritorio,musica,jogos,estar,suite,garagem): grupo(f.__name__); f()
     grupo('luzes'); corredor(); jardim()
 def luz():
-    mundo('8fa4c8',.62)
+    mundo('8fa4c8',.55)
     area((-9,6,26),(10.5,-14,0),5200,9,'ffeeda')        # chave: alto, a esquerda
     area((34,-30,20),(10.5,-14,0),900,12,'7fa8ff')       # contraluz fria
 def camera():
@@ -343,7 +354,7 @@ def camera():
     o.location=(cc,-ll-60*math.cos(e),60*math.sin(e)); o.rotation_euler=(math.pi/2-e,0,0)
 if __name__=='__main__':
     a=sys.argv; sai=a[1]; esc=float(a[2]) if len(a)>2 else .25; am=int(a[3]) if len(a)>3 else 24
-    monta(); luz(); camera(); motor(round(I['w']*esc),round(I['h']*esc),am,.03 if am<100 else .012,exp=.72); s=bpy.context.scene; r=s.render
+    monta(); luz(); camera(); motor(round(I['w']*esc),round(I['h']*esc),am,.03 if am<100 else .012,exp=.58); s=bpy.context.scene; r=s.render
     if len(a)>4 and a[4]!='-':
         c0,l0,c1,l1=map(float,a[4].split(',')); r.use_border=True; r.use_crop_to_border=True; px=lambda c:(I['x0']+c*I['dx'])/I['w']; py=lambda l:1-(I['y0']+l*I['dy'])/I['h']
         r.border_min_x,r.border_max_x=px(c0-.5),px(c1+.5); r.border_min_y,r.border_max_y=py(l1+.6),py(l0-.9)

@@ -1,5 +1,5 @@
 /* Um celular que joga sozinho tocando nos botoes de verdade. Tudo passa pela tela, nada direto no motor. */
-import { dorme } from './ajuda.mjs';
+import { dorme, FORA } from './ajuda.mjs';
 const sorte = n => Math.floor(Math.random() * n);
 export const digita = async (pg, id, t) => { await pg.tap('#' + id); await pg.keyboard.press('ControlOrMeta+A'); await pg.keyboard.press('Backspace'); await pg.keyboard.type(t, { delay: 15 }); };
 export const cria = async (pg, nome) => { await digita(pg, 'nome', nome); await pg.tap('#criar'); await pg.waitForSelector('#cod'); return (await pg.textContent('#cod')).trim(); };
@@ -16,7 +16,7 @@ export async function joga(pg, { acusa, duplo } = {}) {
     if (v === 'palpite') { if (!await pg.locator('#dar').count()) await toca('#acao #palpitar'); await daPalpite(pg, toca); return 'palpite'; }
     if (v === 'responde') { if (!await pg.locator('.pega').count()) await toca('#acao #responder'); await dorme(350); await toca('.pega'); return 'mostra'; }
     if (v === 'depois') { await toca('#acao #encerrar'); return 'fim'; }
-  } catch (e) { return 'FALHA ' + v + ' ' + e.message.split('\n').slice(0, 3).join(' ').slice(0, 220); }
+  } catch (e) { if (!globalThis.__foto) { globalThis.__foto = 1; const t = await pg.evaluate(() => [...document.querySelectorAll('#acao button')].map(e => { const r = e.getBoundingClientRect(), m = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e.textContent + ' ' + [r.left, r.top, r.width, r.height].map(Math.round) + ' por cima: ' + (m?.id || m?.className || m?.tagName); })).catch(() => ''); console.log('   PRIMEIRA FALHA', v, e.message.replace(/\u001b\[\d+m/g, '').slice(0, 1800), '\n   botoes', JSON.stringify(t)); await pg.screenshot({ path: FORA + '/falha.png' }).catch(() => {}); } return 'FALHA ' + v + ' ' + e.message.split('\n').slice(0, 3).join(' ').slice(0, 220); }
 }
 const daPalpite = async (pg, toca) => { await pg.waitForSelector('#dar', { timeout: 2500 }); await dorme(350); for (const [a, z] of [[0, 8], [8, 16]]) { const k = a + sorte(z - a); const e = pg.locator(`.grade [data-k="${k}"]`); await e.scrollIntoViewIfNeeded(); await e.tap({ timeout: 2500 }); } await pg.tap('#dar', { timeout: 2500 }); };
 /* fecha a carta mostrada, que espera o toque */

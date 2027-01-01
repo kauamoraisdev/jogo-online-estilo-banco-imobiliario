@@ -1,2 +1,34 @@
 # Créditos
 - Letras: Shrikhand (Jonny Pinhorn) e Archivo (Omnibus-Type), licença SIL OFL 1.1.
+- Som: as três músicas (menu, partida e suspense) e a montagem de todos os efeitos foram feitas para este jogo. As gravações usadas para montá-los são todas CC0 (domínio público) e vêm listadas abaixo.
+- Contrabaixo das músicas: Meatbass, Karoryfer Samples, CC0. https://github.com/sfzinstruments/karoryfer.meatbass
+- Escova, caixa, prato e chimbal: Swirly Drums, Karoryfer Samples, CC0. https://github.com/sfzinstruments/karoryfer.swirly-drums
+- Vibrafone: VCSL, Versilian Studios, CC0. https://github.com/sgossner/VCSL
+- Piano, clarinete, trompete, violoncelos, violas, tímpano e gongo: VSCO 2 Community Edition, Versilian Studios, CC0. https://github.com/sgossner/VSCO-2-CE
+- Cartas, dados e fichas: Casino Audio, Kenney, CC0. https://kenney.nl/assets/casino-audio
+- Portas, livros e rangidos: RPG Audio, Kenney, CC0. https://kenney.nl/assets/rpg-audio
+- Passos e batidas: Impact Sounds, Kenney, CC0. https://kenney.nl/assets/impact-sounds
+- Dados na mesa: 2 dice roll (29 throws), RPG, CC0. https://opengameart.org/content/2-dice-roll-29-throws
+- Ossos dos dados: Bones rattle, congusbongus, CC0. https://opengameart.org/content/bones-rattle
+- Baralho: Playing Card Sounds, BMacZero, CC0. https://opengameart.org/content/playing-card-sounds
+- Papel: Various Paper Sound Effects, Luckius, CC0. https://opengameart.org/content/various-paper-sound-effects
+- Páginas: 10 Book Page Flips, StarNinjas, CC0. https://opengameart.org/content/10-book-page-flips
+- Papel: Sound Effects Pack, OwlishMedia, CC0. https://opengameart.org/content/sound-effects-pack
+- Papel, graveto e madeira: Fantasy Sound Effects (Tinysized SFX), Vehicle, CC0. https://opengameart.org/content/fantasy-sound-effects-tinysized-sfx
+- Passos de bota: Fantasy Weapons and Apparel SFX Library, Vehicle, CC0. https://opengameart.org/content/fantasy-weapons-and-apparel-sfx-library
+- Passos na pedra: Fantozzi's Footsteps (Grass/Sand & Stone), qubodup, CC0. https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+- Lápis: Pencil Sounds, AntumDeluge, CC0. https://opengameart.org/content/pencil-sounds
+- Relógio: Ticking Clock, AntumDeluge, CC0. https://opengameart.org/content/ticking-clock-0
+- Relógio: Ticking clock, bart, CC0. https://opengameart.org/content/ticking-clock
+- Portas: 4 Door Closes, StarNinjas, CC0. https://opengameart.org/content/4-door-closes
+- Fechadura: Door Lock Sounds, Cough-E, CC0. https://opengameart.org/content/door-lock-sounds
+- Dobradiça: Creaky Door Hinge Spooky, autoria na página, CC0. https://opengameart.org/content/creaky-door-hinge-spooky
+- Porta de pedra: Stone Door, bonebrah, CC0. https://opengameart.org/content/stone-door
+- Porta, pedra e assoalho: Various Sound Effects, laleksic, CC0. https://opengameart.org/content/various-sound-effects
+- Madeira: 100 CC0 metal and wood SFX, rubberduck, CC0. https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- Trovão: 100 CC0 SFX #2, rubberduck, CC0. https://opengameart.org/content/100-cc0-sfx-2
+- Trovão: Rain + Long Thunder, WuxiaScrub, CC0. https://opengameart.org/content/rain-long-thunder
+- Chuva na janela: Rain on Window Loop, alxl, CC0. https://opengameart.org/content/rain-on-window-loop
+- Chuva: AMB Rain Loop 1, Kresiek The Furry, CC0. https://opengameart.org/content/amb-rain-loop-1
+- Vento: Storm Arwen 2022, Tsorthan Grove, CC0. https://opengameart.org/content/storm-arwen-2022
+- Móveis, plantas e texturas do casarão (tabuleiro, cartas de cômodo e capa): Poly Haven, vários autores, CC0. https://polyhaven.com (cópia em https://github.com/zuujis-cc0). Piano, harpa, gramofone, mesa de sinuca, cama, carro, estantes, lareira, fogão, tapetes, pisos do corredor e a casa foram modelados e pintados para este jogo.

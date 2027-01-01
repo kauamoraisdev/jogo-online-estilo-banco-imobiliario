@@ -57,14 +57,15 @@
   function baixa(p) {
     return bytes[p] || (bytes[p] = fetch(DIR + p + '.mp3').then(r => { if (!r.ok) throw Error(p + ' ' + r.status); return r.arrayBuffer(); }).catch(e => { delete bytes[p]; throw e; }));
   }
-  function abre(ab) {   // 48 kHz: abre antes do primeiro toque, sem precisar do contexto liberado
-    const o = c || new (W.OfflineAudioContext || W.webkitOfflineAudioContext)(1, 1, 48000);
-    return new Promise((ok, ruim) => { const r = o.decodeAudioData(ab.slice(0), ok, ruim); if (r && r.catch) r.catch(ruim); });
+  const LEVE = /^(casa|ambiente|casarao)$/;   // arquivos de 24 kHz: abertos assim ocupam metade da memoria do celular
+  function abre(ab, p) {   // por fora do contexto do jogo: da para abrir antes do primeiro toque
+    const O = W.OfflineAudioContext || W.webkitOfflineAudioContext, vai = hz => new Promise((ok, ruim) => { const r = (hz === 48000 && c || new O(1, 1, hz)).decodeAudioData(ab.slice(0), ok, ruim); if (r && r.catch) r.catch(ruim); });
+    return LEVE.test(p) ? vai(24000).catch(() => vai(48000)) : vai(48000);
   }
   function carrega(p) {
     if (pac[p]) return pac[p].vai;
     const q = pac[p] = { b: null, m: 0, falhas: 0 };
-    q.vai = baixa(p).then(abre).then(b => {
+    q.vai = baixa(p).then(a => abre(a, p)).then(b => {
       const x = b.getChannelData(0), n = Math.min(x.length, b.sampleRate * .16 | 0); let k = 0;
       for (let i = 1; i < n; i++) if (Math.abs(x[i]) > Math.abs(x[k])) k = i;
       q.m = k / b.sampleRate; q.b = b; return q;

@@ -1,7 +1,7 @@
 """Uso: python3 pessoas.py retrato|passos <k> <escala> <amostras> [saida] [quadros]. Retrato final: escala 2, 200 amostras."""
 import sys, time
 from pessoas_elenco import *
-from pessoas_damas import *
+from pessoas_mais import *
 from pessoas_fundo import fundo_img
 def fundo_retrato(k, c, larg):
     m = bpy.data.materials.new('fundo'); m.use_nodes = True; t = m.node_tree; t.nodes.clear(); a = No(m); uv = a.n('UVMap'); im = a.n('TexImage', {'Vector': uv.outputs[0]}, image=fundo_img(k)); e = a.n('Emission', {'Color': im.outputs[0], 'Strength': 1.}); o_ = a.n('OutputMaterial', {0: e.outputs[0]}); y = .9; w = larg * (2.6 + y) / 2.6 * .5 * 1.06; h = w * 4 / 3; cz = -larg * 4 / 3 * .18 - .035
@@ -49,7 +49,7 @@ def passos(k, spp, sai, quais, lado=320):
     for l, f in quais:
         q = andando(p, j, f / 8) if l < 3 else parada(p, j, math.sin(f / 4 * 2 * math.pi)) if f < 4 else pensa(p, j, f - 4) if f < 6 else aponta(p, j, f - 6); G = q.faz(); ang = (0, 90, 180, 0)[l] + j.get('vira', 0) * (l in (0, 3)); M = np.eye(4); M[:3, :3] = rot((0, 0, 1), math.radians(ang)); q.G = np.einsum('ij,bjk->bik', M, G); [pc.posa(q.G) for pc in p.pecas]; bpy.context.view_layer.update(); grava(f'{sai}/p{k}_{l}{f}.png')
     print('total', round(time.time() - t, 1))
-ELENCO = {0: celeste, 1: ramiro, 2: genaro, 3: ivone, 4: nestor}
+ELENCO = {0: celeste, 1: ramiro, 2: genaro, 3: ivone, 4: nestor, 5: tina, 6: osorio, 7: lola}
 if __name__ == '__main__':
     modo, k = sys.argv[1], int(sys.argv[2]); esc, spp = float(sys.argv[3]), int(sys.argv[4]); sai = sys.argv[5] if len(sys.argv) > 5 else SAI + f'{modo}{k}.png'; os.makedirs(SAI, exist_ok=True)
     if modo == 'retrato': retrato(k, esc, spp, sai)

@@ -38,6 +38,14 @@ def fita_braco(p, m, a, b, folga=.021, lado='LR', grossura=.003):
         A0, A1 = p.J['lowerarm01.' + l][0], p.J['wrist.' + l][0]; d = uni(A1 - A0); ys = []
         for u in np.linspace(a, b, 4): c = A0 + (A1 - A0) * (u - 1); x = uni(np.cross(d, (0, 0, 1))); z = np.cross(d, x); th = np.linspace(0, 2 * math.pi, 40, endpoint=False); V = p.V[:13380]; q = V[(np.abs((V - c) @ d) < .02) & (WBRACO[l][:13380] > .5)]; R = max(np.abs((q - c) @ x).max(), np.abs((q - c) @ z).max()) + folga; k = (q - c); cc = c + x * (k @ x).mean() + z * (k @ z).mean(); R = np.linalg.norm(q - cc - ((q - cc) @ d)[:, None] * d, axis=1).max() + folga; ys.append(cc + R * (np.cos(th)[:, None] * x + np.sin(th)[:, None] * z))
         P, F = grade(A(ys)); solta(p, 'galao', P, F, m, pesos_de(p, P, so=CORPO & (WBRACO[l] > .5)), 1, grossura, 0)
+def galao_manga(p, r, m, a, b, sobe=.003, lado='LR', grossura=.0025):
+    """galao costurado na propria manga da roupa r, entre as alturas a e b (1 cotovelo, 2 pulso)"""
+    th = np.linspace(0, 2 * math.pi, 48, endpoint=False)
+    for l in lado:
+        A0, A1 = p.J['lowerarm01.' + l][0], p.J['wrist.' + l][0]; d = uni(A1 - A0); x = uni(np.cross(d, (0, 0, 1))); z = np.cross(d, x); W = r.W[:, filhos('upperarm01.' + l)].sum(1) > .5; ys = []
+        for u in np.linspace(a, b, 4):
+            c = A0 + (A1 - A0) * (u - 1); q = r.P[W & (np.abs((r.P - c) @ d) < .022)]; k = q - c; c = c + x * ((k @ x).max() + (k @ x).min()) / 2 + z * ((k @ z).max() + (k @ z).min()) / 2; k = q - c; g = np.arctan2(k @ z, k @ x); R = np.hypot(k @ x, k @ z); o = np.argsort(g); R = np.interp(th, g[o], R[o], period=2 * math.pi); ft = np.fft.rfft(R); ft[6:] = 0; R = np.fft.irfft(ft, 48) + sobe; ys.append(c + R[:, None] * (np.cos(th)[:, None] * x + np.sin(th)[:, None] * z))
+        P, F = grade(A(ys)); prega(r, malha('galao', P, F, m, 1, grossura, True, 1), P)
 def luvas(p, m, ate=1.62, folga=.0035, sub=2):
     """luva tirada da mao, ate a altura 'ate' do antebraco"""
     for l in 'LR': r = molde(p, 'luva', CORPO & (WBRACO[l] > .5) & (pelo_braco(p, l) > ate), folga, 'corpo', 1); r.veste(m, sub, .002)

@@ -87,7 +87,7 @@ for n,M in T['MUS'].items():
     # nao anda em volta: som.js toca trechos sorteados, um a cada 'passo' segundos, e o rabo do anterior soa por cima do seguinte. Mede cada trecho sozinho e toda troca possivel, montada como no som.js
     P={k:x[m+int(round(i*R)):m+int(round((i+t)*R))] for k,(i,t) in M['partes'].items()};falta=[k for k,(i,t) in M['partes'].items() if m+int(round((i+t)*R))>len(x)];d(not falta,'musica %s: %d trechos dentro do arquivo'%(n,len(P)),falta)
     pon={k:(db(np.abs(y[:int(.002*R)]).max())-db(np.abs(y).max()),db(np.abs(y[-int(.005*R):]).max())-db(np.abs(y).max())) for k,y in P.items()};mau={k:'comeco %.0f dB, fim %.0f dB'%v for k,v in pon.items() if v[0]>-30 or v[1]>-45};d(not mau,'musica %s: trechos comecam e acabam em silencio'%n,mau or 'pior comeco %.0f dB, pior fim %.0f dB'%(max(v[0] for v in pon.values()),max(v[1] for v in pon.values())))
-    q=int(round(M['passo']*R));cur=[k for k in P if k[0] in 'bp' and len(P[k])<q];d(not cur,'musica %s: nenhum trecho acaba antes da troca'%n,cur);pior=(0,'');niv=(0,'');pk=0
+    q=int(round(M['passo']*R));cur=[k for k in P if k[0] in 'bp' and len(P[k])<q];d(not cur,'musica %s: nenhum trecho acaba antes da troca'%n,cur);pior=(0,'');niv=(-99,'');forte=(0,'');pk=0;seg=lambda w:[db(np.sqrt((w[j*R:(j+1)*R]**2).mean())) for j in range(q//R)];dent={c0:max(abs(u-v) for h in 'AB' for L in [seg(P[c0+h])] for u,v in zip(L,L[1:])) for c0 in 'bp'}   # quanto cada camada ja varia sozinha de um segundo para o outro, contando os trechos A e B: e a regua da troca
     for cam in (['b'],['p'],['b','p']):
       for A1 in 'AB':
         for B1 in 'AB':
@@ -97,10 +97,10 @@ for n,M in T['MUS'].items():
           t='+'.join(cam)+' '+A1+'>'+B1;df=np.abs(np.diff(z,axis=0)).max(1);ref=np.sort(df[q-2*R:q+2*R])[int(4*R*.999)]
           for o in [q]+[len(P[c0+A1]) for c0 in cam]:
             v=df[max(0,o-3):o+3].max()/(ref+1e-9);pior=max(pior,(v,t))
-          a1,b1=db(np.sqrt((z[q-R:q]**2).mean())),db(np.sqrt((z[q:q+R]**2).mean()));niv=max(niv,(abs(a1-b1),t+' %.1f -> %.1f dB'%(a1,b1)));y=np.abs(z[:q+R]).max()
+          a1,b1=db(np.sqrt((z[q-R:q]**2).mean())),db(np.sqrt((z[q:q+R]**2).mean()));se=lambda w,n0:[db(np.sqrt((w[j*R:(j+1)*R]**2).mean())) for j in range(n0)];n0=q//R;D0=se(z[:q],n0);D1=se(z[q:2*q],n0);dentro=max(dent[c0] for c0 in cam) if len(cam)<2 else max(abs(u-v) for L in(D0,D1) for u,v in zip(L,L[1:]));niv=max(niv,(abs(a1-b1)-dentro,t+': %.1f -> %.1f dB na troca; dentro do trecho a musica ja varia %.1f dB de um segundo para o outro'%(a1,b1,dentro)));forte=max(forte,(abs(max(D0)-max(D1)),t+' %.1f e %.1f dB'%(max(D0),max(D1))));y=np.abs(z[:q+R]).max()
           for f in [k for k in P if k[0]=='f']:y=max(y,np.abs(z[R*2:R*2+len(P[f])]+P[f]*1.05).max())
           pk=max(pk,y)
-    d(pior[0]<1.5,'musica %s: troca de trecho sem salto de amostra'%n,'pior %.2f do normal (%s), 12 trocas'%pior);d(niv[0]<9,'musica %s: volume parecido antes e depois da troca'%n,'maior diferenca %.1f dB (%s)'%niv);d(pk*M['g']*1.35<.5,'musica %s: trechos somados nao estouram'%n,'pico no jogo %.1f dB'%db(pk*M['g']*1.35*.82));print('   musica %s: forca no jogo %.1f dB'%(n,db(np.sqrt((np.concatenate([P[k] for k in P if k[0] in 'bp'])**2).mean())*1.41)+db(M['g'])));continue
+    d(pior[0]<1.5,'musica %s: troca de trecho sem salto de amostra'%n,'pior %.2f do normal (%s), 12 trocas'%pior);d(niv[0]<=0,'musica %s: a troca nao muda o volume mais do que a propria musica muda'%n,niv[1]);d(forte[0]<4,'musica %s: trechos vizinhos com a mesma forca'%n,'maior diferenca %.1f dB (%s)'%forte);d(pk*M['g']*1.35<.5,'musica %s: trechos somados nao estouram'%n,'pico no jogo %.1f dB'%db(pk*M['g']*1.35*.82));print('   musica %s: forca no jogo %.1f dB'%(n,db(np.sqrt((np.concatenate([P[k] for k in P if k[0] in 'bp'])**2).mean())*1.41)+db(M['g'])));continue
   a,b=[m+int(round(v*R)) for v in M['volta']];
   if b>len(x):d(False,'volta de '+n,'passa do fim do arquivo');continue
   w=int(.03*R);p=x[b-w:b];q=x[a:a+w];em=np.concatenate([p,q]);j=np.abs(np.diff(em,axis=0)).max(1);salto=j[w-2:w+1].max()/(np.sort(j)[int(len(j)*.99)]+1e-9);n1=db(np.sqrt((x[b-R//4:b]**2).mean()));n2=db(np.sqrt((x[a:a+R//4]**2).mean()));z=x[max(0,a-w):a];c=float(np.corrcoef(p.ravel()[-len(z)*2:],z.ravel())[0,1]) if len(z)==w else 0

@@ -45,6 +45,10 @@ def na_mao(p, pose, l, P, F, m, pega, eixo, lado=None, sub=0, giro=0):
 def quadro_mao(p, l):
     """matriz da mao em repouso: X = dedos, Y = sai da palma, Z = lado do polegar; origem no meio da palma"""
     q = Pose(p.J); d, n = q.eixos(l); w = p.J['wrist.' + l][0]; i, k = p.J['finger2-1.' + l][0], p.J['finger5-1.' + l][0]; z = uni((i - k) - d * ((i - k) @ d)); z = uni(z - n * (z @ n)); M = np.eye(4); M[:3, 0] = d; M[:3, 1] = n; M[:3, 2] = z; M[:3, 3] = w + ((i + k) / 2 - w) * .72; return M
+def poe_mundo(p, q, l, P, F, m, sub=0, nome='objeto'):
+    """objeto ja no lugar do mundo na pose q, preso na mao l: volta ao repouso da mao"""
+    G = q.G if q.G is not None else q.faz(); M = np.linalg.inv(G[IO['wrist.' + l]]); R = np.asarray(P) @ M[:3, :3].T + M[:3, 3]; return p.junta(malha(nome, R, F, m, sub), R, 'wrist.' + l)
+def palma(p, q, l, x=.0, y=.02, z=.0): M = quadro_mao(p, l); return q.ponto('wrist.' + l, M[:3, :3] @ A([x, y, z]) + M[:3, 3])
 def retrato_pose(p, pose, sims, **k):
     """simula as roupas da lista [(roupa, pinos)] ate a pose e poe tudo no lugar"""
     fim = simula(p, [r for r, _ in sims], pose, prende=[w for _, w in sims], **k)
@@ -69,7 +73,8 @@ def manga_justa(p, folga, no_punho=.006, de=.9, ate=1.7):
     u = np.where(WBRACO['L'] > .5, pelo_braco(p, 'L'), np.where(WBRACO['R'] > .5, pelo_braco(p, 'R'), 0)); return folga + (no_punho - folga) * suave(de, ate, u)
 def anel_roupa(r, z, sobe=.004, n=72, inclina=0.):
     """volta completa na roupa na altura z (raios de fora para o eixo)"""
-    c = r.P[np.abs(r.P[:, 2] - z) < .03]; c = c[np.abs(c[:, 0]) < .26]; cx = A([0, (c[:, 1].max() + c[:, 1].min()) / 2]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = np.c_[np.tile(cx, (n, 1)), np.full(n, z) - inclina * np.cos(th)] + D * .8; P, N, ok = r.p.encosta(O, -D, r.bv()); R = np.linalg.norm(P[:, :2] - cx, axis=1); R = np.interp(th, th[ok], R[ok], period=2 * math.pi)
+    if getattr(r, '_bt', None) is None or r._bt[1] is not r.P: br_ = r.W[:, filhos('upperarm01.L') + filhos('upperarm01.R')].sum(1) > .30; r._bt = (arvore(r.P, [f for f in r.F if not br_[f].any()]), r.P, ~br_)      # so o tronco, sem as mangas
+    c = r.P[(np.abs(r.P[:, 2] - z) < .03) & r._bt[2]]; cx = A([0, (c[:, 1].max() + c[:, 1].min()) / 2]); th = np.linspace(0, 2 * math.pi, n, endpoint=False); D = np.stack([np.sin(th), -np.cos(th), 0 * th], 1); O = np.c_[np.tile(cx, (n, 1)), np.full(n, z) - inclina * np.cos(th)] + D * .8; P, N, ok = r.p.encosta(O, -D, r._bt[0]); R = np.linalg.norm(P[:, :2] - cx, axis=1); R = np.interp(th, th[ok], R[ok], period=2 * math.pi)
     f = np.fft.rfft(R); f[9:] = 0; R = np.fft.irfft(f, n) + sobe; return np.stack([cx[0] + D[:, 0] * R, cx[1] + D[:, 1] * R, O[:, 2]], 1), cx, R
 def V_hull(p, z, c, th):
     """raio do corpo (pernas juntas) na altura z em cada direcao"""

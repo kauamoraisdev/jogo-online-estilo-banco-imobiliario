@@ -228,8 +228,8 @@ def _globo():
 def abajur(c,l,z,s=1,cor='ffcf8a',w=14,pe=.9,cup='f3dcae'):
     """luminaria de pe (pe>0.5) ou de mesa"""
     O=latao(); torno(c,l,z,[(.0,0),(.13*s,0),(.13*s,.02),(.04*s,.05),(.018*s,.09),(.018*s,pe*.5),(.03*s,pe*.52),(.016*s,pe*.55),(.016*s,pe),(0,pe)],O,24)
-    k=liso('cupula_'+cup,cup,.8,emite=2.2); torno(c,l,z+pe-.05*s,[(.20*s,0),(.12*s,.24*s),(.118*s,.24*s),(.197*s,0)],k,36); 
-    cil(c,l,z+pe+.02*s,z+pe+.06*s,.03*s,liso('lampada','ffe2b0',.5,emite=25),n=12); ponto(c,l,z+pe+.10*s,w,cor,.06)
+    k=liso('cupula_'+cup,cup,.8,emite=1.1); torno(c,l,z+pe-.05*s,[(.20*s,0),(.12*s,.24*s),(.118*s,.24*s),(.197*s,0)],k,36); 
+    cil(c,l,z+pe+.02*s,z+pe+.06*s,.03*s,liso('lampada','ffd9a0',.5,emite=7),n=12); ponto(c,l,z+pe+.10*s,w,cor,.06)
 def banqueiro(c,l,z,rot=0,w=6):
     """lampada verde de mesa"""
     O=latao(); cil(c,l,z,z+.02,.09,O,n=28,ch=.006); tubo([(c,-l,z+.02),(c,-l,z+.24)],.011,O); a=math.radians(rot)

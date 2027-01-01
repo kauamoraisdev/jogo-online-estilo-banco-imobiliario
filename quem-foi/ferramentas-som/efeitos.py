@@ -5,7 +5,7 @@ import sys, glob
 from sala import *
 from instrumentos import Inst, FONTES, hz, midi as M
 SAIDA = os.path.join(os.path.dirname(FONTES.rstrip('/')), 'wav', ''); os.makedirs(SAIDA, exist_ok=True)
-OGA = '/home/user/_material/oga-sfx/'
+OGA = os.environ.get('OGA', '/home/user/_material/oga-sfx/')   # outra pasta de gravacoes, se houver; fontes.sh baixa tudo em FONTES
 _ach = {}
 def arq(n, onde=None):
     """acha a gravacao pelo nome em qualquer pasta das fontes"""
