@@ -19,7 +19,7 @@ input{width:100%;min-width:0;min-height:52px;padding:10px 16px;border-radius:var
 #codigo{text-transform:uppercase;letter-spacing:.14em}
 .lin{display:flex;gap:10px}.lin>*{flex:1;min-width:0}
 .dica{font-size:15px;color:var(--suave);text-align:center;text-wrap:balance}
-.cara{display:block;aspect-ratio:1;border-radius:50%;background-color:var(--c);background-size:200% auto;background-position:50% 17%;flex:none}
+.cara{display:block;aspect-ratio:1;border-radius:50%;background-color:var(--c);background-size:260% auto;background-position:50% 21%;flex:none}
 
 /* inicio e espera */
 .pag{height:100%;overflow-y:auto;scrollbar-width:none;display:flex;padding:calc(var(--st) + 18px) 18px calc(var(--sb) + 18px)}.pag::-webkit-scrollbar,.rola::-webkit-scrollbar{display:none}
@@ -32,8 +32,10 @@ input{width:100%;min-width:0;min-height:52px;padding:10px 16px;border-radius:var
 .roda{width:44px;height:44px;border-radius:50%;border:5px solid var(--vidro);border-top-color:var(--ambar);margin:6px auto;animation:gira 1s linear infinite}@keyframes gira{to{transform:rotate(1turn)}}
 .elenco{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .elenco button{position:relative;display:grid;gap:1px;padding:0 0 7px;min-width:0;justify-items:center;overflow:hidden;background:var(--tinta);border-radius:12px;align-content:start}
-.elenco img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 12%;display:block;border-bottom:4px solid var(--c)}
-.elenco b,.elenco small{max-width:100%;padding:0 3px;overflow:hidden}.elenco small{white-space:nowrap}.elenco b{font-size:13px;line-height:1.05;font-stretch:72%;min-height:30px;margin-top:3px;display:grid;place-items:center}.elenco small{font-size:12.500px;font-weight:600;color:var(--suave);font-stretch:80%}
+.elenco img{width:100%;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 12%;display:block}
+/* miniatura de pessoa: aproxima o rosto, sem sair do quadro */
+.elenco img,.grade .gente img{transform:scale(1.5);transform-origin:50% 12%;clip-path:inset(4% 16.67% 29.33% 16.67%)}
+.elenco b,.elenco small{max-width:100%;padding:0 3px;overflow:hidden}.elenco small{white-space:nowrap}.elenco b{font-size:13px;line-height:1.05;font-stretch:72%;min-height:34px;width:100%;border-top:4px solid var(--c);display:grid;place-items:center}.elenco small{font-size:12.500px;font-weight:600;color:var(--suave);font-stretch:80%}
 .elenco .livre img{filter:saturate(.35) brightness(.62)}.elenco .meu{box-shadow:0 0 0 3px var(--ambar)}.elenco .meu small{color:var(--ambar)}
 .elenco i{position:absolute;right:4px;top:4px;width:24px;height:24px;border-radius:50%;background:var(--alarme);display:grid;place-items:center}.elenco i svg{width:15px;height:15px;stroke-width:3}
 .op{display:grid;gap:6px}.op>span{font-size:15px;color:var(--suave)}.seg{display:flex;gap:4px;background:var(--tinta);border-radius:12px;padding:4px}.seg button{flex:1;min-height:44px;padding:6px 4px;font-size:16px;background:none;border-radius:9px;white-space:nowrap}.seg [aria-pressed=true]{background:var(--papel);color:var(--tinta);opacity:1}

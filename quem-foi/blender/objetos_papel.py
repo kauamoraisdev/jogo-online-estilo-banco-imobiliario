@@ -44,7 +44,6 @@ def envelope(aberto):
     mundo((.9, .92, 1.), .30); pa, pb, la, fr = corpo_env(aberto); rn = dados(70); ce = cera('#a8141d')
     if not aberto:
         o, L = aba_papel('aba', TOPO, -.84, papel('papelc', '#f5dea8'), .13, .20, .07); B = np.vstack([L[1:-1, 0] + A([.16, -.01, .020]), L[1:-1, -1][::-1] + A([-.16, -.01, .020])]); k = np.abs(B[:, 0]) < W - .34; filete(curva(B[k][::3], 140), la); lacre((0, -.31, .25), .56, ce, rn)
-        for x, y, r in ((.66, -.56, .05), (-.60, -.70, .035)): malha('pingo', *esfera((x, y, .24), 1, 16, (r, r, .025)), ce)
     else:
         o, L = aba_papel('aba', TOPO, 2.42, papel('papelc', '#efd69b'), .0, .10, .12); f = malha('forroaba', *grade(L * A([.955, 1, 1]) + A([0, 0, .016]) - A([0, 0, 0]), False), fr, 1); uv_xy(f, -W, W, TOPO - 2.2, TOPO + 2.74); B = np.vstack([L[1:-1, 0] + A([.20, -.02, .030]), L[1:-1, -1][::-1] + A([-.20, -.02, .030])]); filete(curva(B[::3], 160), la)
         lacre_partido((0, 1.88, .20), .47, ce, rn)
