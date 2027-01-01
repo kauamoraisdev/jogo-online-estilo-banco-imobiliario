@@ -74,3 +74,14 @@ Contratos completos no topo de `src/treino.js` e `src/eco.js`. Treino: `Treino.l
 
 ## HUD (mz-hud)
 `src/hud.js` (mostraHud, tabela, aviso, anuncia, passoHud), `src/hud-compra.js`, `src/hud-icones.js` (desenhos próprios `ico(nome)`; `toca(el, f)`: use em todo botão que abre ou fecha janela, para o toque não vazar), `src/hud-editor.js`: `abreEditor(voltar)` funciona no menu e na pausa, esconde o #menu e chama `voltar()` ao fechar; `fechaEditor()` para o botão voltar do Android. Mudou `J.op.*`: `salvaOp()`.
+
+## Efeitos (src/efeitos.js, src/marcas.js: diretor)
+Só visual: nada muda regra. `Efeitos.nasce(p, ficha)` cria uma partícula, `Efeitos.impacto(h, força)` faz pó, caco e marca, `Efeitos.n` = quantas na tela, `Efeitos.limpa()`. `Marcas.poe(p, n, tipo, tamanho)`. Tudo em 3 chamadas de desenho (partículas, marcas, estojos) e **uma** luz de ponto fixa (nunca crie nem apague luz durante o jogo: recompila tudo).
+Fumaça de granada: desenho e regra usam a mesma conta (`espessura(a, b)` em combate.js, em metros; `bloqueia` = 1,4 m ou mais). Mesma quantidade de camadas em todos os perfis. `testes/efeitos.mjs` mede o contraste que sobra atrás dela (limite 6%).
+Texturas: `python3 ferramentas/efeitos_tex.py PASTA` e depois `ferramentas/comprime.mjs` (comandos no fim do arquivo).
+
+## Tela inicial (src/telas/capa.js, camMenu em src/camera.js)
+Soldado de `Corpo.vitrine` no Pátio de verdade, com a luz da sonda e a arma escolhida; some nas outras telas. `CAPA` (camera.js) diz onde e com que enquadramento. Menu desenha a 30 quadros por segundo, menos no arsenal (`J.palco`) e quando `J.medindo`.
+
+## Publicar
+`node ferramentas/monta.mjs` monta `jogo.js` e escreve a lista em `sw.js`. Se só `dados/` mudou, rode `node ferramentas/lista-sw.mjs`. Conferir: `node ferramentas/lista-sw.mjs --confere`.

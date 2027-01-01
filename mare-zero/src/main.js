@@ -31,7 +31,7 @@ export function simula() {
   J.t += PASSO; J.n = (J.n || 0) + 1; for (const a of J.atores.values()) a.ant0.copy(a.pos); if (J.eu) J.eu.quer = !!C.interage && J.eu.vivo; passoJogador(PASSO); if ((par ^= 1)) { passoBots(PASSO * 2); Combate.passoCombate(PASSO * 2); } Partida.passo(PASSO);
 }
 function quadro(t) {
-  requestAnimationFrame(quadro); t /= 1000; const bruto = t - ant; if (bruto <= 0 || (J.op.fpsMax && bruto < 1 / J.op.fpsMax - .002)) return; ant = t; const dt = J.dt = Math.min(bruto, .1); J.quadro++; if (Render.perdeu) return; const p = parado();
+  requestAnimationFrame(quadro); t /= 1000; const bruto = t - ant; const mx = J.fase === 'menu' && !J.palco && !J.medindo ? 30 : J.op.fpsMax; /* menu parado: 30 por segundo, poupa bateria e calor */ if (bruto <= 0 || (mx && bruto < 1 / mx - .002)) return; ant = t; const dt = J.dt = Math.min(bruto, .1); J.quadro++; if (Render.perdeu) return; const p = parado();
   if (!p) { lePassos(); if (J.fase === 'jogo') { olhar(dt); acum = Math.min(acum + dt, .1); while (acum >= PASSO) { acum -= PASSO; simula(); } const f = acum / PASSO; Rede.passo(dt); for (const a of J.atores.values()) a.tipo === 'remoto' || a.pos.distanceToSquared(a.ant0) > 1 ? a.vis.copy(a.pos) : a.vis.lerpVectors(a.ant0, a.pos, f); passoCamera(dt); } else { J.t += dt; camMenu(J.t); Rede.passo(dt); } Corpo.passo(dt); Arma1p.passo(dt); Efeitos.passo(dt); }
   Som.passo(dt); Ambiente.passo(dt); passoHud(dt); Luz.passo(dt); Mapa.passo(dt); Render.passo(dt); Desempenho.passo(bruto); J.palco ? J.palco(dt) : Render.desenha();
 }

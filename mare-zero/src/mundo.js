@@ -6,6 +6,7 @@ import { MeshBVH } from 'three-mesh-bvh';
 import { J, V, lim } from './base.js';
 import { FIS } from './config.js';
 import { Mapa } from './mapa.js';
+import { leNav } from './nav-pronta.js';
 /* quanto cada piso denuncia quem anda (1 = concreto). Usado pela audicao dos bots e pelo caminho silencioso */
 export const SOM_PISO = { concreto: 1, metal: 1.45, madeira: 1.2, terra: .75, vidro: 1.5, areia: .6, agua: 1.35, tijolo: 1, tecido: .5 };
 export const DX = [0, 1, 1, 1, 0, -1, -1, -1], DZ = [-1, -1, 0, 1, 1, 1, 0, -1]; // 8 direcoes: N NE L SE S SO O NO
@@ -18,10 +19,10 @@ const BLOCOS = [ // greybox: [material, cx,cy,cz, lx,ly,lz]
 export const Mundo = {
   grupo: new THREE.Group(), bvh: null, mat: null, dados: null, sol: V(-.45, .8, .38).normalize(), pronto: false,
   async carrega(prog = () => {}) {
-    let col, vis, dados;
+    let col, vis, dados; const nav = J.q.has('blocos') ? null : fetch('dados/mapa/nav.bin').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null);
     if (!J.q.has('blocos')) try { dados = await (await fetch('dados/mapa/mapa.json')).json(); col = (await gltf('dados/mapa/colisao.glb')).scene; prog(.2); vis = (await gltf('dados/mapa/visual.glb', e => e.total && prog(.2 + .7 * e.loaded / e.total))).scene; } catch (e) { console.warn('sem mapa, usando blocos', e.message); col = vis = null; }
     if (!col) { this.blocos = true; col = new THREE.Group(); for (const [m, x, y, z, a, b, c] of BLOCOS) { const o = new THREE.Mesh(new THREE.BoxGeometry(a, b, c), new THREE.MeshStandardMaterial({ color: { concreto: '#8d8f90', metal: '#4d6a7d', madeira: '#8a6a45', areia: '#b59c6c', tijolo: '#8b5a48' }[m], roughness: .85 })); o.position.set(x, y, z); o.name = m; o.castShadow = o.receiveShadow = true; col.add(o); } vis = col.clone(); dados = { spawns: [[[-27, 0, -8, -1.57], [-27, 0, -3, -1.57], [-27, 0, 3, -1.57], [-27, 0, 8, -1.57], [-24, 0, -18, -1.57], [-24, 0, 18, -1.57]], [[27, 0, -8, 1.57], [27, 0, -3, 1.57], [27, 0, 3, 1.57], [27, 0, 8, 1.57], [24, 0, -18, 1.57], [24, 0, 18, 1.57]]] }; }
-    this.dados = dados; if (!this.blocos) await Mapa.monta(vis, dados); if (dados.sol) this.sol.fromArray(dados.sol).normalize(); this.grupo.add(vis); this.visual = vis; this.montaColisao(col); this.montaNav(); this.pronto = true; prog(1);
+    this.dados = dados; if (!this.blocos) await Mapa.monta(vis, dados); if (dados.sol) this.sol.fromArray(dados.sol).normalize(); this.grupo.add(vis); this.visual = vis; this.montaColisao(col); if (!leNav(this, await nav)) this.montaNav(); this.pronto = true; prog(1);
   },
   montaColisao(col) {
     col.updateMatrixWorld(true); const pos = [], idx = [], mat = [], v = V(); let b = 0;

@@ -64,6 +64,11 @@ export function passoCamera(dt) {
   }
   const f = A.fov * VERT; if (Math.abs(c.fov - f) > .01) { c.fov = f; c.updateProjectionMatrix(); }
 }
-/* passeio do menu */
-export function camMenu(t) { const c = J.camera, m = Mundo.dados?.menu; if (m) { const s = Math.sin(t * .12) * .5; c.position.set(m[0] + Math.cos(m[3]) * s * 2, m[1] + Math.sin(t * .2) * .08, m[2] - Math.sin(m[3]) * s * 2); c.rotation.set(m[4] || 0, m[3] + s * .12, 0, 'YXZ'); } else { c.position.set(Math.sin(t * .05) * 22, 7, Math.cos(t * .05) * 17); c.lookAt(0, 1.4, 0); } if (c.fov !== 46) { c.fov = 46; c.updateProjectionMatrix(); } }
+/* menu: o Patio ao amanhecer, com lugar para um soldado (telas/capa.js) no meio do espaco livre a direita dos botoes, em qualquer formato de tela */
+export const CAPA = { x: -27.75, y: 0, z: 12.25, yaw: 0, fov: 34, dist: 2.45, alto: 1.3, lado: .36 };
+let tCapa = -9, iCapa = 0; // a camera chega e se acomoda em ~1 s, sem segurar nenhum botao
+export function camMenu(t) {
+  const c = J.camera, q = CAPA, v = J.op.reduz ? 0 : 1; if (t - tCapa > .5) iCapa = t; tCapa = t; const chega = v * Math.exp(-(t - iCapa) * 3.2), a = v * Math.sin(t * .17) * .035, d = q.dist + v * Math.sin(t * .11) * .05 + chega * .55, l = q.lado * Math.tan(q.fov * Math.PI / 360) * c.aspect * d, y = q.yaw + a, s = Math.sin(y), k = Math.cos(y);
+  c.position.set(q.x + s * d - k * l, q.y + q.alto + v * Math.sin(t * .23) * .012 + chega * .12, q.z + k * d + s * l); c.rotation.set(.015, y, 0, 'YXZ'); if (c.fov !== q.fov) { c.fov = q.fov; c.updateProjectionMatrix(); } J.capa?.(J.dt || .016);
+}
 (J.mod ??= {}).Camera = Camera; J.mod.passoCamera = passoCamera; // para os testes

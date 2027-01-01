@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Icone do MARE ZERO (original). O zero e a mira; a mare enche ate a metade. Tudo dentro do circulo de 204 px de raio: a mascara redonda nao corta nada. -->
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#11404b"/><stop offset=".55" stop-color="#0c2831"/><stop offset="1" stop-color="#0d1216"/></linearGradient>
+    <radialGradient id="b" cx=".5" cy=".47" r=".5"><stop offset="0" stop-color="#3f97a3" stop-opacity=".55"/><stop offset="1" stop-color="#3f97a3" stop-opacity="0"/></radialGradient>
+    <linearGradient id="a1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fb0ba"/><stop offset="1" stop-color="#12606d"/></linearGradient>
+    <linearGradient id="a2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#c3dde0"/></linearGradient>
+    <linearGradient id="y" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffdc63"/><stop offset="1" stop-color="#f4b81f"/></linearGradient>
+    <clipPath id="d"><circle cx="256" cy="256" r="126"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="url(#f)"/><rect width="512" height="512" fill="url(#b)"/>
+  <g clip-path="url(#d)"><rect x="120" y="120" width="272" height="272" fill="#0b1a20"/>
+    <path d="M118 262c24-26 48-26 72 0s48 26 72 0 48-26 72 0 48 26 72 0V400H118z" fill="url(#a1)"/>
+    <path d="M106 304c26-26 52-26 78 0s52 26 78 0 52-26 78 0 52 26 78 0V400H106z" fill="url(#a2)"/></g>
+  <circle cx="256" cy="256" r="150" fill="none" stroke="url(#y)" stroke-width="40"/>
+  <g stroke="#0c2831" stroke-width="24"><path d="M256 76v62M256 374v62M76 256h62M374 256h62"/></g>
+  <g stroke="#fff" stroke-width="13" stroke-linecap="round"><path d="M256 70v54M256 388v54M70 256h54M388 256h54"/></g>
+</svg>

@@ -7,6 +7,7 @@ import { Perfis, doModelo, copia, ITENS, MODELOS } from '../hud-perfis.js';
 import { Nav, registra, janela, iphone } from './nav.js';
 import { bt, des, toca, fichaNome, MARCA, col } from './pecas.js';
 import { resumoCfg, arma1 } from './fluxo.js';
+import { Capa } from './capa.js';
 /* ===== instalar ===== index.html guarda o convite do Android em window.mzInstala */
 const instalado = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement);
 export const podeInstalar = () => instalado() ? null : iphone ? 'iphone' : window.mzInstala ? 'android' : null, textoInstalar = () => podeInstalar() === 'iphone' ? 'Jogar em tela cheia' : 'Instalar o jogo';
@@ -30,5 +31,5 @@ function primeira() {
 registra('inicio', () => {
   const s = el('section', 'casa'), e = el('div', 'esq'), l = el('nav', 'nav'), lg = el('div', 'logo'), novo = !pega('visto', false); lg.innerHTML = MARCA; lg.append(el('h1', '', 'Maré Zero'));
   for (const [id, t, sub] of [['jogar', 'Jogar', resumoCfg()], ['treino', 'Treino'], ['amigos', 'Amigos'], ['arsenal', 'Arsenal', ARMAS[arma1()].nome], ['ajustes', 'Ajustes']]) { const b = el('button', 'nv' + (id === 'jogar' ? ' pri' : '')); b.append(el('b', '', t)); if (sub) b.append(el('small', '', sub)); l.append(toca(b, () => { E.emit('clique'); telaCheia(); Nav.vai(id); })); }
-  e.append(lg, l); const d = novo ? primeira() : dica(); s.append(e); if (!novo) s.append(col('alto-d', fichaNome())); if (d) s.append(d); return { el: s, classe: 'mapa' };
+  e.append(lg, l); const d = novo ? primeira() : dica(); s.append(e); if (!novo) s.append(col('alto-d', fichaNome())); if (d) s.append(d); return { el: s, classe: 'mapa', pronto() { if (novo) Capa.sai(); else Capa.entra(); }, sai() { Capa.sai(); } };
 });
