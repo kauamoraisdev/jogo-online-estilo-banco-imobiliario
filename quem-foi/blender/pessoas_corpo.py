@@ -8,7 +8,7 @@ def filhos(b):
 WCAB = PESO[:, filhos('head')].sum(1); WMAO = {l: PESO[:, filhos('wrist.' + l)].sum(1) for l in 'LR'}; WPE = {l: PESO[:, filhos('foot.' + l)].sum(1) for l in 'LR'}
 CORPO = np.zeros(NV, bool); CORPO[:13380] = True
 class Pessoa:
-    def __init__(s, k, forma, rosto=(), altura=1.7, cabeca=1.32, maos=1.14, pes=1.1, olhos=1.22, expr=(), perna=1., infla=()):
+    def __init__(s, k, forma, rosto=(), altura=1.7, cabeca=1.32, maos=1.14, pes=1.1, olhos=1.22, expr=(), perna=1., infla=(), bolsa=0.):
         """forma = argumentos de molda ; rosto = alvos do rosto ; expr = alvos de expressao"""
         s.k = k; s.rnd = dados(k); s.pecas = []; d = dict(rosto); [d.__setitem__('expression/units/caucasian/' + a, b) for a, b in dict(expr).items()]; f = dict(forma); f['det'] = {**f.get('det', {}), **d}
         V = molda(**f); V *= altura / np.ptp(V[:13380, 2]); J = juntas(V)
@@ -18,6 +18,11 @@ class Pessoa:
         J = juntas(V)
         for l in 'LR':                                   # olho maior: lupa suave em volta do centro
             c = V[GRUV['helper-' + l.lower() + '-eye']]; c = (c.max(0) + c.min(0)) / 2; r = .5 * np.ptp(V[GRUV['helper-' + l.lower() + '-eye'], 0]); dd = np.linalg.norm((V - c) * A([1, .8, 1.15]), axis=1); V += (olhos - 1) * (V - c) * (1 - suave(r * .9, r * 2.5, dd))[:, None]
+        if bolsa:                                        # tira a bolsa de baixo dos olhos: alisa so aquela area
+            E = np.unique(np.sort(np.concatenate([[(f[i], f[(i + 1) % len(f)]) for i in range(len(f))] for f in GRU['body']]), 1), axis=0); m = np.zeros(len(V))
+            for l in 'LR': c = V[GRUV['helper-' + l.lower() + '-eye']]; r = .5 * np.ptp(c[:, 0]); c = (c.max(0) + c.min(0)) / 2; dd = np.linalg.norm((V - c) * A([.85, .8, 1.]), axis=1) / r; m = np.maximum(m, suave(1.05, 1.5, dd) * suave(4.2, 3.0, dd) * suave(-.15, -.75, (V[:, 2] - c[2]) / r))
+            m[13380:] = 0; p_ = m > 1e-3; E = E[p_[E].any(1)]; n_ = np.zeros(len(V)); np.add.at(n_, E.ravel(), 1)
+            for _ in range(26): S_ = np.zeros_like(V); np.add.at(S_, E[:, 0], V[E[:, 1]]); np.add.at(S_, E[:, 1], V[E[:, 0]]); V = V + (bolsa * m / np.maximum(n_, 1))[:, None] * (S_ - V * n_[:, None]) * .6
         for b, des, raio, q in infla:                        # volume extra: empurra para fora em volta de um ponto (barriga, peito)
             J = juntas(V); d = V - J[b][0] - A(des); e = np.linalg.norm(d / A(raio), axis=1); w = np.exp(-e ** 2) * (1 - np.clip(PESO[:, filhos('clavicle.L') + filhos('clavicle.R')].sum(1), 0, 1)) * (1 - np.clip(WCAB, 0, 1)); w = w * (1 - .85 * suave(0, .8, uni(d)[:, 1])); V += uni(d) * A(q) * w[:, None]
         V[:, 2] -= V[:13380, 2].min(); s.V = V; s.J = juntas(V); s.alt = V[:13380, 2].max(); s.F = GRU['body']
@@ -61,7 +66,7 @@ class Pessoa:
             z = P.copy(); k = f & (d < iris); z[k, 1] += .10 * (1 - (d[k] / iris) ** 2) ** .5 * iris * 1.3               # iris um pouco concava
             o = malha('olho', z @ R.T * r + c, F, m, 0); atributo(o, 'loc', q); s.junta(o, z @ R.T * r + c, 'head')
             z = P * 1.012; w = np.clip(1 - (d / (iris * 1.25)) ** 2, 0, 1) * f; z[:, 1] -= .13 * w; oc = malha('cornea', z @ R.T * r + c, F, g, 0); atributo(oc, 'loc', P); s.junta(oc, z @ R.T * r + c, 'head')
-    def cilios(s, m, comp=1., baixo=.45, qtd=90, curva_=1., so_cima=False, grosso=.028):
+    def cilios(s, m, comp=1., baixo=.45, qtd=90, curva_=1., so_cima=False, grosso=.028, linha=0.):
         """cilios por fios, plantados na beira da palpebra do MakeHuman"""
         S = []
         for l in 'lr':
@@ -70,6 +75,8 @@ class Pessoa:
                 i = GRUV[f'helper-{l}-eyelashes-{q}']; P = s.V[i]; d = np.linalg.norm(P - c, axis=1); base = P[d < np.quantile(d, .5)]; base = base[np.argsort(base[:, 0])]
                 x = np.linspace(base[0, 0], base[-1, 0], 24); px = np.polyfit(base[:, 0] - c[0], base[:, 2], 4); py = np.polyfit(base[:, 0] - c[0], base[:, 1], 4); cima = np.mean(s.V[i, 2]) > np.mean(s.V[GRUV[f'helper-{l}-eyelashes-{3 - q}'], 2])
                 if so_cima and not cima: continue
+                if linha and cima:                       # delineado fino na beira, com rabinho para fora
+                    e = 1 if l == 'l' else -1; u = np.linspace(x[0], x[-1], 26) - c[0]; u = u[::e]; B = np.stack([u + c[0], np.polyval(py, u), np.polyval(px, u)], 1); f_ = uni(B - c); B = B + f_ * r * .03; d_ = uni(B[-1] - B[-4]); B = np.vstack([B, B[-1] + A([e * .16, .05, .10]) * r, B[-1] + A([e * .34, .12, .24]) * r]); P_, F_ = tubo(curva(B, 40), linha * r * np.interp(np.linspace(0, 1, 40), (0, .15, .6, .85, 1), (.25, .7, 1.1, 1., .08)), 8); s.junta(malha('delineado', P_, F_, m, 1), P_, 'head')
                 n = int(qtd * (1 if cima else .6)); xx = s.rnd.uniform(x[0], x[-1], n) - c[0]; B = np.stack([xx + c[0], np.polyval(py, xx), np.polyval(px, xx)], 1); fora = uni(B - c); fora = uni(fora * A([1.1, 1, .7]) + s.rnd.normal(0, .07, (n, 3))); L = (comp if cima else comp * .5) * r * .75 * s.rnd.uniform(.75, 1.1, n) * (.75 + .5 * np.abs(xx) / r * (np.sign(xx) == (1 if l == 'l' else -1)))
                 t = np.linspace(0, 1, 8)[None, :, None]; S.append(B[:, None] + fora[:, None] * L[:, None, None] * t + A([0, 0, 1 if cima else -1]) * L[:, None, None] * .75 * curva_ * t ** 2)
         S = np.vstack(S); s.junta(fios('cilios', S, s.re * grosso, m, .2), S.reshape(-1, 3), 'head', True)

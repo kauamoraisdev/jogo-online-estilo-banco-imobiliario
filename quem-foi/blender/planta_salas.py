@@ -49,7 +49,7 @@ def ceu_lua(c,l,z,w,h,lua=None,forca=1.3,cor=('0c1a38','3f6aa8')):
     if lua: o=bola(lua[0],l+.05,lua[1],lua[2],liso('lua','e8f0ff',1,emite=7))
 def janela(c,l,z0,w,h,mc=None,arco=False,nx=2,nz=4,luz=120,cor='8fb4ff',chuva=True,peitoril=True,lua=None,fundo=1.1):
     """janela na parede do fundo com luar entrando"""
-    m=mc or liso('caixilho_b','ece4d2',.45); ceu_lua(c,l-.14,z0+h/2,w,h,None,fundo); v=liso('vid_j','cfe0ff',.03,alfa=.12,coat=1); caixa(c-w/2,l-.07,c+w/2,l-.06,z0,z0+h,v,0)
+    l+=.15; m=mc or liso('caixilho_b','ece4d2',.45); ceu_lua(c,l-.14,z0+h/2,w,h,None,fundo); v=liso('vid_j','cfe0ff',.03,alfa=.12,coat=1); caixa(c-w/2,l-.07,c+w/2,l-.06,z0,z0+h,v,0)
     for s in(-1,1): caixa(c+s*w/2-.05,l-.10,c+s*w/2+.05,l+.05,z0-.05,z0+h+.05,m,.012)
     caixa(c-w/2-.10,l-.10,c+w/2+.10,l+.07,z0+h,z0+h+.10,m,.015); 
     if peitoril: caixa(c-w/2-.12,l-.10,c+w/2+.12,l+.14,z0-.09,z0,m,.015)
@@ -61,8 +61,8 @@ def janela(c,l,z0,w,h,mc=None,arco=False,nx=2,nz=4,luz=120,cor='8fb4ff',chuva=Tr
     if luz: area((c,-l+.02,z0+h*.55),(c,-l-3,z0-.6),luz,w*.9,cor,h*.9).visible_camera=False
 def cortinas(c,l,w,z1,mat,aberta=.55,z0=0,n=5):
     b=w/2+.18; f=w*(1-aberta)/2+.18
-    for s in(-1,1): a=sorted((c+s*b,c+s*(b-f))); cortina(a[0],a[1],-(l+.12),z0,z1,mat,.045,n)
-    tubo([(c-b-.12,-(l+.12),z1+.02),(c+b+.12,-(l+.12),z1+.02)],.025,latao()); [bola(c+s*(b+.14),l+.12,z1+.02,.045,latao()) for s in(-1,1)]
+    for s in(-1,1): a=sorted((c+s*b,c+s*(b-f))); cortina(a[0],a[1],-(l+.29),z0,z1,mat,.045,n)
+    tubo([(c-b-.12,-(l+.29),z1+.02),(c+b+.12,-(l+.29),z1+.02)],.025,latao()); [bola(c+s*(b+.14),l+.29,z1+.02,.045,latao()) for s in(-1,1)]
 def telas(n,c,l,z,w,rot=0,s=1): return poe(n,c,l,z,rot=rot,larg=w)
 def lustre(c,l,z,nome='Chandelier_01',w=1.1,f=60,cor='ffc27a'):
     poe(nome,c,l,z,larg=w); ponto(c,l,z+.45,f,cor,.25)
@@ -87,14 +87,14 @@ def cozinha():
     tubo([(-2.0,-.16,1.72),(-1.1,-.16,1.72)],.014,latao()); tubo([(.95,-.16,1.72),(2.15,-.16,1.72)],.014,latao())
     for i,x in enumerate((1.05,1.38,1.72,2.05)): poe('brass_pan_01',x,.14,1.24,s=(1.05,.9,1.1,.8)[i],tomba=(90,0),rot=180)
     for i,x in enumerate((-1.9,-1.55,-1.22)): poe('brass_pan_01',x,.14,1.26,s=(.95,1.05,.85)[i],tomba=(90,0),rot=180)
-    poe('painted_wooden_cabinet_02',-1.93,2.0,0,rot=90,alt=2.5,partes=[0])
+    poe('painted_wooden_cabinet_02',-1.93,2.0,0,rot=90,alt=2.5)
     M=tex('mesa_c','wood_floor_worn',1.2,ganho=1.0,rug=.4); mesa(-.55,2.35,1.75,3.45,.82,M,.07,.10,torneado=True)
     poe('wooden_bowl_01',.95,2.75,.82,s=1.35); [poe(n,.95+dx,2.75+dy,.87+dz,rot=dx*999) for n,dx,dy,dz in(('food_apple_01',-.06,0,0),('food_apple_01',.07,.04,0),('lemon',.0,-.08,0),('lemon',.02,.07,.03),('food_pomegranate_01',0,0,.06))]
     poe('wooden_cutting_board',.20,2.95,.82,s=1.2,rot=-18); poe('croissant',.12,2.92,.865,s=1.3,rot=20); poe('croissant',.30,3.0,.865,s=1.3,rot=70); poe('brass_candleholders',-.25,2.62,.82,partes=[0],alt=.36); poe('carrot_cake',1.45,3.05,.82,s=1.15); poe('yellow_onion',.62,3.2,.82,s=1.1); poe('yellow_onion',.73,3.12,.82,s=1.0,rot=90)
     o=caixa(-.01,-.16,.01,.16,0,.005,cromo(),.002); o.location=(.50,-2.72,.83)
     janela(1.48,0,1.12+.82,.0,.0) if False else None
     ponto(-.25,2.62,1.30,9,'ffae5e',.03); ponto(-.1,.5,1.75,10,'ffbe7a',.12); foco(.6,2.9,3.05,(.6,2.85,.8),150,'ffcf94',70,.12); ponto(-.1,.4,1.1,3,'ff8a3a',.05)
-    area((2.0,-3.4,2.6),(-.4,-.6,1.0),38,.8,'7fb0ff',1.4); nevoa(.018)
+    area((2.0,-3.4,2.6),(-.4,-.6,1.0),60,.8,'8fb8ff',1.4); area((-.6,-5.2,2.9),(0,-1.5,1.2),60,1.6,'ffd9a8',1.2); foco(-.1,1.7,3.1,(-.1,.3,2.2),40,'ffdcae',55,.15); nevoa(.007)
     cam(.35,5.35,1.58,(-.02,1.0,1.22),25)
 @cena_(1)
 def jantar():
@@ -183,14 +183,14 @@ def biblioteca():
     tapm('biblio',.25,3.3,3.4,2.9,('1d4a33',.3),.6); poe('ArmChair_01',.72,2.45,0,rot=-28,s=1.16); poe('round_wooden_table_02',-.30,2.55,0,s=.80); abajur(-.34,2.48,.60,1.15,w=26,pe=.42); livro_aberto(-.18,2.78,.60,20,.95); pilha(1.55,2.0,0,6,5,12); pilha(1.72,3.1,0,4,8,20); pilha(-1.35,3.2,0,5,2,15)
     globo(-1.35,1.95,0,.30); poe('Ottoman_01',1.15,3.55,0,s=.72,rot=-20); livro_aberto(1.12,3.52,.45,-35,1.0); poe('marble_bust_01',1.98,.9,0,alt=.01) if False else None
     caixa(1.78,1.05,2.18,1.45,0,1.05,tex('marm_cl','marble_01',3,ganho=1.0,sat=.5,rug=.25,relevo=0),.02); poe('marble_bust_01',1.98,1.25,1.05,alt=.68,rot=-25)
-    ponto(.1,2.9,2.9,24,'ffcf92',.5); foco(-.6,3.2,3.7,(-1.0,.3,1.6),70,'ffc98a',75,.3); nevoa(.022)
+    ponto(.1,3.1,2.9,44,'ffd49a',.5); foco(-.6,3.2,3.7,(-1.0,.3,1.6),120,'ffc98a',75,.3); foco(.1,4.6,3.6,(.6,2.5,.5),70,'ffdcae',48,.2); nevoa(.018)
     cam(.15,6.35,1.50,(-.05,1.0,1.50),26)
 @cena_(5)
 def escritorio():
     casca(4.4,7,3.4,papel('pe','174e58'),piso('wood_floor_worn',2.0,ganho=.65,tinta='ffd0a0'),lambri=nogueira(),alt_l=1.1)
-    janela(0,0,.95,1.9,2.05,nogueira(),nx=4,nz=4,luz=170,cor='9fc0ff',fundo=1.5)
+    janela(0,0,.95,1.9,2.05,nogueira(),nx=4,nz=4,luz=85,cor='9fc0ff',fundo=1.5)
     # persiana de madeira
-    for i in range(17): z=1.02+i*.115; o=caixa(-.94,.03,.94,.10,z,z+.012,nogueira(),.003); o.rotation_euler[0]=.55
+    for i in range(17): z=1.02+i*.115; o=caixa(-.94,.18,.94,.25,z,z+.012,nogueira(),.003); o.rotation_euler[0]=.55
     estante(-2.18,.02,-1.12,.34,2.7,'S',7,12); estante(1.12,.02,2.18,.34,2.7,'S',7,15); tapm('escrit',0,3.2,3.6,3.2,('164a54',.35),.55)
     M=mogno(); z=.80
     for s in(-1,1): a=sorted((s*.55,s*1.10)); caixa(a[0],1.75,a[1],2.62,.06,z-.06,M,.012); moldura(s*.825,2.62,.40,.42,.50,M)
@@ -201,7 +201,7 @@ def escritorio():
     pilha(-.92,2.35,z,4,7); poe('magnifying_glass_01',.32,2.42,z+.02,s=1.1,tomba=(90,0),rot=25); poe('mantel_clock_01',.45,1.86,z,s=.9); poe('bronze_shark_statue',-.1,1.85,z,s=.5) if False else None
     poe('ArmChair_01',.0,1.15,0,rot=0,s=1.18); poe('sofa_02',1.55,4.1,0,rot=-78,s=1.0) if False else None; poe('mid_century_lounge_chair',1.25,4.15,0,rot=150,s=.92); poe('mid_century_lounge_chair',-1.35,4.0,0,rot=205,s=.92)
     globo(-1.75,1.3,0,.30); poe('bull_head',1.65,.2,2.72,alt=.5); poe('horse_head',-1.65,.2,2.72,alt=.5)
-    ponto(-.55,2.35,1.55,9,'ffdf9a',.15); foco(0,4.6,3.2,(0,2.2,.8),38,'ffcf9a',55,.3); nevoa(.04,cor='dfeaff')
+    ponto(-.55,2.40,1.18,13,'ffcf80',.05); ponto(-.55,2.75,1.55,12,'ffcf80',.15); foco(.3,4.8,3.2,(0,2.2,.7),150,'ffc98c',58,.3); foco(-1.65,2.2,3.3,(-1.65,.3,1.5),30,'ffc98c',60,.1); foco(1.65,2.2,3.3,(1.65,.3,1.5),30,'ffc98c',60,.1); nevoa(.018,cor='dfeaff')
     cam(.1,6.45,1.58,(0,1.0,1.38),27)
 @cena_(6)
 def musica():
@@ -214,7 +214,7 @@ def musica():
     poe('WoodenTable_02',-1.55,2.35,0,larg=.52) 
     poe('brass_candleholders',.95,3.15,.89,partes=[0],alt=.42) if False else None
     harpa(-1.75,1.35,0,1.32,-25); gt=(1.85,1.7); torno(*gt,0,[(0,0),(.26,0),(.27,.02),(.05,.06),(.04,.40),(.07,.44),(.32,.47),(.32,.50),(0,.50)],mogno(),40); gramofone(*gt,.50,1.15,-25)
-    lustre(.1,3.0,2.95,'Chandelier_02',1.0,40); ponto(1.7,2.9,1.5,8,'ffb870',.1); ponto(-1.6,3.2,1.5,8,'ffb870',.1); nevoa(.035,cor='e3e8ff')
+    lustre(.1,3.0,2.95,'Chandelier_02',1.0,40); ponto(1.9,2.9,1.6,24,'ffb870',.1); ponto(-1.9,3.2,1.6,24,'ffb870',.1); foco(.6,5.4,3.6,(.1,2.6,.6),110,'ffcf9a',50,.3); nevoa(.022,cor='e3e8ff')
     cam(.2,7.0,1.72,(.05,1.0,1.58),25)
 def tampa_piano(c0,l0,c1,l1):
     w,h=c1-c0,l1-l0; P=preto(); pts=[(0,.80),(0,.10),(.03,.03),(.12,0),(.30,0),(.42,.03),(.50,.10),(.545,.20),(.59,.32),(.68,.42),(.82,.50),(.93,.58),(.985,.68),(1,.80)]
@@ -237,7 +237,7 @@ def jogos():
     poe('dartboard',0,.06,1.50,larg=.72); torno(0,0,0,[(.37,0),(.50,0),(.50,.05),(.37,.05)],mogno(),48).matrix_world=Matrix.Translation((0,-.02,1.86))@Matrix.Rotation(math.pi/2,4,'X'); foco(0,1.2,3.2,(0,.05,1.85),30,'ffdcae',38,.04)
     estante_bar(.95,.02,2.1,.30,1.25,2.75); caixa(.85,.02,2.2,.50,0,1.05,mogno(),.015); caixa(.80,.02,2.25,.56,1.05,1.10,tex('tampo_bar','slab_tiles',2,rug=.12,relevo=0),.012); ponto(1.5,.55,2.1,7,'ffb870',.08)
     poe('bar_chair_round_01',1.95,1.25,0,s=1.0); poe('bar_chair_round_01',1.35,1.15,0,s=1.0,rot=30); poe('sofa_02',-1.95,2.6,0,rot=90,s=1.0)
-    ponto(-1.9,1.3,1.9,8,'ffb870',.1); nevoa(.045,cor='fff0dc')
+    ponto(-1.9,1.3,1.9,16,'ffb870',.1); area((1.9,-6.6,2.7),(0,-4.2,.3),85,1.3,'ffc890',1.3); area((-2.2,-6.0,2.4),(.2,-3.5,.3),34,1,'8fb0e8',1.3); nevoa(.032,cor='fff0dc')
     cam(.28,7.05,1.72,(0,1.4,1.30),26)
 def estante_bar(c0,l0,c1,l1,z0,z1):
     M=nogueira(); R=random.Random(9); cs=['7a3a10','1c4a2a','b06a1c','5a1420','d9c27a','204a6a','8a5a20']; caixa(c0,l0,c1,l0+.03,z0,z1,liso('espelho','c9d2d0',.05,1),0)
@@ -254,7 +254,7 @@ def estar():
     poe('brass_candleholders',-.88,.35,1.03,partes=[2] if len(INFO['brass_candleholders'])>2 else [0],alt=.62); poe('brass_candleholders',.88,.35,1.03,partes=[2] if len(INFO['brass_candleholders'])>2 else [0],alt=.62); poe('mantel_clock_01',0,.38,1.03,s=1.1); [ponto(s*.88,.42,1.85,5,'ffad5c',.05) for s in(-1,1)]
     poe('ArmChair_01',-1.15,2.35,0,rot=52,s=1.18); poe('ArmChair_01',1.15,2.35,0,rot=-52,s=1.18); poe('gothic_coffee_table',0,3.3,0,s=.72); poe('tea_set_01',.02,3.3,.405,s=.85,rot=15); poe('round_wooden_table_02',1.9,1.6,0,s=.8); abajur(1.9,1.6,.60,1.1,w=18,pe=.40)
     poe('vintage_grandfather_clock_01',-1.85,.34,0,alt=2.45); poe('bull_head',1.75,.12,2.0,alt=.62); poe('potted_plant_01',-2.0,3.2,0,alt=1.25) if False else None
-    ponto(0,1.3,.55,24,'ff7a30',.25); ponto(0,4.2,2.9,10,'ffcf92',.5); area((-2.2,-4.6,2.4),(0,-2.5,.6),20,1,'6f8fd8',1.6); nevoa(.022,cor='fff0e0')
+    ponto(0,1.3,.55,18,'ff8a42',.25); ponto(0,4.2,2.9,10,'ffcf92',.5); area((-2.1,-5.2,2.7),(.4,-2.2,.5),75,1.2,'8fb0f0',1.8); area((2.1,-5.0,2.9),(-.6,-1.8,.7),42,.9,'ffd9ac',1.2); foco(-1.85,1.7,3.4,(-1.85,.4,1.5),26,'ffe0b0',45,.08); nevoa(.018,cor='fff0e0')
     cam(.0,6.5,1.42,(0,1.0,1.44),26)
 @cena_(9)
 def suite():
@@ -280,6 +280,11 @@ def garagem():
 if __name__=='__main__':
     a=sys.argv; sai=a[1]; quais=list(range(11)) if a[2]=='todas' else [int(x) for x in a[2].split(',')]; alt=int(a[3]) if len(a)>3 else 960; am=int(a[4]) if len(a)>4 else 160
     TRATA.update({'ArmChair_01':dict(ganho=.8,tinta={4:'3f8a5a',5:'8a3a28',8:'b0442e'}.get(quais[0],'8a5a3a')),'dining_chair_02':dict(ganho=1.3),'shrub_02':dict(ganho=.5,tinta='8fc0c0'),'pachira_aquatica_01':dict(ganho=1.1),'wine_barrel_01':dict(ganho=1.0)})
-    EXP={0:.35,1:.45,2:.55,3:.35,4:.45,5:.45,6:.45,7:.35,8:.25,9:.25,10:.3}
+    EXP={0:.5,1:.6,2:.7,3:.5,4:.75,5:.65,6:.6,7:.5,8:.55,9:.4,10:.45}
     for k in quais:
-        nova(); grupo('sala'); mundo('5f78a8',.05); CENAS[k](); motor(round(alt*.75),alt,am,.02 if am>100 else .05,exp=EXP[k]); bpy.context.scene.render.filepath=f'{sai}{k}.png'; bpy.ops.render.render(write_still=True); print('FEITA',k,flush=True)
+        nova(); grupo('sala'); mundo('5f78a8',.05); CENAS[k]()
+        for o in bpy.data.objects:   # lampada de apoio nao aparece nem no reflexo
+            if o.type=='LIGHT':
+                o.visible_camera=False
+                if o.data.type!='AREA': o.visible_glossy=False
+        motor(round(alt*.75),alt,am,.02 if am>100 else .05,exp=EXP[k]); bpy.context.scene.render.filepath=f'{sai}{k}.png'; bpy.ops.render.render(write_still=True); print('FEITA',k,flush=True)

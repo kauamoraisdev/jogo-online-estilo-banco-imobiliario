@@ -8,7 +8,7 @@ def fundo_retrato(k, c, larg):
     P, F = grade(A([[(-w, 0, -h), (w, 0, -h)], [(-w, 0, h), (w, 0, h)]]), False); o = malha('fundo', P, F, m); o.location = c + A([0, y, cz]); u = o.data.uv_layers.new(name='uv'); u.data.foreach_set('uv', [0, 0, 1, 0, 1, 1, 0, 1])
 def luzes(c, cor, k=1.):
     """chave quente de lado, recorte forte atras dos dois lados, enchimento fraco na cor da pessoa"""
-    cl = A(lin(cor)); cl = cl / cl.max(); luz(c + A([-.95, -1.05, .70]), c, 27 * k, .38, (1, .86, .70)); luz(c + A([1.3, -1.2, -.15]), c, 3.2 * k, 1.2, tuple(.45 + .55 * cl)); luz(c + A([.85, .75, .55]), c + A([0, 0, -.02]), 62 * k, .28, (1, .74, .45)); luz(c + A([-.95, .75, .35]), c, 46 * k, .28, tuple(.35 + .65 * cl))
+    cl = A(lin(cor)); cl = cl / cl.max(); cl = cl * (.45 if cor == COR[5] else 1) + (.55 if cor == COR[5] else 0); luz(c + A([-.95, -1.05, .70]), c, 27 * k, .38, (1, .86, .70)); luz(c + A([1.3, -1.2, -.15]), c, 3.2 * k, 1.2, tuple(.45 + .55 * cl)); luz(c + A([.85, .75, .55]), c + A([0, 0, -.02]), 62 * k, .28, (1, .74, .45)); luz(c + A([-.95, .75, .35]), c, 46 * k, .28, tuple(.35 + .65 * cl))
     luz(c + A([-.16, -1.9, .30]), c, 2.2 * k, .12, (1, .97, .92))       # brilho nos olhos
 def retrato(k, esc, spp, sai):
     limpa(); S = cena(int(480 * esc), int(640 * esc), spp, exp=.15, quique=8); mundo(tuple(.03 + .04 * x for x in lin(COR[k])), .5); t = time.time(); c, larg = globals()['ret' + str(k)](); print('montagem', round(time.time() - t, 1))

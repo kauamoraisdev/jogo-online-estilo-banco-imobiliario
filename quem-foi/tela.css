@@ -60,6 +60,7 @@ input{width:100%;min-width:0;min-height:52px;padding:10px 16px;border-radius:var
 .bts>.ultimo{background:var(--tinta);padding:5px;gap:5px;justify-content:stretch}.ultimo>span{flex:1;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;font-size:13px;font-stretch:76%;line-height:1.1}.ultimo img{width:34px;height:44px;object-fit:cover;border-radius:6px;flex:none}.ultimo b{font-weight:650;min-width:0}
 #barra{display:flex;background:var(--noite);padding:0 10px calc(var(--sb) + 6px);gap:2px}#barra button{flex:1;min-width:0;min-height:50px;padding:3px 0;flex-direction:column;font-size:12.500px;font-stretch:84%;gap:3px;background:none;color:var(--suave)}#barra button .ic svg{width:21px;height:21px}
 
+.chegou{flex:none;margin:8px 14px calc(var(--sb) + 12px);min-height:52px;font-weight:750}
 /* folhas */
 #folha{position:fixed;inset:0;z-index:200;background:#060e13b8;display:flex;align-items:flex-end;justify-content:center}#folha[hidden]{display:none}
 .dentro{width:100%;max-width:640px;max-height:calc(100% - var(--st) - 24px);background:var(--noite);border-radius:22px 22px 0 0;display:flex;flex-direction:column;overflow:hidden}.dentro.cheia{height:calc(100% - var(--st) - 24px)}
