@@ -53,10 +53,10 @@ Estados: planejado · implementado sem teste · simulado · testado localmente �
 | Caminhos dos bots prontos em arquivo (797 ms para 16 ms) | diretor | testado localmente (`ferramentas/nav.mjs --confere`) |
 
 ## Agora
-Em andamento: mz-qa (passada final da revisão independente).
+Montagem final pronta, à espera de autorização para ir ao link. M1, M1B e M2 (partida completa contra máquinas e na sala com amigos) testados localmente, em celular simulado. Nada validado em aparelho real.
 
 ## Próximo passo
-Corrigir o que a revisão achar, montar o pacote final e pedir autorização para colocar no link. Depois disso: M3 contas, M4 amigos e voz, M5 servidor online, M6 ranqueada. Esses quatro dependem de um servidor e de contas que ainda não existem.
+Publicar quando o dono autorizar e jogar nos celulares dos amigos. Depois: M3 contas, M4 amigos e voz, M5 servidor online, M6 ranqueada. Esses quatro dependem de um servidor e de contas que ainda não existem.
 
 ## A decidir depois de testar no celular
 - Serra-4 contra colete cheio passa da meta de 0,40 s de longe (0,42 s a 45 m; 0,50 s a 70 m).

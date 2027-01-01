@@ -20,7 +20,7 @@ Medido aqui com desenho por software (`testes/luz.mjs`), não em celular. Quadro
 | Competitivo | 19,3/24,1 → 21,5/29,4 | 18,5/22,5 → 20,7/27,6 | 20,6/23,4 → 23,4/28,1 | 19,4/26,0 → 21,2/30,1 | 24,4/29,1 → 26,8/33,4 | 12,7/17,7 → 13,6/20,2 |
 | Qualidade máxima | 16,2/20,5 → 17,1/24,5 | 18,1/21,9 → 19,1/26,0 | 22,0/24,4 → 22,4/26,9 | 16,1/22,8 → 17,1/26,6 | 19,8/24,5 → 20,4/27,5 | 10,5/15,7 → 11,0/18,4 |
 
-Econômico × Alto na mesma vista: no Econômico o inimigo se destaca mais nas 6 situações pela claridade, e em 5 das 6 pela diferença total (empate na sombra a 45 m). Quem tem celular simples não fica em desvantagem para enxergar.
+Econômico × Alto na mesma vista: no Econômico o inimigo se destaca mais nas 6 situações pela claridade, e em 5 das 6 pela diferença total (empate na sombra a 45 m). Quem tem celular simples não fica em desvantagem para enxergar. Em 12 pontos sorteados (`testes/qa-visao.mjs`) a diferença é maior: 1,4 vez. Ficou assim de propósito: o perfil Competitivo, disponível em qualquer aparelho, enxerga igual ao Econômico.
 
 ## O que ficou fraco
 - Serrilhado no Alto melhorou pouco (erro 7,45 → 7,05 e 9,76 → 8,57 contra referência de 16 amostras). MSAA 4x seria melhor, mas gasta 100 MB ou mais.

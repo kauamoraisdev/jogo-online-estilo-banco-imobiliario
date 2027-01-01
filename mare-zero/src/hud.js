@@ -84,7 +84,7 @@ E.on('rodada', d => {
   const I = Partida.int, a = J.eu; if (!I || !a) return; const l = I.lado(a); sujo = true;
   if (d.fase === 'compra') { const trocou = ladoAnt !== null && ladoAnt !== l; ladoAnt = l; N.assiste.hidden = N.morto.hidden = true; const t = I.par ? 'Par extra ' + I.par + '. Todos com o mesmo dinheiro.' : trocou ? 'Lados trocados. Agora você ' + (l ? 'defende.' : 'ataca.') : FAZ[l] + '.'; Hud.novaCompra = true; Compra.abre('Rodada ' + I.rodada + ', ' + LADO[l].toLowerCase(), t); if (trocou || I.par) aviso(t, 4); }
   if (d.fase === 'acao') { Compra.fecha(); anuncia(LADO[l], FAZ[l], 2.8); }
-  if (d.fase === 'intervalo' && I.dec) { const g = I.dec.time === a.time; anuncia(g ? 'Rodada vencida' : 'Rodada perdida', MOTIVOS[I.dec.motivo] || '', 4.6, g ? 'bom' : ''); }
+  if (d.fase === 'intervalo' && I.dec) { const g = I.dec.time === a.time; anuncia(g ? 'Rodada vencida' : 'Rodada perdida', I.dec.motivo === 'eliminados' ? (g ? 'Time adversário eliminado' : 'Seu time foi eliminado') : MOTIVOS[I.dec.motivo] || '', 4.6, g ? 'bom' : ''); }
 });
 E.on('objetivo', d => { const I = Partida.int, a = J.eu; if (d.passo !== 'ativou' || !I || !a) return; const at = I.lado(a) === 0; anuncia('Transmissão ativa em ' + d.obj, at ? 'Segure o ponto até o fim da contagem' : 'Chegue lá e segure para interromper', 3, 'ale'); });
 /* ===== placar: tambem usado no fim da partida ===== */
@@ -109,12 +109,13 @@ function radar(a, meu) {
   x.setTransform(1, 0, 0, 1, R, R); x.fillStyle = '#fff'; x.strokeStyle = 'rgba(0,0,0,.6)'; x.lineWidth = 1.5 * e; x.beginPath(); x.moveTo(0, -10 * e); x.lineTo(7.500 * e, 8 * e); x.lineTo(0, 4 * e); x.lineTo(-7.500 * e, 8 * e); x.closePath(); x.stroke(); x.fill(); x.restore(); x.strokeStyle = J.op.contraste ? '#fff' : 'rgba(255,255,255,.38)'; x.lineWidth = 1.5 * e; x.beginPath(); x.arc(R, R, R - e, 0, 7); x.stroke();
 }
 /* ===== A e B no mundo: letra e distancia; fora da vista viram seta em volta do centro ===== */
+let ladoB = 1;
 function alvos(I, a) {
-  const c = J.camera, at = I.fase === 'acao' || I.fase === 'compra' || I.fase === 'transmissao'; if (at) c.updateWorldMatrix(true, false); let n = 0;
+  const c = J.camera, at = I.fase === 'acao' || I.fase === 'compra' || I.fase === 'transmissao'; if (at) c.updateWorldMatrix(true, false); let n = 0, pX = -1e4, pY = 0;
   for (const k in I.amb.objetivos) {
     const m = N.alvos[n++], p = I.amb.objetivos[k].p, on = I.obj?.k === k, dist = Math.hypot(p[0] - c.position.x, p[2] - c.position.z), ver = at && (!I.obj || on) && dist > I.amb.objetivos[k].r + .6 && !(a.vivo && a.ads > .5); if (!m) break; some(m.e, !ver, 'ob' + k); if (!ver) continue;
     v.set(p[0], p[1] + 1.5, p[2]).applyMatrix4(c.matrixWorldInverse); const f = T.h / 2 / Math.tan(c.fov * Math.PI / 360), fr = v.z < -.2; let x = fr ? v.x / -v.z * f : v.x * 1e3, y = fr ? -v.y / -v.z * f : Math.abs(v.y) * 1e3 + 1; const rx = AREA.w * .27, ry = AREA.h * .27, e = Math.hypot(x / rx, y / ry), fora = !fr || Math.abs(x) > AREA.w * .3 || Math.abs(y) > AREA.h * .34; if (fora) { x /= e; y /= e; if (mu('oa' + k, Math.round(Math.atan2(x, -y) * 40))) m.seta.style.transform = 'rotate(' + Math.atan2(x, -y).toFixed(2) + 'rad)'; }
-    cl(m.e, 'fora', fora, 'of' + k); cl(m.e, 'on', on, 'oo' + k); cl(m.e, 'perto', !fora && Math.hypot(x, y) < T.h * .13, 'op' + k); const X = Math.round(T.w / 2 + x), Y = Math.round(T.h / 2 + y); if (mu('ox' + k, X * 8192 + Y)) m.e.style.transform = `translate(${X}px,${Y}px)`; if (mu('od' + k, Math.round(dist))) m.m.textContent = Math.round(dist) + ' m';
+    cl(m.e, 'fora', fora, 'of' + k); cl(m.e, 'on', on, 'oo' + k); cl(m.e, 'perto', !fora && Math.hypot(x, y) < T.h * .13, 'op' + k); const X = Math.round(T.w / 2 + x); let Y = Math.round(T.h / 2 + y); if (Math.abs(Y - pY) > 14) ladoB = Y > pY ? 1 : -1; if (Math.abs(X - pX) < 34 && Math.abs(Y - pY) < 54) Y = pY + 54 * ladoB; /* na mesma direcao: um embaixo do outro, nunca por cima */ pX = X; pY = Y; if (mu('ox' + k, X * 8192 + Y)) m.e.style.transform = `translate(${X}px,${Y}px)`; if (mu('od' + k, Math.round(dist))) m.m.textContent = Math.round(dist) + ' m';
   }
 }
 /* ===== por quadro ===== */
@@ -132,7 +133,7 @@ export function passoHud(dt) {
     cl(EL.topo, 'trans', tx); if (tx) esc(N.bt, 'bt', lim((I.obj.t1 - J.t) / (I.obj.t1 - I.obj.t0), 0, 1)); cl(EL.topo, 'fim', I.fase === 'acao' && P.resta < 10.5);
     if ((tIn -= dt) < 0) { tIn = .1; opc = a.vivo ? I.opcao(a) : null; } const ac = I.acao, minha = ac && ac.id === a.id, op = minha ? ac : opc, outro = ac && !minha ? J.atores.get(ac.id) : null, amigo = outro && outro.time === a.time; some(EL.interage, !op || !!amigo, 'in'); if (op && mu('io', op.tipo)) { N.ii.innerHTML = ico(op.tipo); N.it.textContent = op.tipo === 'ativa' ? 'Ativar' : 'Interromper'; } enche('interage', minha ? (J.t - ac.t0) / (ac.t1 - ac.t0) : 0); cl(EL.interage, 'on', !!minha, 'ion');
     const faz = minha ? 1 : amigo && Math.hypot(outro.pos.x - a.pos.x, outro.pos.z - a.pos.z) < 60 ? 2 : 0; some(N.faz, !faz, 'fz'); if (faz) { if (mu('fzt', faz + ac.tipo + ac.obj + ac.id)) N.faz.firstChild.textContent = faz === 1 ? (ac.tipo === 'ativa' ? 'Ativando ' : 'Interrompendo ') + ac.obj + '. Não solte' : outro.nome + (ac.tipo === 'ativa' ? ' está ativando ' : ' está interrompendo ') + ac.obj; esc(N.faz.lastChild.firstChild, 'fzp', lim((J.t - ac.t0) / (ac.t1 - ac.t0), 0, 1)); } alvos(I, a); Compra.passo(I, a);
-    const cp = I.fase === 'compra' && a.vivo && !Compra.aberta; some(EL.compra, !cp, 'cp'); if (cp && mu('cg', a.grana)) N.cg.textContent = '$ ' + a.grana;
+    const cp = I.fase === 'compra' && a.vivo && a.grana !== undefined && !Compra.aberta; some(EL.compra, !cp, 'cp'); if (cp && mu('cg', a.grana)) N.cg.textContent = '$ ' + a.grana;
   } else { some(EL.interage, !Hud.prova, 'in'); some(EL.compra, true, 'cp'); some(N.faz, true, 'fz'); for (let i = 0; i < 2; i++) some(N.alvos[i].e, true, 'ob' + (i ? 'B' : 'A')); if (mu('l3', 'x' + P.meta + tr)) { if (!tr) N.sub.textContent = P.meta ? 'Meta ' + P.meta : ''; N.l3.hidden = true; } }
   if (P.fase === 'contagem') { if (N.conta.hidden) N.conta.hidden = false; if (mu('ct', Math.max(1, Math.ceil(P.conta)))) { N.conta.textContent = I ? '' : ult.ct; E.emit('conta', ult.ct); } }
   const pl = C.placar && P.fase !== 'fim'; some(N.placar, !pl, 'pl'); if (pl && (sujo || !N.placar.firstChild)) { sujo = false; N.placar.replaceChildren(tabela()); } cl(EL.placar, 'on', !!C.placar, 'plb'); cl(h, 'plc', !!pl, 'plc'); cl(h, 'anu', tAn > 0, 'anu');

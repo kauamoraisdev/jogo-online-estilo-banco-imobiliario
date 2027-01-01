@@ -98,7 +98,7 @@ function puxa() { while (puxando < 2 && espera.length) { puxando++; busca(espera
 const LIM_ = { t: -5, g: 1.89 };
 function curvaTeto() { const n = 8193, c = new Float32Array(n), a = .62, b = .17; for (let i = 0; i < n; i++) { const x = (i / (n - 1) * 2 - 1) * 4, m = Math.abs(x); c[i] = Math.sign(x) * (m <= a ? m : a + b * Math.tanh((m - a) / b)); } return c; }
 function monta() {
-  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; const c = new C({ latencyHint: 'interactive' }), G = v => { const g = c.createGain(); g.gain.value = v; return g; };
+  const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} /* iPhone: toca mesmo com a chave de silencioso ligada */ const c = new C({ latencyHint: 'interactive' }), G = v => { const g = c.createGain(); g.gain.value = v; return g; };
   S = { ctx: c, canal: {}, pistas: { dir: [], est: [], hrtf: [] }, jogo: G(1), surdo: c.createBiquadFilter(), surdoG: G(1), soma: G(1), comp: c.createDynamicsCompressor(), pre: G(.25 * 10 ** (-LIM_.g / 20)), teto: c.createWaveShaper(), mestre: G(volume(J.op.som)), eco: G(1), ecoG: G(1), salas: [0, 1].map(() => ({ i: G(0), c: c.createConvolver(), nome: '', t: 0 })), abaixo: G(1) };
   for (const n of CANAIS) S.canal[n] = G(1); S.canal.int.gain.value = volume(J.op.volInt); S.canal.musica.gain.value = volume(J.op.musica); S.canal.amb.gain.value = volume(J.op.volAmb);
   for (const n of ['armas', 'passos', 'mundo']) S.canal[n].connect(S.jogo); S.canal.amb.connect(S.abaixo); S.abaixo.connect(S.jogo); S.ecoG.connect(S.jogo); for (const q of S.salas) { q.c.normalize = false; S.eco.connect(q.i); q.i.connect(q.c); q.c.connect(S.ecoG); }

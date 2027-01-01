@@ -8,7 +8,7 @@ export const ECON = {
   abate: { pistola: 300, smg: 450, escopeta: 500, fuzil: 300, precisao: 150, apoio: 250, faca: 800, granada: 300 },
   itens: { colete: { nome: 'Colete', custo: 650 }, capacete: { nome: 'Colete e capacete', custo: 1000 }, frag: { nome: 'Granada', custo: 300, max: 1 }, fumaca: { nome: 'Fumaça', custo: 300, max: 1 }, luz: { nome: 'Clarão', custo: 200, max: 2 } }
 };
-export const MOTIVOS = { eliminados: 'Equipe eliminada', tempo: 'Tempo esgotado', transmitida: 'Transmissão concluída', interrompida: 'Transmissão interrompida' };
+export const MOTIVOS = { eliminados: 'Time eliminado', tempo: 'Tempo esgotado', transmitida: 'Transmissão concluída', interrompida: 'Transmissão interrompida' };
 const base = a => { a.kit = [null, 'cais9', 'faca']; a.colete = 0; a.capacete = false; a.granadas = { frag: 0, fumaca: 0, luz: 0 }; };
 export class Intervencao {
   /* regra = MODOS.intervencao; armas = ARMAS; amb = {atores() -> lista, objetivos {A:{p:[x,y,z],r},B}, emite(nome, dados), prepara(ator, lado)} */
@@ -27,16 +27,17 @@ export class Intervencao {
     this.amb.emite('rodada', { fase: 'compra', n: this.rodada, trocou: zera && !this.par, extra: this.par });
   }
   /* ---- compra ---- */
-  preco(i) { return ECON.itens[i]?.custo ?? this.armas[i]?.custo; }
+  /* quem ja tem o colete cheio de outra rodada paga so o capacete */
+  preco(i, a) { return i === 'capacete' && a && a.colete >= 100 && !a.capacete && !a.compras?.some(c => c.i === 'colete') ? ECON.itens.capacete.custo - ECON.itens.colete.custo : ECON.itens[i]?.custo ?? this.armas[i]?.custo; }
   pode(a, i) { // null = pode; texto = motivo para mostrar
-    const c = this.preco(i), it = ECON.itens[i], w = this.armas[i]; if (c === undefined) return 'Item inválido'; if (this.fase !== 'compra') return 'A compra acabou'; if (!a.vivo) return 'Espere a próxima rodada';
+    const c = this.preco(i, a), it = ECON.itens[i], w = this.armas[i]; if (c === undefined) return 'Item inválido'; if (this.fase !== 'compra') return 'A compra acabou'; if (!a.vivo) return 'Espere a próxima rodada';
     if (w && a.kit.includes(i)) return 'Você já tem'; if (i === 'colete' && a.colete >= 100) return 'Você já tem'; if (i === 'capacete' && a.colete >= 100 && a.capacete) return 'Você já tem'; if (it?.max && a.granadas[i] >= it.max) return 'Limite atingido'; if (a.grana + this.volta(a, i) < c) return 'Dinheiro insuficiente'; return null;
   }
   vaga(i) { return this.armas[i] ? (this.armas[i].classe === 'pistola' ? 1 : 0) : null; }
   /* arma comprada nesta rodada volta inteira quando e trocada por outra da mesma vaga */
   volta(a, i) { const v = this.vaga(i); if (v === null) return i === 'capacete' && a.compras.some(c => c.i === 'colete') ? ECON.itens.colete.custo : 0; return a.compras.find(c => c.v === v)?.custo || 0; }
   compra(a, i) {
-    const n = this.pode(a, i); if (n) return n; const v = this.vaga(i), custo = this.preco(i);
+    const n = this.pode(a, i); if (n) return n; const v = this.vaga(i), custo = this.preco(i, a);
     if (v !== null) { const k = a.compras.findIndex(c => c.v === v); let antes = a.kit[v]; if (k >= 0) { a.grana += a.compras[k].custo; antes = a.compras[k].antes; a.compras.splice(k, 1); } a.compras.push({ i, v, custo, antes }); a.kit[v] = i; if (a.mun) delete a.mun[i]; }
     else { if (i === 'capacete') { const k = a.compras.findIndex(c => c.i === 'colete'); if (k >= 0) { a.grana += a.compras[k].custo; a.colete = a.compras[k].antes[0]; a.compras.splice(k, 1); } } a.compras.push({ i, v, custo, antes: [a.colete, a.capacete] }); if (i === 'colete' || i === 'capacete') { a.colete = 100; if (i === 'capacete') a.capacete = true; } else a.granadas[i]++; }
     a.grana -= custo; this.amb.emite('compra', { a, i, v }); return null;

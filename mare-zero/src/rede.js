@@ -1,4 +1,4 @@
-/* Sala online ate 8. Um celular (dono) manda na partida; os outros falam direto com ele por WebRTC. Se a operadora nao deixar ligar direto, vai pelo correio (MQTT), com menos quadros.
+/* Sala online ate 10. Um celular (dono) manda na partida; os outros falam direto com ele por WebRTC. Se a operadora nao deixar ligar direto, vai pelo correio (MQTT), com menos quadros.
    Se o dono sair ou congelar, o proximo da lista assume sozinho. Cada celular decide o proprio movimento e os proprios acertos. */
 import { E, J, V, ang, mix, lim, rnd } from './base.js';
 import { ARMAS, PRIMARIAS, SECUNDARIAS } from './config.js';
