@@ -3,6 +3,7 @@ Saida: maos_c.png cor (sRGB) · maos_n.png RG normal, B camada do micro relevo (
 import numpy as np, sys, os, json, math
 from PIL import Image
 from scipy import ndimage as nd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from armas_manga import dobras, vincos
 TMP = os.environ.get('SAIARMAS', '/tmp/claude-0/s/402155607738/scratchpad/mz-arte-armas/armas'); R = int(sys.argv[1]) if len(sys.argv) > 1 else 1024; g = np.load(TMP + '/maos_geo.npz'); rs = np.random.RandomState(5); AT = float(g['AT']); MMT = AT * 1000 / R # mm por texel
 sm = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); OP, OR = g['OP'], g['OR']; PT = g['PT']
 C1, W1, T1, U1 = g['C1'], g['W1'], g['T1'], g['U1']; T2, U2, Vm, W2, sv, av = g['T2'], g['U2'], g['Vm'], g['W2'], g['sv'], g['av']; LA = float(g['LA'])
@@ -78,17 +79,28 @@ py = Y + 6; w = sm(9.4, 8.9, np.abs(py)) * luva; h += sm(10, 9, np.abs(py)) * 1.
 q = sm(.3, -.3, np.maximum(np.abs(X + 6) - 5.5, np.abs(py) - 2.6)) * costas * luva; poe(q, [.33, .36, .36]) # etiqueta
 # --- MANGA ---
 S, cv, svv, uu = (O2[..., i] for i in range(4)); i2 = nd.distance_transform_edt(~M2, return_indices=True)[1]; S, cv, svv = (k[i2[0], i2[1]] for k in (S, cv, svv)); an = np.arctan2(svv, cv) % (2 * math.pi)
-def dob(ps, an): u = an / (2 * math.pi); s = ps / 10; L = LA * 100; w = .9 * np.sin(2 * math.pi * (u + s * .021)) + .5 * np.sin(2 * math.pi * (u * 2 - s * .035) + 1.3); c1 = 1 - np.abs(np.sin(s * .52 + w * 1.5 + np.sin(2 * math.pi * u + .7) * 1.2)); c2 = 1 - np.abs(np.sin(s * .83 - w * 1.1 + np.sin(2 * math.pi * u * 2 + 2.) * .9 + 1.)); env = .35 + .9 * np.exp(-((s - 7) / 5.) ** 2) + 1.1 * np.exp(-((s - L) / 7.) ** 2); mz = .5 + .5 * np.sin(2 * math.pi * (u + .013 * s)); return c1, c2, env, mz
-c1, c2, env, mz = dob(S, an); fi = np.maximum(c1 ** 2.6 * mz, c2 ** 2.8 * (1 - mz)) * env; q3 = np.stack([np.cos(an) * 45, np.sin(an) * 45, S], -1); r3 = ruido3(q3, .05, 9); mi = nd.gaussian_filter(np.clip(1 - np.abs(ruido3(q3 * [1.3, 1.3, .6] + r3[..., None] * 2.5, .05, 11, 2)) * 1.1, 0, 1) ** 2, 1.6 / MMT); hm = nd.gaussian_filter(fi, .8 / MMT) * 1.7 + mi * .8 * (.35 + env * .5) + r3 * .15; pu = sm(36, 33, S); hm = hm * (1 - pu) + pu * (.35 * np.sin(S / 2.1 * 2 * math.pi) * sm(0, 4, S - 10) * sm(36, 34, S)) # punho canelado
-C_MAN = np.array([.040, .064, .075]); cm_ = C_MAN * (1 + .10 * r3[..., None] * .5) * (1 + .22 * fi[..., None]) ; cm_ = cm_ * (1 - pu[..., None]) + pu[..., None] * C_MAN * .62
-cor[manga] = cm_[manga]; h[manga] = hm[manga]; rug[manga] = .9; cam[manga] = 1.; fo[manga] = np.where(pu > .5, .2, 1.)[manga]; oc[manga] = (np.clip(.72 + .35 * np.clip(hm / 1.6, 0, 1), 0, 1) * (1 - .35 * np.exp(-((S - 37) / 2.5) ** 2)))[manga]
-def lm(dist, ph): # costura dupla da manga
-    global h
-    for k in (-1.6, 1.6): p = (np.abs(dist - k) < .4) * (np.sin(ph / 3.4 * 2 * math.pi) > -.3) * manga; p = nd.gaussian_filter(p.astype(float), .5); h += p * .3; poe(np.clip(p * 1.2, 0, 1), C_MAN * 2.1)
-    h -= np.exp(-(dist / .7) ** 2) * .5 * manga; oc[...] *= 1 - .4 * np.exp(-(dist / .9) ** 2) * manga
-lm((an - 4.35) * 46, S); lm(np.where(np.abs(an - math.pi) < 1.3, S - 150, 99), an * 46); lm(S - 40.5, an * 40)
+# cor da manga NAO e cor: R = claro/escuro (.5 = tinta pura), G = mancha (0, .5, 1 = primeira, segunda e terceira tinta do time), B = linha da costura. As tintas entram no jogo (uniforme uManga)
+sm_ = S / 1000; H = dobras(sm_, an, LA); Vn = vincos(sm_, an, LA); q3 = np.stack([np.cos(an) * 45, np.sin(an) * 45, S], -1); r3 = ruido3(q3, .05, 9); r4 = ruido3(q3 * [1, 1, .55], .028, 33, 4); LAm = LA * 1000
+hm = Vn * 1.15 + H * .22 + r3 * .12; som = np.clip((nd.gaussian_filter(H, 9) - H) * .16 + (nd.gaussian_filter(Vn, 7) - Vn) * .34, -.35, .6) # vale escurece, crista desbota
+sh = .5 * (1 - som) * (1 + .10 * np.clip(r3, -1.4, 1.4)) * (1 + .10 * np.clip(H / 4, -1, 1)); lnh = np.zeros((R, R)); oc_ = np.clip(1 - np.clip(som, 0, 1) * 1.05, .3, 1)
+man = np.clip(.5 * sm(.25, .33, r4) + .5 * sm(.95, 1.03, r4), 0, 1) # manchas de borda firme
+def pes(dist, ph, passo=3.4, larg=.42, m=1.): # pesponto da manga
+    global hm, lnh
+    p = (np.abs(dist) < larg) * (np.sin(ph / passo * 2 * math.pi) > -.35) * m; p = nd.gaussian_filter(p.astype(float), .55); hm = hm + p * .34; lnh = np.maximum(lnh, np.clip(p * 1.35, 0, 1))
+def vala(dist, f=.55, l=.8, m=1.):
+    global hm, oc_
+    hm = hm - np.exp(-(dist / l) ** 2) * f * m; oc_ = oc_ * (1 - .45 * np.exp(-(dist / (l * 1.5)) ** 2) * m)
+RA = 45. # raio medio, mm por radiano
+for a0 in (4.35, 1.05): # duas costuras ao longo do braco, com pano franzido dos dois lados
+    d_ = ((an - a0 + math.pi) % (2 * math.pi) - math.pi) * RA; vala(d_, .7, .8); pes(d_ - 2.2, S); pes(d_ + 2.2, S) if a0 > 2 else None; hm = hm + np.exp(-(d_ / 9.) ** 2) * .42 * np.sin(S / 8.2 * 2 * math.pi + np.sin(S * .11) * 1.5) * sm(38, 46, S)
+# punho: barra dobrada com dois pespontos e aba de velcro
+ba = sm(37.5, 36.5, S); hm = hm * (1 - ba * .8) + ba * (.9 - .12 * np.cos(S / 1.9 * 2 * math.pi)); vala(S - 37.8, .9, 1.); pes(S - 34.2, an * RA, m=1.); pes(S - 14.5, an * RA, m=1.); sh = sh * (1 - .10 * ba)
+dv = ((an - 2.55 + math.pi) % (2 * math.pi) - math.pi) * 34; ab = np.maximum(np.abs(dv) - 24, np.abs(S - 24.5) - 8.6); abm = sm(.5, -.5, ab); hm = hm + abm * 1.5; vala(ab, .8, 1.); pes(ab + 2.2, dv + S); sh = sh * (1 - .16 * abm); xx = np.maximum(np.abs(dv - 13) - 6, np.abs(S - 24.5) - 5); pes(np.minimum(np.abs(xx), np.minimum(np.abs(dv - 13 - (S - 24.5)), np.abs(dv - 13 + (S - 24.5))) + 99 * (xx > 0)), dv + S, m=(xx < .6))
+# reforco do cotovelo: chapa costurada em volta, do lado de fora
+de = ((an - math.pi + math.pi) % (2 * math.pi) - math.pi) * RA; ref = (np.sqrt((de / 46) ** 2 + ((S - LAm) / 74) ** 2) - 1) * 50 + .10 * np.abs(de); rm = sm(.5, -.5, ref); hm = hm + rm * .8; vala(ref, .7, .9); pes(ref + 2.4, de + S); pes(ref + 5.6, de + S); sh = sh * (1 - .13 * rm)
+cor_m = np.stack([np.clip(sh, .05, 1), man * (1 - rm) + .5 * rm, lnh], -1); cor[manga] = cor_m[manga]; h[manga] = hm[manga]; rug[manga] = (.9 - .10 * np.clip(H / 5, 0, 1))[manga]; cam[manga] = 1.; fo[manga] = np.where((S > 38), 1., .75)[manga]; oc[manga] = (oc_ * (1 - .3 * np.exp(-((S - 39.5) / 2.5) ** 2)))[manga]
 # --- desgaste e sujeira geral ---
-suj = ruido3(np.where(manga[..., None], q3, P), .03, 21); cor *= (1 + .16 * np.clip(suj, -1.5, 1.5))[..., None]; cor = np.clip(cor * (.86 + .14 * oc)[..., None], .004, 1)
+suj = ruido3(np.where(manga[..., None], q3, P), .03, 21); tinta = np.where(manga[..., None], [1., 0., 0.], 1.); cor = cor * (1 + tinta * ((1 + .16 * np.clip(suj, -1.5, 1.5)) * (.86 + .14 * oc) - 1)[..., None]); cor = np.clip(cor, .004, 1)
 # altura -> normal; oclusao de fresta
 h = nd.gaussian_filter(h, .55); gx = np.gradient(h, axis=1) / MMT; gy = np.gradient(h, axis=0) / MMT; ff = 1.; l = np.sqrt((gx * ff) ** 2 + (gy * ff) ** 2 + 1); nx, ny = -gx * ff / l, -gy * ff / l; cav = np.clip((nd.gaussian_filter(h, 3.5) - h) * .55, 0, .6); oc = np.clip(oc * (1 - cav), .15, 1)
 srgb = lambda x: np.where(x <= .0031308, x * 12.92, 1.055 * np.power(np.maximum(x, 1e-9), 1 / 2.4) - .055)
@@ -101,4 +113,4 @@ ch = np.concatenate([np.round(V * 1e5), np.round(N * 80), np.round(U * 16384)], 
 with open(TMP + '/maos.bin', 'wb') as f:
     for x, ty in ((V[i0], '<f4'), (N[i0], '<f4'), (np.stack([U[i0, 0], 1 - U[i0, 1]], 1), '<f4'), (jo[i0], '<f4'), (we[i0], '<f4'), (inv, '<u4')): f.write(x.astype(ty).tobytes())
 OSS = ['braco', 'ante', 'torce', 'mao'] + [f'd{i}{j}' for i in range(1, 6) for j in range(1, 4)]
-json.dump({'verts': len(i0), 'ind': len(inv), 'uvm': AT, 'ossos': [{'n': OSS[i], 'pai': int(g['OI'][i]), 'p': np.round(OP[i], 6).tolist(), 'r': np.round(OR[i], 6).tolist()} for i in range(19)], 'pontas': np.round(PT, 6).tolist()}, open(TMP + '/maos.json', 'w')); print('braco tri', len(inv) // 3, 'vert', len(i0), 'mm/texel %.2f' % MMT)
+json.dump({'verts': len(i0), 'ind': len(inv), 'uvm': AT, 'manga': 1 - (yb - 4) / R, 'ossos': [{'n': OSS[i], 'pai': int(g['OI'][i]), 'p': np.round(OP[i], 6).tolist(), 'r': np.round(OR[i], 6).tolist()} for i in range(19)], 'pontas': np.round(PT, 6).tolist()}, open(TMP + '/maos.json', 'w')); print('braco tri', len(inv) // 3, 'vert', len(i0), 'mm/texel %.2f' % MMT)

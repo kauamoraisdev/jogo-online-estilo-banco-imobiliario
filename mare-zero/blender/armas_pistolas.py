@@ -49,11 +49,11 @@ def cais9():
     # corpo do meio com guarda-mato
     g = prisma('guarda', 'x', [(-3, 6), (-2, -14, 6), (44, -21, 5), (52, -31.5, 9), (92, -31.5, 12), (103, -8, 8), (106, 6)], -6.4, 6.4, 6); corta(g, prisma('vao', 'x', [(52.5, 3, 4), (52.5, -12, 5), (57, -27.2, 7), (88.5, -27.2, 9), (97, -8, 6), (98.5, 3, 3)], -20, 20, 6)); A.poe(g, 'poli', 'corpo', .9, 40, 2)
     me = prisma('meio', 'x', [(-18, 13.6), (-20.5, 10, 2), (-18, 6.4, 2), (-6, 5.4, 5), (1, -4, 6), (2, -20), (46, -20, 6), (50, -6, 6), (56, 3.5, 4), (112, 3.5), (118, 13.6)], -13.6, 13.6, 5); A.poe(me, 'poli', 'corpo', 1.5, 40, 2, imp=1.2)
-    _cabo(A, 24.4, 0, 2, -88, .31, 13.9, prof=23)
+    _cabo(A, 24.4, 0, 2, -80, .31, 15, prof=24)
     # talas laterais com textura
     for q in (-1, 1):
-        t = prisma('tala', 'x', [(5, -6, 5), (43, -9, 6), (37, -36, 12), (23.5, -80, 5), (-14.5, -74, 5), (-4, -36, 14)], 0, 1.6, 5)
-        for v in t.data.vertices: v.co.x = q * (v.co.x + (13.65 - abs((v.co.z / MM + 42)) * .009) * MM)
+        t = prisma('tala', 'x', [(5, -6, 5), (43, -9, 6), (37, -36, 12), (25.5, -73, 5), (-12.5, -67, 5), (-4, -36, 14)], 0, 1.6, 5)
+        for v in t.data.vertices: v.co.x = q * (v.co.x + (14.75 - abs((v.co.z / MM + 42)) * .009) * MM)
         if q < 0: t.data.flip_normals()
         A.poe(t, 'borr', 'corpo', .6, 40, 1, imp=1.3)
     # estrias na frente do cabo
@@ -72,8 +72,8 @@ def cais9():
     h = prisma('cao', 'x', [(-19, 14), (-13, 14), (-14.5, 24, 2), (-19.5, 31.4, 2), (-27.6, 33.4, 1.6), (-29, 30.4, 1.4), (-24, 26.4, 2), (-22.6, 20, 3)], -3.2, 3.2, 3); A.poe(h, 'aco', 'cao', .5, imp=1.3); A.pivo('cao', 0, -15, 14)
     # ---- carregador ----
     inc = .31
-    pm = loft('pente', [[(x, y, z + (y - (24 + (z - 2) * inc)) * -inc * .55) for x, y in sup(0, 24 + (z - 2) * inc, 10.6, 19.4, 5, 16, .5)] for z in (0, -30, -60, -90)]); A.poe(pm, 'aco', 'pente', .3, 40, imp=.8)
-    bs = loft('base', [[(x, y, z + (y - yc) * -inc * .55) for x, y in sup(0, yc, w, h, 4, 20, .5)] for z, yc, w, h in ((-88.2, -2.2, 14.2, 25.4), (-90, -2.7, 14.6, 25.9), (-97.6, -5, 14.4, 25.9), (-99, -5.4, 13.4, 24.9))]); A.poe(bs, 'poli', 'pente', .4, 40, imp=.8)
+    pm = loft('pente', [[(x, y, z + (y - (24 + (z - 2) * inc)) * -inc * .55) for x, y in sup(0, 24 + (z - 2) * inc, 10.6, 19.4, 5, 16, .5)] for z in (0, -30, -60, -82)]); A.poe(pm, 'aco', 'pente', .3, 40, imp=.8)
+    bs = loft('base', [[(x, y, z + (y - yc) * -inc * .55) for x, y in sup(0, yc, w, h, 4, 20, .5)] for z, yc, w, h in ((-80.2, .3, 15.2, 26), (-82, -.2, 15.6, 26.5), (-88.6, -2.3, 15.4, 26.5), (-90, -2.7, 14.4, 25.5))]); A.poe(bs, 'poli', 'pente', .4, 40, imp=.8)
     la = loft('labio', [[(x, y, z - (y - 27) * inc * .55) for x, y in sup(0, 26, w, h, 5, 16, .5)] for z, w, h in ((-1, 10.6, 19.4), (6, 10.4, 18.6), (9, 7, 17))]); A.poe(la, 'aco', 'pente', .3, 40, imp=.6)
     ba = torno('bala', [(14, 4.8), (15, 4.95), (33, 4.9), (33.5, 4.5), (39, 3.6), (43.4, 1.4)], 'y', (0, 13.4), 14); pinta(ba, 'cobre', lambda p, n: p.y > 33.4); A.poe(ba, 'lat', 'pente', 0, imp=.4)
     A.pivo('pente', 0, 26, 0); A.pivo('ferrolho', 0, 0, zc)

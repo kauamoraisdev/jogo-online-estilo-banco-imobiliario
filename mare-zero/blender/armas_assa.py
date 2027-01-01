@@ -38,8 +38,9 @@ def ilhas_uv(o):
             c = (T[f, k], round(U[f * 3 + k, 0], 5), round(U[f * 3 + k, 1], 5)); g = ch.setdefault(c, f); a, b = ac(g), ac(f)
             if a != b: pai[b] = a
     il = np.array([ac(i) for i in range(nf)]); No = np.empty(nf * 3); m.polygons.foreach_get('normal', No); No = No.reshape(-1, 3); Ar = np.empty(nf); m.polygons.foreach_get('area', Ar); Im = np.empty(nf); m.attributes['imp'].data.foreach_get('value', Im); P = U.reshape(-1, 3, 2); au = np.abs(cz2(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])) / 2
+    rz = {i: math.sqrt(Ar[il == i].sum() / max(au[il == i].sum(), 1e-14)) for i in np.unique(il)}; teto = float(np.median(list(rz.values()))) * 2.5 # ilha quase sem area nao pode crescer e espremer as outras
     for i in np.unique(il):
-        s = il == i; a = Ar[s].sum(); nm = (No[s] * Ar[s, None]).sum(0) / max(a, 1e-12); v = 1. + .15 * (nm[0] < -.4) + .12 * (nm[2] > .5) + .1 * (nm[1] < -.5) - .28 * (nm[2] < -.6) - .3 * (nm[1] > .7) - .1 * (nm[0] > .5); d = math.sqrt(a / max(au[s].sum(), 1e-14)) * v * (Im[s] * Ar[s]).sum() / max(a, 1e-12); q = P[s]; c = q.reshape(-1, 2).mean(0); P[s] = c + (q - c) * d
+        s = il == i; a = Ar[s].sum(); nm = (No[s] * Ar[s, None]).sum(0) / max(a, 1e-12); v = 1. + .15 * (nm[0] < -.4) + .12 * (nm[2] > .5) + .1 * (nm[1] < -.5) - .28 * (nm[2] < -.6) - .3 * (nm[1] > .7) - .1 * (nm[0] > .5); d = min(rz[i], teto) * v * (Im[s] * Ar[s]).sum() / max(a, 1e-12); q = P[s]; c = q.reshape(-1, 2).mean(0); P[s] = c + (q - c) * d
     uv.uv.foreach_set('vector', P.reshape(-1)); bpy.ops.object.mode_set(mode='EDIT'); bpy.ops.mesh.select_all(action='SELECT'); bpy.ops.uv.select_all(action='SELECT') if False else None; bpy.ops.uv.pack_islands(rotate=True, rotate_method='CARDINAL', margin_method='FRACTION', margin=.0022, shape_method='CONCAVE'); bpy.ops.object.mode_set(mode='OBJECT')
     U = np.empty(n * 2); uv = m.uv_layers['UVMap']; uv.uv.foreach_get('vector', U); P = U.reshape(-1, 3, 2); print('ilhas', len(np.unique(il)), 'ocupacao uv %.2f' % (np.abs(cz2(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])).sum() / 2), 'faixa', U.min(), U.max())
 
@@ -104,7 +105,8 @@ def exporta(o, A, arq, cor=None):
     FN = np.empty(len(m.polygons) * 3); m.polygons.foreach_get('normal', FN); FN = np.repeat(FN.reshape(-1, 3), 3, 0); ax = np.argmax(np.abs(FN) * [1.05, .8, 1.], 1); T = np.stack([np.where(ax == 1, V[:, 0], V[:, 1]), np.where(ax == 2, V[:, 0], V[:, 2])], 1); T = (T + .64) / 1.28
     pe = np.empty(len(m.polygons), int); m.attributes['peca'].data.foreach_get('value', pe); ma = np.empty(len(m.polygons), int); m.attributes['mat'].data.foreach_get('value', ma); D = np.stack([np.repeat(pe, 3), np.repeat(ma, 3)], 1)
     P3 = np.stack([V[:, 0], V[:, 2], -V[:, 1]], 1); N3 = np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1); C = np.zeros((nl, 2)) if cor is None else cor
-    ch = np.concatenate([np.round(P3 * 2e5), np.round(N3 * 90), np.round(U * 16384), np.round(T * 32768), D, np.round(C * 63)], 1).astype(np.int32); _, i0, inv = np.unique(ch, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
+    if cor is not None: T = T * 0; C = np.round(C * 16) / 16 # versao leve: sem textura, junta mais vertices
+    ch = np.concatenate([np.round(P3 * 2e5), np.round(N3 * (90 if cor is None else 7)), np.round(U * 16384), np.round(T * 32768), D, np.round(C * 63)], 1).astype(np.int32); _, i0, inv = np.unique(ch, axis=0, return_index=True, return_inverse=True); inv = inv.ravel()
     with open(arq + '.bin', 'wb') as f:
         for a, t in ((P3[i0], '<f4'), (N3[i0], '<f4'), (np.stack([U[i0, 0], 1 - U[i0, 1]], 1), '<f4'), (T[i0], '<f4'), (np.concatenate([D[i0], np.zeros((len(i0), 2))], 1), '<f4'), (np.concatenate([C[i0], np.ones((len(i0), 2))], 1), '<f4'), (inv, '<u4')): f.write(a.astype(t).tobytes())
     json.dump({'nome': A.nome, 'verts': len(i0), 'ind': len(inv), 'cor': cor is not None, 'pinos': A.pinos, 'piv': A.piv, 'info': {**A.extra, 'curso': getattr(A, 'curso', 0) * MM}, 'mats': getattr(A, 'mats', {})}, open(arq + '.json', 'w')); print(A.nome, 'tri', len(inv) // 3, 'vert', len(i0)); return len(inv) // 3

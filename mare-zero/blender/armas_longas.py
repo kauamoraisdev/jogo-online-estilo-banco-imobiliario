@@ -64,18 +64,19 @@ def freio(A, y, z, r=11, comp=46, mat='aco', jan=3, rb=5):
     for i in range(jan): cs.append(caixa('f', -2.8, 2.8, y + 11 + i * 10, y + 16 + i * 10, z + 1, z + 40))
     corta(o, junta(cs)); A.poe(o, mat, 'corpo', .4, 30, imp=.8); A.poe(torno('fp', [(y - 3, r - 2.6), (y - 2, r - 1.4), (y + .2, r - 1.4)], 'y', (0, z), 6), mat, 'corpo', .3, imp=.5); f = torno('alma', [(y + comp - 14, rb - .5), (y + comp - 13.6, 0.1)], 'y', (0, z), 14); A.poe(f, 'furo', 'corpo', 0, imp=.2)
 
-def alca(A, y, zr, zm, ri=5.2, re=7.4, mat='aco'):
-    """alca de mira traseira: anel. zr = topo do trilho; zm = altura da linha de mira"""
-    b = prisma('abase', 'y', [(-11.5, zr - 3), (11.5, zr - 3), (12.5, zr), (11.5, zr + 4), (7, zr + 6.5), (-7, zr + 6.5), (-11.5, zr + 4), (-12.5, zr)], y - 12, y + 12); A.poe(b, mat, 'corpo', .5)
-    for q in (-1, 1): # orelhas
-        A.poe(prisma('ao', 'x', [(y - 6, zr + 4), (y + 8, zr + 4), (y + 4, zm - 6, 3), (y + 2.5, zm + 3, 2), (y - 3, zm + 3, 2), (y - 5, zm - 8, 3)], *sorted((q * 9.2, q * 11.6)), 3), mat, 'corpo', .5, imp=1.1)
-    an = torno('anel', [(y - 2.2, ri + .7), (y - 2.2, re - .5), (y - 1.6, re), (y + 1.6, re), (y + 2.2, re - .5), (y + 2.2, ri + .7), (y + 1.2, ri), (y - 1.2, ri), (y - 2.2, ri + .7)], 'y', (0, zm), 32); 
+def alca(A, y, zr, zm, ri=7.4, re=9.0, mat='aco'):
+    """alca de mira traseira em V: anel grande e fino seguro por dois bracos abertos. Embaixo do anel nao ha haste: a metade de baixo do alvo fica livre. zr = topo do trilho; zm = linha de mira"""
+    ri, re = 7.4, 9.0
+    b = prisma('abase', 'y', [(-11.5, zr - 3), (11.5, zr - 3), (12.5, zr), (13.4, zr + 4), (10.6, zr + 6.4), (6.5, zr + 3.2), (-6.5, zr + 3.2), (-10.6, zr + 6.4), (-13.4, zr + 4), (-12.5, zr)], y - 10, y + 10); A.poe(b, mat, 'corpo', .5)
+    for q in (-1, 1): # bracos: sobem abertos e abracam o anel pelos lados
+        P = [(q * 10.2, zr + 4), (q * 13.2, zr + 4), (q * 13., zm - 9), (q * 11.4, zm - 1.5), (q * 10.2, zm + 2.2), (q * 8.5, zm + 2.2), (q * 8.5, zm - 2.4), (q * 10.2, zm - 9.5)]; o = prisma('ao', 'y', P if q > 0 else P[::-1], y - 3.4, y + 3.4); A.poe(o, mat, 'corpo', .5, imp=1.2)
+        A.poe(prisma('aop', 'x', [(y - 9, zr + 5), (y + 9, zr + 5), (y + 3.4, zr + 17, 4), (y - 3.4, zr + 17, 4)], *sorted((q * 10.8, q * 12.7)), 3), mat, 'corpo', .4, imp=.8)
+    an = torno('anel', [(y - 1.9, ri + .5), (y - 1.9, re - .5), (y - 1.3, re), (y + 1.3, re), (y + 1.9, re - .5), (y + 1.9, ri + .5), (y + 1., ri), (y - 1., ri), (y - 1.9, ri + .5)], 'y', (0, zm), 36)
     b = bmesh.new(); b.from_mesh(an.data); bmesh.ops.delete(b, geom=[f for f in b.faces if len(f.verts) > 8], context='FACES'); b.to_mesh(an.data); b.free(); A.poe(an, mat, 'corpo', 0, imp=1.5)
-    A.poe(prisma('ahaste', 'y', [(-5.5, zr + 6), (5.5, zr + 6), (3.6, zm - re + 1.2), (-3.6, zm - re + 1.2)], y - 1.9, y + 1.9), mat, 'corpo', .4)
-    A.poe(torno('abot', [(11.4, 5), (15.4, 5), (16, 4.4)], 'x', (y, zr + 9), 14), mat, 'corpo', 0, imp=.7)
+    A.poe(torno('abot', [(12.6, 4.6), (16.4, 4.6), (17, 4)], 'x', (y, zr + 9), 14), mat, 'corpo', 0, imp=.7)
 
 def massa(A, y, zr, zm, abre=10.5, mat='aco', cor='amar', larg=1.35):
-    b = prisma('mbase', 'y', [(-11, zr - 3), (11, zr - 3), (12, zr), (10, zr + 5), (5, zr + 8), (-5, zr + 8), (-10, zr + 5), (-12, zr)], y - 10, y + 10); A.poe(b, mat, 'corpo', .5, imp=.8)
+    b = prisma('mbase', 'y', [(-11, zr - 3), (11, zr - 3), (12, zr), (10, zr + 4), (5, zr + 6), (-5, zr + 6), (-10, zr + 4), (-12, zr)], y - 10, y + 10); A.poe(b, mat, 'corpo', .5, imp=.8)
     for q in (-1, 1): # asas curvas de protecao
         P = [(q * 5, zr + 5), (q * 10, zr + 7), (q * abre, zm - 7), (q * (abre + .3), zm + 1), (q * (abre - 2.6), zm + 7.5), (q * (abre - 4.2), zm + 7), (q * (abre - 1.7), zm + .6), (q * (abre - 2), zm - 6.4), (q * 6.6, zr + 11)]; o = prisma('masa', 'y', P if q > 0 else P[::-1], y - 6, y + 5); A.poe(o, mat, 'corpo', .4, imp=1.1)
     A.poe(prisma('mposte', 'x', [(y - 3, zr + 6), (y + 3, zr + 6), (y + 1.6, zm - 4), (y + 1.3, zm), (y - 1.3, zm), (y - 1.6, zm - 4)], -larg, larg), mat, 'corpo', .15, imp=1.4)
@@ -90,49 +91,65 @@ def seletor(A, x, y, z, lados=(-1, 1)):
             A.poe(k, 'aco', 'seletor', .4 if k is p else 0, imp=1.2)
     A.pivo('seletor', 0, y, z)
 
+def corpo_oct(nome, secs, cs=9, ci=9):
+    """tronco de 8 lados com secoes (y, meia largura, z0, z1)"""
+    return loft(nome, [[(x, y, z) for x, z in oct_(w, z0, z1, cs, ci)] for y, w, z0, z1 in secs])
+
 def serra4():
-    A = Arma('serra4'); zc = 42; ZR = 60
-    # ---- caixa superior ----
-    up = prisma('sup', 'y', oct_(17.2, 27, 61.5, 9, 5, 7), -44, 158); corta(up, prisma('jan', 'y', [(9, 33), (40, 33), (40, 51.5), (12, 51.5)], 70, 124)); corta(up, prisma('fenda', 'x', [(92, 48.6, 2.6), (170, 48.6), (170, 54.4), (92, 54.4, 2.6)], -40, -9, 3)); corta(up, prisma('rib', 'x', [(-60, 24), (-60, 70), (-38, 70), (-46, 24)], -40, 40))
-    for q in (-1, 1): corta(up, prisma('reb', 'x', [(-24, 39, 2), (58, 39, 2), (62, 46.5, 2), (-20, 46.5, 2)], *sorted((q * 16.2, q * 40)), 3))
+    """Fuzil da casa. Tracos proprios: linha de cima unica ate a sola, coronha em arco de serra (viga + tirante diagonal aberto), guarda-mao barrigudo que afina para a frente com rasgos longos inclinados e bico em bisel, carregador reto em cunha com base diagonal"""
+    A = Arma('serra4'); zc = 42; ZR = 58
+    # ---- caixa unica: comeca reta na frente e desce em rampa atras ----
+    up = prisma('sup', 'y', oct_(17.2, 26, 59.5, 8, 5, 8), -70, 160); corta(up, prisma('jan', 'y', [(9, 33), (40, 33), (40, 51.5), (12, 51.5)], 70, 124)); corta(up, prisma('fenda', 'x', [(92, 48.6, 2.6), (170, 48.6), (170, 54.4), (92, 54.4, 2.6)], -40, -9, 3)); corta(up, prisma('rib', 'x', [(-90, 20), (-90, 38), (-56, 24)], -40, 40))
+    for q in (-1, 1): corta(up, prisma('reb', 'x', [(-46, 37, 2), (52, 37, 2), (60, 46.5, 2), (-36, 46.5, 2)], *sorted((q * 16.2, q * 40)), 3))
     A.poe(up, 'espA', 'corpo', .7, 30, imp=1.15)
     # ferrolho visto pela janela
     bo = torno('bolt', [(66, 12.8), (124, 12.8), (126, 11)], 'y', (0, zc), 20); corta(bo, caixa('bc', 5, 30, 98, 118, zc - 5, zc + 30)); A.poe(bo, 'niq', 'ferrolho', .4, 30, imp=.9); A.pivo('ferrolho', 0, 100, zc)
     ta = prisma('tampa', 'x', [(72, 0, 1), (122, 0, 1), (122, 17, 2), (72, 17, 2)], 0, 1.5, 2); gira(ta, 'y', 162); move(ta, 17.6, 0, 33.5); A.poe(ta, 'aco', 'tampa', .3, imp=.8); A.pivo('tampa', 17.6, 97, 33.5); A.poe(tubo('tpino', 70, 124, 1.5, c=(17.8, 33), n=8), 'aco', 'corpo', 0, imp=.5)
-    A.poe(prisma('defl', 'z', [(16, 48), (22.5, 60, 2), (22.5, 66, 2), (16, 68)], 37, 53, 3), 'espA', 'corpo', .8)
-    # ---- caixa inferior ----
-    lo = prisma('inf', 'x', [(-46, 27.5), (-46, 12, 6), (-34, 3, 8), (0, 1, 6), (90, 0), (93, -20, 3), (96, -35, 2), (152, -35, 3), (153, 14, 4), (158, 22), (158, 27.5)], -13.2, 13.2, 5); A.poe(lo, 'alum', 'corpo', 1.3, 36, 2, imp=1.15)
-    mw = prisma('boca', 'x', [(91, 19, 4), (91.5, -18, 3), (94, -37.5, 3), (153.5, -37.5, 3), (155, 19, 4)], -16.2, 16.2, 4); corta(mw, prisma('bo2', 'z', [(-11.8, 97.5, 2), (11.8, 97.5, 2), (11.8, 150, 2), (-11.8, 150, 2)], -60, 10, 3))
-    for i in range(4):
-        for q in (-1, 1): corta(mw, prisma('est', 'x', [(103 + i * 11, -27, 1.6), (107 + i * 11, -27, 1.6), (109 + i * 11, 8, 1.6), (105 + i * 11, 8, 1.6)], *sorted((q * 15.2, q * 30)), 3))
+    # ---- caixa inferior: barriga em rampa ate a boca do carregador ----
+    lo = prisma('inf', 'x', [(-58, 27), (-50, 10, 8), (-34, 3, 8), (0, 1, 6), (88, 0, 3), (93, -14, 5), (158, -26, 5), (160, 8, 4), (160, 27)], -13.2, 13.2, 5); A.poe(lo, 'alum', 'corpo', 1.3, 36, 2, imp=1.15)
+    mw = prisma('boca', 'x', [(90, 19, 4), (90.5, -14, 4), (158.5, -29, 4), (160, 19, 4)], -16.4, 16.4, 4); corta(mw, prisma('bo2', 'z', [(-11.9, 97, 2), (11.9, 97, 2), (11.9, 152, 2), (-11.9, 152, 2)], -60, 10, 3))
+    for q in (-1, 1): corta(mw, prisma('est', 'x', [(100, -8, 2.5), (150, -19, 2.5), (150, 8, 5), (112, 8, 5)], *sorted((q * 15.3, q * 30)), 3)) # um rebaixo grande em trapezio
     A.poe(mw, 'espA', 'corpo', 1., 34, 1, imp=1.15)
     # ---- comandos ----
     seletor(A, 13.4, 14, 16); guardamato(A, 38, 88, 2, 24, 5.8, 'alum'); gatilho(A, 59, 3)
-    A.poe(prisma('retem', 'x', [(82, 9, 2), (90, 8, 2), (92, 24, 3), (84, 26, 3)], -20.2, -13.2, 3), 'aco', 'corpo', .6, imp=1.1); A.poe(torno('bpente', [(13, 5.4), (16.6, 5.4), (17.4, 4.6)], 'x', (80, 12), 18), 'aco', 'corpo', 0)
-    for y, z in ((-34, 18), (150, 21)):
-        for q in (-1, 1): pinoredondo(A, q * (13.2 if y < 0 else 15.8), y, z, 3.4, q, alto=.9)
+    A.poe(prisma('retem', 'x', [(80, 9, 2), (88, 8, 2), (90, 24, 3), (82, 26, 3)], -18.4, -13.2, 3), 'aco', 'corpo', .6, imp=1.1); A.poe(torno('bpente', [(13, 5.4), (16.6, 5.4), (17.4, 4.6)], 'x', (79, 12), 18), 'aco', 'corpo', 0)
+    for y, z in ((-44, 18), (152, 14)):
+        for q in (-1, 1): pinoredondo(A, q * (13.2 if y < 0 else 16.2), y, z, 3.4, q, alto=.9)
     for y, z in ((40, 20), (64, 21)):
         for q in (-1, 1): pinoredondo(A, q * 13.2, y, z, 2, q)
-    # alavanca de manejo do lado esquerdo
     al = torno('alav', [(-15, 4.4), (-19, 4.4), (-20, 6.4), (-34, 7), (-36, 6)], 'x', (163, 51.5), 16); A.poe(al, 'aco', 'alavanca', .3, 40, imp=1.3); A.poe(prisma('alavb', 'x', [(150, 49.2, 1), (172, 49.2, 1), (172, 53.8, 1), (150, 53.8, 1)], -17.4, -14, 2), 'aco', 'alavanca', .3); A.pivo('alavanca', 0, 163, 51.5)
-    # ---- guarda-mao, trilho, cano ----
-    guardamao(A, 158.6, 402, 20.5, 21, 62.5, 'alum', 2.6, (5, 36, 9.5, 8), 9)
-    A.poe(prisma('anelgm', 'y', oct_(21.6, 20, 62.5, 9.5, 9.5), 158, 170), 'espA', 'corpo', .8); A.poe(prisma('anelgm2', 'y', oct_(21.2, 20.4, 62.5, 9.3, 9.3), 394, 403), 'aco', 'corpo', .8, imp=.8)
-    zt = trilho(A, -36, 402, ZR, 'alum', imp=.95)
-    A.poe(torno('cano', [(158, 11), (300, 10), (302, 8.6), (470, 8.2), (471, 7.4), (482, 7.4)], 'y', (0, zc), 20), 'aco', 'corpo', 0, imp=.6); A.poe(torno('gas', [(160, 4), (330, 4)], 'y', (0, 55), 10), 'aco', 'corpo', 0, imp=.3); A.poe(prisma('bloco', 'y', [(-10, 32), (10, 32), (10, 48), (6, 58), (-6, 58), (-10, 48)], 322, 346), 'aco', 'corpo', .7, imp=.4)
+    # ---- guarda-mao barrigudo: fundo atras, fino na frente, bico em bisel ----
+    gm = corpo_oct('gm', [(160.5, 20.6, 4, 60), (200, 21, 6, 60), (300, 19.6, 18, 57.5), (420, 16.6, 27, 54)], 8, 10); corta(gm, corpo_oct('gmi', [(166, 17.8, 7, 57), (200, 18.2, 9, 57), (300, 16.8, 21, 54.5), (430, 13.8, 30, 51)], 7, 9)); corta(gm, prisma('bisel', 'x', [(424, 60), (396, 20), (440, 0), (460, 60)], -40, 40)); cs = [] # bico: em cima vai mais longe que embaixo
+    for i in range(3): a0 = 186 + i * 72; zz = 24 + i * 5.4; cs.append(prisma('j', 'x', [(a0, zz, 3), (a0 + 46, zz + 3.4, 3), (a0 + 60, zz + 15.5 - i * 1.6, 3), (a0 + 13, zz + 14 - i * 1.6, 3)], -60, 60, 3))
+    for i in range(3): cs.append(prisma('j2', 'z', [(-5, 190 + i * 66, 4), (5, 190 + i * 66, 4), (5, 236 + i * 66, 4), (-5, 236 + i * 66, 4)], -20, 34, 3))
+    for i in range(4): cs.append(prisma('j3', 'z', [(-4.4, 196 + i * 34, 3), (4.4, 202 + i * 34, 3), (4.4, 222 + i * 34, 3), (-4.4, 216 + i * 34, 3)], 48, 80, 3))
+    corta(gm, junta(cs)); A.poe(gm, 'alum', 'corpo', .6, 30, imp=1.)
+    A.poe(corpo_oct('anelgm', [(157, 21.4, 2.6, 60.8), (169, 21.8, 3.4, 60.8)], 8.4, 10.4), 'espA', 'corpo', .8, imp=.9)
+    zt = trilho(A, -62, 152, ZR, 'alum', imp=.95); zf = trilho(A, 344, 396, 53.4, 'alum', imp=.7, perto=0)
+    A.poe(torno('cano', [(160, 11), (300, 10), (302, 8.6), (470, 8.2), (471, 7.4), (482, 7.4)], 'y', (0, zc), 20), 'aco', 'corpo', 0, imp=.6); A.poe(prisma('bloco', 'y', [(-9.6, 34), (9.6, 34), (9.6, 46), (5, 51), (-5, 51), (-9.6, 46)], 404, 436), 'aco', 'corpo', .8, imp=.6)
     freio(A, 480, zc, 11.2, 48)
-    # apoio de mao inclinado
-    A.poe(prisma('apoio', 'x', [(292, 22), (300, 3, 5), (314, -2, 5), (330, 10, 10), (346, 22)], -8.5, 8.5, 5), 'poli', 'corpo', 1.6, 36, 2)
-    # ---- punho, tubo e coronha ----
+    # ---- punho e coronha em arco de serra ----
     punho(A, -4, 4, 98, .44)
-    A.poe(torno('tubo', [(-46, 17), (-52, 17), (-53, 14.6), (-206, 14.6), (-208, 13)], 'y', (0, 40), 20), 'alum', 'corpo', 0, imp=.6)
-    co = prisma('cor', 'x', [(-108, 58, 4), (-106, 26, 6), (-150, 22, 14), (-222, -34, 14), (-272, -58, 8), (-284, -56, 6), (-284, 62, 6), (-240, 63, 20)], -15.5, 15.5, 5); corta(co, prisma('cv', 'x', [(-168, 18, 6), (-226, -22, 8), (-262, -36, 8), (-264, 14, 8)], -40, 40, 5)); A.poe(co, 'poli', 'corpo', 2, 36, 2, imp=.7)
-    A.poe(prisma('sola', 'x', [(-283, 62, 4), (-283, -59, 5), (-296, -56, 6), (-298, 58, 8)], -14.6, 14.6, 4), 'borr', 'corpo', 1.6, 36, 2, imp=.5); A.poe(prisma('coral', 'x', [(-140, 24), (-136, 12, 3), (-158, 8, 3), (-172, 18)], -5, 5, 3), 'poli', 'corpo', .6, imp=.5)
-    # ---- carregador e miras ----
-    pente(A, 98.5, 149.5, 0, 172, 17, 11.2, 'espB', 7); ZM = zt + 35
-    alca(A, -20, zt, ZM, 5.6, 7.6); massa(A, 384, zt, ZM)
-    A.pino('boca', 0, 530, zc); A.pino('janela', 18, 98, 43); A.pino('mira', 0, -20, ZM); A.pino('massa', 0, 384, ZM); A.pino('md', 0, 0, 0); A.pino('me', 0, 250, 21); A.pino('alav', -28, 163, 51.5); A.pino('coronha', 0, -297, 6); A.curso = 62; A.extra = {'alav': .072}
-    A.dec = {'E': [('SERRA-4', 40, 33.4, 7, 0), ('CAL 5,56   BR 0042', 10, 23.4, 4, 0), ('SEG', 30, 9, 3.4, 1), ('TIRO', 14, 26.5, 3.4, 1), ('RAJ', -8, 16, 3.4, 1)], 'D': [('TERMINAL BRUMA', 20, 33.4, 5, 0), ('LOTE 07', 124, -12, 5, 0)]}
+    vg = corpo_oct('viga', [(-64, 15.6, 30, 59.5), (-120, 13.4, 34, 59), (-236, 13.4, 34, 59), (-262, 14.6, 28, 60)], 7, 5); corta(vg, prisma('vf', 'x', [(-232, 41.5, 3), (-150, 41.5, 3), (-138, 51, 3), (-220, 51, 3)], -40, 40, 3)); A.poe(vg, 'espA', 'corpo', .9, 32, 1, imp=.9)
+    A.poe(prisma('rosto', 'y', [(-10, 57), (10, 57), (12.6, 61), (8, 66.5), (-8, 66.5), (-12.6, 61)], -238, -138), 'borr', 'corpo', 1.4, 36, 2, imp=.7)
+    ti = prisma('tir', 'x', [(-50, 8), (-56, 28), (-88, 28), (-254, -40), (-254, -63)], -6.6, 6.6, 3); A.poe(ti, 'espA', 'corpo', 1.2, 30, 1, imp=.7)
+    A.poe(prisma('talao', 'x', [(-246, 60, 5), (-250, 20, 14), (-246, -36, 14), (-250, -62, 6), (-282, -66, 6), (-284, 60, 6)], -14.4, 14.4, 5), 'poli', 'corpo', 2., 36, 2, imp=.7)
+    A.poe(prisma('sola', 'x', [(-282, 62, 4), (-282, -67, 5), (-295, -64, 6), (-298, 58, 8)], -14.8, 14.8, 4), 'borr', 'corpo', 1.6, 36, 2, imp=.5)
+    for q in (-1, 1): parafuso(A, q * 14.4, -266, 40, 3.2, q); parafuso(A, q * 14.4, -266, -44, 3.2, q)
+    # ---- carregador reto em cunha: abre para baixo, base diagonal ----
+    K = 8; an = []
+    for k in range(K): t = k / (K - 1); z = -t * 150; y0 = 98.5 + 9 * t; y1 = 149.5 + 24 * t; an.append([(x, v, z + (v - y0) * -.10 * t) for x, v in sup(0, (y0 + y1) / 2, 11.2 + .3 * t, (y1 - y0) / 2, 7, 20, .5)])
+    pc = loft('pcorpo', an); cs = []
+    for q in (-1, 1): cs.append(prisma('pj', 'x', [(122, -50, 4), (129, -50, 4), (143, -134, 4), (134, -133, 4)], *sorted((q * 10.2, q * 30)), 3)); cs.append(prisma('pj', 'x', [(139, -52, 4), (146, -53, 4), (161, -136, 4), (152, -135, 4)], *sorted((q * 10.2, q * 30)), 3))
+    corta(pc, *cs); A.poe(pc, 'espB', 'pente', .5, 42, imp=1.05)
+    for i in range(3): # degraus de pega na frente e atras
+        z = -66 - i * 26; t = -z / 150; A.poe(prisma('pd', 'x', [(149.5 + 24 * t - 3, z + 9), (149.5 + 24 * t + 2.2, z + 7, 1), (149.5 + 24 * (t + .1) + 2.2, z - 8, 1), (149.5 + 24 * (t + .1) - 3, z - 9)], -9.4, 9.4, 2), 'espB', 'pente', .5, imp=.7)
+    A.poe(loft('pbase', [[(x, v, z + (v - 107) * -.10) for x, v in sup(0, yc, w, h, 6, 20, .5)] for z, yc, w, h in ((-147, 140.3, 12.6, 34.6), (-150, 140.6, 13.8, 35.8), (-159, 141.6, 13.8, 35.8), (-162, 142, 12.4, 34))]), 'borr', 'pente', .5, 40, imp=.8)
+    A.poe(loft('plabio', [[(x, v + 124, zz) for x, v in sup(0, 0, ww, hh, 5, 16, .5)] for zz, ww, hh in ((-1, 10.9, 25.2), (5, 10.4, 24.5), (8, 6.9, 22.5))]), 'aco', 'pente', .3, imp=.5)
+    b = torno('pbala', [(101.5, 4.7), (102.5, 4.8), (127, 4.75), (129.6, 3), (133, 2.9), (138, 1.8), (142, .5)], 'y', (1.5, 9.5), 14); pinta(b, 'cobre', lambda p, n: p.y > 131.5); A.poe(b, 'lat', 'pente', 0, imp=.4); A.pivo('pente', 0, 124, 0)
+    ZM = zt + 35; alca(A, -34, zt, ZM); massa(A, 372, zf, ZM)
+    A.pino('boca', 0, 530, zc); A.pino('janela', 18, 98, 43); A.pino('mira', 0, -34, ZM); A.pino('massa', 0, 372, ZM); A.pino('md', 0, 0, 0); A.pino('me', 0, 250, 12); A.pino('alav', -28, 163, 51.5); A.pino('coronha', 0, -297, 6); A.curso = 62; A.extra = {'alav': .072}
+    A.dec = {'E': [('SERRA-4', 26, 32.4, 6.4, 0), ('CAL 5,56   BR 0042', 10, 23.4, 4, 0), ('SEG', 30, 9, 3.4, 1), ('TIRO', 14, 26.5, 3.4, 1), ('RAJ', -8, 16, 3.4, 1)], 'D': [('TERMINAL BRUMA', 14, 32.4, 4.6, 0), ('LOTE 07', 126, -4, 5, 0)]}
     return A
 
 # ===== pecas comuns do resto da familia =====
@@ -166,6 +183,9 @@ def boca_poco(A, y0, y1, z0, z1, w=16, mat='espA', funda=14):
         for q in (-1, 1): corta(m, prisma('est', 'x', [(y0 + 5 + i * 11, z0 + 9, 1.5), (y0 + 9 + i * 11, z0 + 9, 1.5), (y0 + 10.5 + i * 11, z1 - 9, 1.5), (y0 + 6.5 + i * 11, z1 - 9, 1.5)], *sorted((q * (w - 1), q * 30)), 3))
     A.poe(m, mat, 'corpo', .9, 34, 1, imp=1.1)
 
+def vaza(o):
+    """tira as tampas redondas de um torno: por dentro da luneta tem de passar luz"""
+    b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[f for f in b.faces if len(f.verts) > 8], context='FACES'); b.to_mesh(o.data); b.free(); return o
 def luneta(A, y0, y1, z, zr, r=15, ro=23, rl=20, mat='alum', torres=True, anel=(.3, .72)):
     """mira optica: y0 = lente do olho, y1 = objetiva; z = eixo; zr = topo do trilho. Vidro 'lente': some quando o olho esta no eixo (skins.js)"""
     L = y1 - y0; e = [(y0, rl - 2.4), (y0, rl), (y0 + 3, rl + 1), (y0 + L * .13, rl + 1), (y0 + L * .16, rl - 1), (y0 + L * .24, r), (y0 + L * .74, r), (y0 + L * .84, ro), (y1 - 3, ro), (y1, ro - .8), (y1, ro - 3)]
@@ -173,9 +193,9 @@ def luneta(A, y0, y1, z, zr, r=15, ro=23, rl=20, mat='alum', torres=True, anel=(
     o = torno('lun', e + i, 'y', (0, z), 24); b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[f for f in b.faces if len(f.verts) > 8], context='FACES'); b.to_mesh(o.data); b.free(); A.poe(o, mat, 'corpo', 0, imp=1.1)
     for y, q in ((y0 + 7, rl - 3.4), (y1 - 8, ro - 3.2)):
         d = _ob('vidro', [(q * math.cos(k * math.pi / 12), y, z + q * math.sin(k * math.pi / 12)) for k in range(24)], [list(range(24))]); A.poe(d, 'lente', 'corpo', 0, imp=.3)
-    A.poe(torno('laj', [(y0 + L * .07, rl + .6), (y0 + L * .075, rl + 1.8), (y0 + L * .125, rl + 1.8), (y0 + L * .13, rl + .6)], 'y', (0, z), 22), 'borr', 'corpo', 0, imp=.8)
+    A.poe(vaza(torno('laj', [(y0 + L * .07, rl + .6), (y0 + L * .075, rl + 1.8), (y0 + L * .125, rl + 1.8), (y0 + L * .13, rl + .6)], 'y', (0, z), 22)), 'borr', 'corpo', 0, imp=.8)
     if torres:
-        yt = y0 + L * .5; A.poe(torno('tq', [(yt - 15, r + .4), (yt - 13, r + 3), (yt + 13, r + 3), (yt + 15, r + .4)], 'y', (0, z), 20), mat, 'corpo', 0, imp=.8)
+        yt = y0 + L * .5; A.poe(vaza(torno('tq', [(yt - 15, r + .4), (yt - 13, r + 3), (yt + 13, r + 3), (yt + 15, r + .4)], 'y', (0, z), 20)), mat, 'corpo', 0, imp=.8)
         A.poe(torno('t1', [(z + r, 10.5), (z + r + 8, 10.5), (z + r + 8.6, 11.6), (z + r + 18, 11.6), (z + r + 19, 10.6)], 'z', (0, yt), 18), 'aco', 'corpo', 0, imp=1.)
         A.poe(torno('t2', [(r, 9), (r + 7, 9), (r + 7.6, 10), (r + 15, 10), (r + 16, 9)], 'x', (yt, z), 16), 'aco', 'corpo', 0, imp=.7)
         g = torno('t3', [(r, 9), (r + 6, 9), (r + 6.6, 11), (r + 12, 11), (r + 13, 10)], 'x', (yt, z), 16); espe = [v for v in g.data.vertices]
@@ -240,10 +260,10 @@ def farol8():
     corta(g, junta(cs)); A.poe(g, 'alum', 'corpo', 0, 40, imp=1.); A.poe(torno('gma', [(159, 21), (160, 23), (172, 23), (173, 21.6)], 'y', (0, zc), 24), 'espB', 'corpo', 0, imp=.8); A.poe(torno('gmb', [(434, 21.6), (435, 22.6), (442, 22.6), (443, 20), (443, 17)], 'y', (0, zc), 24), 'aco', 'corpo', 0, imp=.6)
     zt = trilho(A, -38, 160, ZR, 'alum', imp=1.); trilho(A, 392, 432, ZR + .4, 'alum', imp=.5)
     canoc(A, 160, 530, zc, 10.4, 8.4); freio(A, 526, zc, 11.6, 52)
-    ZM = zt + 27; L0 = -34; luneta(A, L0, 92, ZM, zt, 15, 20, 19, 'alum', True, (.32, .7))
+    ZM = zt + 27; L0 = -34; luneta(A, L0, 52, ZM, zt, 17.4, 21.6, 20, 'alum', True, (.31, .72))
     # coronha vazada com apoio de rosto
     coronha_tubo(A, -46, 40, 170); co = prisma('cor', 'x', [(-116, 55, 4), (-112, 24, 6), (-160, 18, 16), (-262, -58, 10), (-288, -60, 6), (-288, 60, 6), (-260, 62, 10)], -14, 14, 5); corta(co, prisma('cv', 'x', [(-186, 14, 8), (-254, -40, 8), (-268, -40, 8), (-268, 20, 8)], -40, 40, 5)); A.poe(co, 'poli', 'corpo', 1.8, 36, 2, imp=.7); A.poe(prisma('rosto', 'y', [(-13, 58), (13, 58), (12, 68, 5), (-12, 68, 5)], -252, -138, 4), 'borr', 'corpo', 1.6, 36, 2, imp=.6); sola(A, -287, -58, 60)
-    pente(A, 98, 146, 0, 148, 9, 11.2, 'espB', 6); A.pino('boca', 0, 580, zc); A.pino('mira', 0, L0, ZM); A.pino('massa', 0, 92, ZM); A.pino('md', 0, 0, 0); A.pino('me', 0, 268, 21); A.curso = 60
+    pente(A, 98, 146, 0, 148, 9, 11.2, 'espB', 6); A.pino('boca', 0, 580, zc); A.pino('mira', 0, L0, ZM); A.pino('massa', 0, 52, ZM); A.pino('md', 0, 0, 0); A.pino('me', 0, 268, 21); A.curso = 60
     A.dec = {'E': [('FAROL-8', -26, 35.4, 5, 0), ('CAL 6,8   BR 0835', 10, 12, 3.8, 0), ('SEG', 31, 9, 3.4, 1), ('TIRO', 14, 23.4, 3.2, 1)], 'D': [('TERMINAL BRUMA', -26, 35.6, 4.4, 0), ('LOTE 03', 110, 2, 4, 0)]}
     return A
 
@@ -341,6 +361,7 @@ def arco():
     # chassi
     ch = prisma('chas', 'x', [(-58, 40), (-58, 12, 8), (-40, 3, 8), (0, 1, 6), (90, 0), (92, -22, 3), (158, -26, 3), (162, 4, 6), (196, 8, 8), (392, 14, 8), (398, 40, 5)], -17, 17, 5); corta(ch, prisma('bo', 'z', [(-12.4, 98, 2), (12.4, 98, 2), (12.4, 152, 2), (-12.4, 152, 2)], -60, 4, 3)); cs = []
     for i in range(5): cs.append(prisma('j', 'x', [(212 + i * 34, 20, 4), (232 + i * 34, 20, 4), (238 + i * 34, 31, 4), (218 + i * 34, 31, 4)], -40, 40, 3))
+    for q in (-1, 1): corta(ch, prisma('alivio', 'y', [(q * 13.2, -12), (q * 13.2, 8, 3), (q * 17.4, 14), (q * 40, 14), (q * 40, -12)][::q], -70, 70, 4)) # o chassi afina em volta do punho: a mao fecha e o dedo alcanca o gatilho
     corta(ch, junta(cs)); A.poe(ch, 'espB', 'corpo', 1.8, 34, 2, imp=1.2); comandos(A, (18, 22), 17, 'alum')
     for y, z in ((-44, 22), (44, 14), (178, 20)):
         for q in (-1, 1): parafuso(A, q * 17, y, z, 3.6, q)

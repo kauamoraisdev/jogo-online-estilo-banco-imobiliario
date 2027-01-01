@@ -49,5 +49,5 @@ d1, d2, ii = celulas(20, .48); g = np.clip((d2 - d1) / 3., 0, 1); e1, e2, _ = ce
 # 9 malha tricotada
 q = 26; px = X / N * q; py = Y / N * q * 1.0; s = np.abs((px % 1) - .5) * 2; fase = (py + s * .55) % 1; h = np.sin(np.pi * fase) ** .7 * (1 - .75 * np.exp(-((1 - s) / .16) ** 2)); h = bl(h, .7) + .03 * ruido(30, 120, 0); salva(9, h, 1.4, .3 + .36 * n01(h))
 T = '/home/user/_material/ferr/KTX-Software-4.3.2-Linux-x86_64/'; dst = sys.argv[2]; pn = [f'{OUT}/{i:02d}.png' for i in range(10)]
-subprocess.run([T + 'bin/toktx', '--t2', '--genmipmap', '--layers', '10', '--assign_oetf', 'linear', '--assign_primaries', 'none', '--encode', 'uastc', '--uastc_quality', '2', '--uastc_rdo_l', '1.5', '--zcmp', '18', dst] + pn, check=True, env={**os.environ, 'LD_LIBRARY_PATH': T + 'lib'}); print(dst, os.path.getsize(dst) // 1000, 'KB')
+subprocess.run([T + 'bin/toktx', '--t2', '--genmipmap', '--layers', '10', '--assign_oetf', 'linear', '--assign_primaries', 'none', '--encode', 'uastc', '--uastc_quality', '2', '--uastc_rdo_l', '5', '--zcmp', '20', dst] + pn, check=True, env={**os.environ, 'LD_LIBRARY_PATH': T + 'lib'}); print(dst, os.path.getsize(dst) // 1000, 'KB')
 s = Image.new('RGB', (N * 5, N * 2)); [s.paste(Image.open(p), ((i % 5) * N, (i // 5) * N)) for i, p in enumerate(pn)]; s.save(f'{OUT}/folha.png')

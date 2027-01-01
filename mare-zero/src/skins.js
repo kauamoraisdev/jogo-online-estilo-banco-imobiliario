@@ -9,7 +9,7 @@
    . Sonda.em(p, alvo) -> luz do lugar: alvo.amb = Float32Array 18 (6 direcoes +x -x +y -y +z -z x RGB linear, irradiancia/pi), alvo.sol 0..1 (dados/mapa/sondas.json, mistura das 8 vizinhas).
    . skinDe(ator, arma) = id do item equipado que pode mesmo ser usado, ou '' (eu: J.op.skins; outros: a.skins).
    Skin so troca material e desenho: medidas, mira, pinos e tempos sao sempre os da arma basica.
-   MATERIAL: cada vertice diz a peca movel (_dados.x) e o material (_dados.y, tabela MAT). tMasc = oclusao, quina, fresta, tinta (alfa) · tNor = relevo x (cor) e y (alfa) · tDet = micro relevos repetidos (camadas comuns a tudo).
+   MATERIAL: cada vertice diz a peca movel (_dados.x), o material (_dados.y, tabela MAT) e o eixo da projecao do micro relevo (_dados.z). tMasc = oclusao, quina, fresta, tinta (alfa) · tNor = relevo x (cor) e y (alfa) · tDet = micro relevos repetidos (camadas comuns a tudo).
    Desenho das colecoes = conta no shader em milimetros da propria arma (nitido em qualquer zoom, sem baixar nada). */
 import * as THREE from 'three';
 import { E, J } from './base.js';
@@ -32,21 +32,21 @@ export const Sonda = {
 };
 /* ===== acabamentos. [r, g, b, metal,  aspereza, camada do micro relevo, repeticoes por metro, forca do relevo,  desgaste 0..1] cores lineares ===== */
 const BASE = {
-  aco: [.14, .145, .153, .8, .38, 1, 30, .3, .55], alum: [.125, .132, .142, .7, .48, 1, 22, .55, .6], poli: [.03, .032, .035, 0, .55, 2, 30, .8, .18], borr: [.026, .027, .029, 0, .74, 3, 34, 1, .1], niq: [.5, .5, .49, 1, .27, 5, 24, .16, .25], lat: [.72, .5, .2, 1, .27, 4, 30, .1, .1], branco: [.75, .75, .72, 0, .5, 0, 20, 0, 0], amar: [.9, .5, .03, 0, .5, 0, 20, 0, 0], lente: [.01, .025, .03, .2, .06, 0, 20, 0, 0],
-  espA: [.118, .127, .139, .72, .42, 1, 22, .45, .75], espB: [.036, .038, .041, 0, .54, 2, 30, .8, .18], cartucho: [.3, .018, .012, 0, .42, 5, 24, .4, .1], cobre: [.72, .33, .16, 1, .32, 4, 30, .1, .1], furo: [.002, .002, .002, 0, .95, 0, 20, 0, 0], tecido: [.03, .034, .032, 0, .92, 7, 30, 1, 0], lamina: [.36, .37, .385, 1, .27, 4, 26, .16, .2]
+  aco: [.27, .275, .285, .88, .33, 1, 30, .3, .55], alum: [.155, .165, .18, .62, .46, 1, 22, .55, .6], poli: [.050, .053, .058, 0, .52, 2, 30, .8, .22], borr: [.040, .041, .043, 0, .72, 3, 34, 1, .12], niq: [.5, .5, .49, 1, .27, 5, 24, .16, .25], lat: [.72, .5, .2, 1, .27, 4, 30, .1, .1], branco: [.75, .75, .72, 0, .5, 0, 20, 0, 0], amar: [.9, .5, .03, 0, .5, 0, 20, 0, 0], lente: [.01, .025, .03, .2, .06, 0, 20, 0, 0],
+  espA: [.205, .218, .236, .78, .38, 1, 22, .45, .75], espB: [.062, .066, .070, 0, .48, 2, 30, .8, .2], cartucho: [.3, .018, .012, 0, .42, 5, 24, .4, .1], cobre: [.72, .33, .16, 1, .32, 4, 30, .1, .1], furo: [.002, .002, .002, 0, .95, 0, 20, 0, 0], tecido: [.03, .034, .032, 0, .92, 7, 30, 1, 0], lamina: [.36, .37, .385, 1, .27, 4, 26, .16, .2]
 };
 const AZUL = [.009, .033, .082];
 export const FAMILIA = {
   'MZ01-A1': { mats: { espA: [.42, .43, .435, 1, .33, 4, 26, .16, .25], aco: [.2, .21, .225, 1, .32, 4, 26, .14, .3], poli: [...AZUL, 0, .5, 2, 30, .8, .15], borr: [.005, .018, .046, 0, .66, 3, 34, 1, .1] }, def: 'VIDRO', zona: 'cais9' },
   'MZ01-A3': { mats: { espA: [.42, .43, .435, 1, .33, 4, 26, .16, .25], aco: [.2, .21, .225, 1, .32, 4, 26, .14, .3], poli: [...AZUL, 0, .5, 2, 30, .8, .15], espB: [...AZUL, 0, .5, 2, 30, .8, .15], borr: [.005, .018, .046, 0, .66, 3, 34, 1, .1] }, def: 'VIDRO', zona: 'serra4' },
   'MZ01-F': { arma: 'prisma', mats: { lamina: [.46, .47, .475, 1, .3, 4, 24, .18, .1], poli: [...AZUL, 0, .5, 2, 30, .7, .1], borr: [.005, .018, .046, 0, .62, 3, 34, 1, .08], aco: [.4, .41, .42, 1, .28, 4, 26, .12, .2], espB: [.03, .12, .11, 0, .2, 0, 20, 0, 0, 1] }, def: 'VIDRO', zona: 'prisma' },
-  'MZ02-F': { arma: 'podio', mats: { lamina: [.13, .13, .135, 1, .34, 4, 26, .16, .3], espA: [.018, .019, .021, .25, .3, 6, 60, .8, 0], aco: [.1, .1, .108, 1, .3, 1, 30, .25, .5] }, def: '', zona: '' }
+  'MZ02-F': { arma: 'podio', mats: { lamina: [.36, .365, .385, 1, .33, 4, 26, .18, .5], espA: [.055, .058, .064, .35, .34, 6, 60, .9, 0], aco: [.27, .27, .29, 1, .3, 1, 30, .25, .6] }, def: '', zona: '' }
 };
 export const PALETA = { vidro: [.05, .42, .36] };
 export const skinDe = (a, k) => { const id = (a === J.eu ? J.op.skins?.[k] : a?.skins?.[k]) || ''; return id && FAMILIA[id] && (podeUsar(item(id)) || J.q.has('acabamentos')) ? id : ''; }; // ?acabamentos = ver os que ainda nao foram liberados
 /* ===== shader ===== */
 const VERT = /* glsl */`
-attribute vec4 _dados; attribute vec2 uv1; uniform mat4 uPeca[${NP}]; uniform vec4 uA[16], uB[16], uC[16];
+attribute vec4 _dados; uniform mat4 uPeca[${NP}]; uniform vec4 uA[16], uB[16], uC[16];
 varying vec3 vP, vN, vO, vR; varying vec2 vU, vT; flat varying vec4 fA, fB, fC;
 #ifdef MUNDO
 attribute vec4 color; varying vec4 vK;
@@ -55,7 +55,7 @@ attribute vec4 color; varying vec4 vK;
 uniform mat4 uProj;
 #endif
 void main() {
-  int p = int(_dados.x * 255. + .5), m = int(_dados.y * 255. + .5); fA = uA[m]; fB = uB[m]; fC = uC[m]; vU = uv; vT = uv1 * 1.28; vO = position * 1000.; vR = normal;
+  int p = int(_dados.x * 255. + .5), m = int(_dados.y * 255. + .5); fA = uA[m]; fB = uB[m]; fC = uC[m]; vU = uv; vec3 ex = vec3(position.x, -position.z, position.y); int e = int(_dados.z * 255. + .5); vT = .64 + (e == 0 ? ex.yz : e == 1 ? ex.xz : ex.yx); vO = position * 1000.; vR = normal;
 #ifdef MUNDO
   vK = color;
 #endif
@@ -68,6 +68,17 @@ void main() {
 }`;
 /* luz comum a arma e maos: ambiente por 6 direcoes, sol, luzes de ponto, reflexo, sombra de contato por bolas */
 export const LUZ = /* glsl */`
+#ifndef F0D
+#define F0D .04 /* reflexo de frente do que nao e metal; pano usa menos, senao desbota no sol */
+#endif
+#if defined(VITRINE)
+#define GANHO 1.
+#elif defined(LEVE)
+#define GANHO 1.55
+#else
+#define GANHO 1.7
+#endif
+/* o que esta perto do olho recebe um pouco mais de luz de preenchimento: as pecas da arma se separam mesmo na sombra */
 #include <common>
 #include <lights_pars_begin>
 uniform vec3 uAmb[6]; uniform vec3 uSolV; uniform mat3 uVM;
@@ -96,27 +107,27 @@ vec3 reflete(vec3 R, float rug) {
 #ifdef CUBO
   vec3 q = R; float l = min(6.3, .2 + rug * 6.6); vec3 c = textureLod(tCubo, q, l).rgb; if (uMixC > .01) c = mix(c, textureLod(tCubo2, q, l).rgb, uMixC); return min(c, vec3(8.));
 #else
-  vec3 c = amb6(R); float h = smoothstep(-.12, .22, R.y + (rug - .4) * .1 * sin(R.x * 5. + R.z * 3.)); return c * mix(.55, 1.5, h); // sem cubo: ceu claro em cima, chao escuro, borda macia
+  vec3 c = amb6(R); float l = .05 + rug * .55, h = smoothstep(-l, l, R.y - .10 + .07 * sin(R.x * 4.3 + R.z * 2.1)), f = 1. - .45 * exp(-R.y * R.y / (l * l * .5 + .01)), g = .5 + .5 * sin(R.x * 6. - R.z * 4.) ; return c * mix(.28, 1.55, h) * f * mix(1., .7 + .6 * g, .8 * (1. - rug)); // sem cubo: ceu claro em cima, chao escuro, faixa escura no horizonte e manchas; quanto mais liso, mais nitido
 #endif
 }
 vec3 ilumina(vec3 P, vec3 N, vec3 Ng, vec3 alb, float met, float rug, float oc, float fresta, float verniz, vec3 nV) {
-  vec3 V = normalize(-P); float nv = clamp(dot(N, V), .03, 1.); vec3 F0 = mix(vec3(.04), alb, met), dif = alb * (1. - met), w = uVM * N;
+  vec3 V = normalize(-P); float nv = clamp(dot(N, V), .03, 1.); vec3 F0 = mix(vec3(F0D), alb, met), dif = alb * (1. - met), w = uVM * N;
   vec3 dN = fwidth(N); rug = clamp(sqrt(rug * rug + min(.18, dot(dN, dN) * .5)), .07, 1.); // suaviza brilho que cintila
 #if NUM_DIR_LIGHTS > 0
   vec3 L = directionalLights[0].direction, Ls = directionalLights[0].color;
 #else
   vec3 L = vec3(0., 1., 0.), Ls = vec3(0.);
 #endif
-  vec2 ct = contato(P, Ng, L); float ao = oc * ct.x; vec3 am = amb6(w); vec3 cor = dif * am * mix(vec3(ao), vec3(1.), dif * .35 * (1. - ao));
+  vec2 ct = contato(P, Ng, L); float ao = oc * ct.x; vec3 am = amb6(w) * GANHO; vec3 cor = dif * am * mix(vec3(ao), vec3(1.), dif * .35 * (1. - ao));
   // reflexo do ambiente
   vec3 R = reflect(-V, N); vec4 rr = rug * vec4(-1., -.0275, -.572, .022) + vec4(1., .0425, 1.04, -.04); vec2 ab = vec2(-1.04, 1.04) * (min(rr.x * rr.x, exp2(-9.28 * nv)) * rr.x + rr.y) + rr.zw; float so = clamp(pow(nv + ao, exp2(-16. * rug - 1.)) - 1. + ao, 0., 1.) * mix(1., fresta, .8) * ct.x; vec3 re = reflete(uVM * R, rug); float kc = 1.;
 #ifdef CUBO
-  kc = clamp(lumi(am + uAmb[2]) * .5 / uCL.x * 1.25, .2, 1.3); re *= kc;
+  kc = clamp(lumi(am + uAmb[2]) * .5 / uCL.x * 1.5, .25, 2.7); re *= kc;
 #endif
-  cor += re * (F0 * ab.x + ab.y) * so;
+  cor += re * (F0 * ab.x + ab.y * mix(F0D / .04, 1., met)) * so;
   // sol: visibilidade em tres distancias (manga, luva, cano), a sombra entra pelo cano primeiro
   float z = clamp(-P.z / .85, 0., 1.), sv = z < .5 ? mix(uSolV.x, uSolV.y, z * 2.) : mix(uSolV.y, uSolV.z, z * 2. - 1.), nl = dot(N, L), a = rug * rug;
-  if (sv > .002 && nl > 0.) { vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.), lh = max(dot(L, H), 0.), k = a * .5 + .0001; vec3 F = F0 + (1. - F0) * pow(1. - lh, 5.); float vis = .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); vec3 E = Ls * sv * nl * ct.y * smoothstep(0., .12, dot(Ng, L)) * smoothstep(.15, .6, oc + .12); cor += E * (dif * RECIPROCAL_PI + F * min(24., dggx(nh, a) * vis));
+  if (sv > .002 && nl > 0.) { vec3 H = normalize(L + V); float nh = max(dot(N, H), 0.), lh = max(dot(L, H), 0.), k = a * .5 + .0001; vec3 F = F0 + (mix(F0D / .04, 1., met) - F0) * pow(1. - lh, 5.); float vis = .25 / ((nl * (1. - k) + k) * (nv * (1. - k) + k)); vec3 E = Ls * sv * nl * ct.y * smoothstep(0., .12, dot(Ng, L)) * smoothstep(.15, .6, oc + .12); cor += E * (dif * RECIPROCAL_PI + F * min(24., dggx(nh, a) * vis));
     if (verniz > 0.) cor += E * verniz * .04 * min(40., dggx(max(dot(nV, H), 0.), .02) * .25); }
 #if NUM_POINT_LIGHTS > 0
   for (int i = 0; i < NUM_POINT_LIGHTS; i++) { vec3 l = pointLights[i].position - P; float d2 = max(dot(l, l), .02), al = pointLights[i].distance; if (al > 0. && d2 > al * al) continue; l *= inversesqrt(d2); float at = getDistanceAttenuation(sqrt(d2), al, pointLights[i].decay), n2 = max(0., dot(N, l) * .8 + .2); vec3 H = normalize(l + V); cor += min(pointLights[i].color * at, vec3(30.)) * n2 * ao * (dif * RECIPROCAL_PI + F0 * min(6., dggx(max(dot(N, H), 0.), a) * .25)); }
@@ -131,8 +142,8 @@ const ZONAS = {
   cais9: FAIXA + /* glsl */`
 float zona(vec3 o, vec3 n) { if (abs(n.x) < .75 || o.y < 14.) return 9.; vec2 p = vec2(-o.z, o.y); float d = faixa(p, vec2(57., 18.4), vec2(47., 2.5), .9, .25); d = min(d, faixa(p, vec2(124., 18.4), vec2(15., 2.5), .9, .25)); return min(d, faixa(p, vec2(34., 29.6), vec2(15., 1.5), .7, .25)); }`,
   serra4: FAIXA + /* glsl */`
-float zona(vec3 o, vec3 n) { if (abs(n.x) < .7) return 9.; vec2 p = vec2(-o.z, o.y); float d = faixa(p, vec2(19., 42.7), vec2(39., 3.1), 1.2, .4); if (o.y < 4.) { d = min(d, faixa(p, vec2(112., -14.), vec2(3.4, 17.), 1.2, -.24)); d = min(d, faixa(p, vec2(122., -14.), vec2(3.4, 17.), 1.2, -.24)); }
-  return min(d, faixa(p, vec2(-205., 47.), vec2(56., 4.2), 1.6, .4)); }`,
+float zona(vec3 o, vec3 n) { if (abs(n.x) < .7) return 9.; vec2 p = vec2(-o.z, o.y); float d = faixa(p, vec2(7., 41.75), vec2(43., 3.3), 1.2, -.9); if (o.y < 4.) { d = min(d, faixa(p, vec2(132., -92.), vec2(3.0, 40.), 2.2, .155)); d = min(d, faixa(p, vec2(149., -94.), vec2(3.0, 40.), 2.2, .155)); }
+  return min(d, faixa(p, vec2(-266., -2.), vec2(4.4, 27.), 2., 0.)); }`,
   prisma: 'float zona(vec3 o, vec3 n) { return 9.; }' // a placa inteira e de vidro (tabela, coluna y)
 };
 const frag = zona => LUZ + /* glsl */`
@@ -215,11 +226,12 @@ export async function materialArma(d, skin, primeira = true) {
 /* ===== arquivos ===== */
 const cache = new Map(); export const arqDe = (arma, skin) => FAMILIA[skin]?.arma || arma;
 /* geometria do GLB (quantizada, com escala no no) -> metros em Float32 */
+const escUv = (g, k) => { const u = g.attributes.uv; if (k && u) { for (let i = 0; i < u.count; i++) u.setXY(i, Math.min(1, u.getX(i) * k), Math.min(1, u.getY(i) * k)); u.needsUpdate = true; } return g; }; // a textura vem com 12 bits uteis
 export function geoDe(o) { o.updateWorldMatrix(true, false); const g = o.geometry, p = g.attributes.position, n = p.count, f = new Float32Array(n * 3), v = new THREE.Vector3(); for (let i = 0; i < n; i++) { v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld); f[i * 3] = v.x; f[i * 3 + 1] = v.y; f[i * 3 + 2] = v.z; } g.setAttribute('position', new THREE.BufferAttribute(f, 3)); g.computeBoundingBox(); g.computeBoundingSphere(); return g; }
 export const vet = o => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [k, new THREE.Vector3(v[0], v[2], -v[1])])); // Blender -> three
 const extras = (r, o) => Object.assign({}, r.scene.userData, o.parent?.userData, o.userData, o.geometry.userData);
 export function pegaArma(arma, skin = '') {
-  const n = arqDe(arma, skin); if (!cache.has(n)) cache.set(n, gltf(D + n + '.glb').then(r => { let o = null; r.scene.traverse(x => { if (x.isMesh && !o) o = x; }); const x = extras(r, o), m = o.material, d = { nome: n, geo: geoDe(o), tex: { nor: m.normalMap, masc: m.aoMap }, pinos: vet(x.pinos), piv: vet(x.piv), info: x.info || {}, mats: x.mats || {} }; for (const t of [d.tex.nor, d.tex.masc]) if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = leve() ? 1 : 4; } m.dispose(); return d; }).catch(e => { cache.delete(n); throw e; })); return cache.get(n);
+  const n = arqDe(arma, skin); if (!cache.has(n)) cache.set(n, gltf(D + n + '.glb').then(r => { let o = null; r.scene.traverse(x => { if (x.isMesh && !o) o = x; }); const x = extras(r, o), m = o.material, d = { nome: n, geo: escUv(geoDe(o), x.uvk), tex: { nor: m.normalMap, masc: m.aoMap }, pinos: vet(x.pinos), piv: vet(x.piv), info: x.info || {}, mats: x.mats || {} }; for (const t of [d.tex.nor, d.tex.masc]) if (t) { t.colorSpace = THREE.NoColorSpace; t.anisotropy = leve() ? 1 : 4; } m.dispose(); return d; }).catch(e => { cache.delete(n); throw e; })); return cache.get(n);
 }
 export function solta(arma, skin = '') { const n = arqDe(arma, skin), p = cache.get(n); if (!p) return; cache.delete(n); p.then(d => { d.geo.dispose(); d.tex.nor?.dispose(); d.tex.masc?.dispose(); }).catch(() => {}); }
 /* ===== terceira pessoa ===== */

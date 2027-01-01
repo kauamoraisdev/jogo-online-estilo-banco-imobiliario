@@ -113,13 +113,15 @@ function solta(g) {
   const f = { id: ++nFum, p: o, r: w.raio, t0: J.t, t1: J.t + w.dura, por: g.por, bolas }; fumacas.push(f); E.emit('fumaca', { f, por: g.por });
 }
 /* ha fumaca bastante entre a e b para nao enxergar? Usado por visao dos bots, ajuda de mira, mira vermelha e radar */
-export function bloqueia(a, b) {
-  if (!fumacas.length) return false; sf.subVectors(b, a); const L = sf.length(); if (L < .01) return false; sf.divideScalar(L); let s = 0;
+export const bloqueia = (a, b) => espessura(a, b) >= LIMIAR;
+/* metros de fumaca cheia entre a e b (para de contar quando ja tapou). O desenho usa a mesma conta */
+export function espessura(a, b) {
+  if (!fumacas.length) return 0; sf.subVectors(b, a); const L = sf.length(); if (L < .01) return 0; sf.divideScalar(L); let s = 0;
   for (const f of fumacas) {
     const dn = densidade(f); if (dn < .05) continue; let x = f.p.x - a.x, y = f.p.y + 1.4 - a.y, z = f.p.z - a.z, t = lim(x * sf.x + y * sf.y + z * sf.z, 0, L); if ((x - sf.x * t) ** 2 + (y - sf.y * t) ** 2 + (z - sf.z * t) ** 2 > f.r * f.r) continue; const k = cresce(f); let n = 0;
     for (const q of f.bolas) { x = f.p.x + q.x * k - a.x; y = f.p.y + q.y * k - a.y; z = f.p.z + q.z * k - a.z; t = x * sf.x + y * sf.y + z * sf.z; const r = q.r * k, e = r * r - (x * x + y * y + z * z - t * t); if (e <= 0) continue; const h = Math.sqrt(e), i0 = Math.max(0, t - h), i1 = Math.min(L, t + h); if (i1 <= i0 || n > 15) continue; let j = n++; for (; j > 0 && iA[j - 1] > i0; j--) { iA[j] = iA[j - 1]; iB[j] = iB[j - 1]; } iA[j] = i0; iB[j] = i1; }
-    let ate = -1; for (let j = 0; j < n; j++) { if (iB[j] <= ate) continue; s += (iB[j] - Math.max(ate, iA[j])) * dn; ate = iB[j]; } if (s >= LIMIAR) return true; // trecho coberto, sem contar duas vezes onde as bolas se cruzam
-  } return false;
+    let ate = -1; for (let j = 0; j < n; j++) { if (iB[j] <= ate) continue; s += (iB[j] - Math.max(ate, iA[j])) * dn; ate = iB[j]; } if (s >= LIMIAR) return s; // trecho coberto, sem contar duas vezes onde as bolas se cruzam
+  } return s;
 }
 /* parede e fumaca de uma vez */
 export const enxerga = (a, b) => Mundo.visivel(a, b) && !bloqueia(a, b);

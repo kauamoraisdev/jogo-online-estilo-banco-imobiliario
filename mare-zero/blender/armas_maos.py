@@ -4,6 +4,7 @@ Base anatomica: malha CC0 do MakeHuman (mao e punho). Luva, costuras, protecoes,
 import sys, os, json, math, numpy as np, bpy, bmesh
 from mathutils import Vector, Matrix
 from scipy import ndimage as nd
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from armas_manga import dobras
 MH = '/home/user/_material/makehuman/makehuman/data/'; TMP = os.environ.get('SAIARMAS', '/tmp/claude-0/s/402155607738/scratchpad/mz-arte-armas/armas'); os.makedirs(TMP, exist_ok=True); RES = int(sys.argv[1]) if len(sys.argv) > 1 else 1024
 rs = np.random.RandomState(3)
 # ---- le a base ----
@@ -136,7 +137,7 @@ def eixo_b(s): # s = metros a partir do pulso para tras (positivo = para o cotov
     if abs(s - LA) < .06: u = (s - LA + .06) / .12; p0 = -antY * (LA - .06); p1 = cot; p2 = cot - brY * .06; a = p0 * (1 - u) ** 2 + p1 * 2 * u * (1 - u) + p2 * u * u
     y = nz(antY * (1 - f) + brY * f); return a, quadro(y, antZ)
 # secoes da manga: punho justo com elastico, corpo folgado
-sec = []; s = .012; NM = 34
+sec = []; s = .012; NM = 56
 for k in range(NM):
     q = k / (NM - 1); s = .010 + (LA + .16) * q ** 1.12; f = sm(.0, .055, np.array(s - .03)); rx = .0302 * (1 - f) + (.0385 + .0105 * sm(.08, .24, np.array(s))) * f; rz = .0240 * (1 - f) + (.035 + .012 * sm(.08, .24, np.array(s))) * f
     if s < .034: rx = .0304 + .0008 * math.sin(k * 3.1); rz = .0242 + .0008 * math.sin(k * 3.1)
@@ -144,11 +145,7 @@ for k in range(NM):
 sec = [(.013, .0272, .0205), (.0102, .0288, .0226)] + sec
 Vm, Um, Fm = tubo('manga', sec, 0, 22, eixo_b, 0)
 # dobras grandes na malha
-def dobras(ps, an, forca=1.):
-    """dobras de tecido: cristas diagonais que se juntam no cotovelo e no punho. ps = m do pulso, an = angulo"""
-    u = an / (2 * math.pi); s = ps * 100
-    w = .9 * np.sin(2 * math.pi * (u * 1 + s * .021)) + .5 * np.sin(2 * math.pi * (u * 2 - s * .035) + 1.3); c1 = 1 - np.abs(np.sin(s * .52 + w * 1.5 + np.sin(2 * math.pi * u + .7) * 1.2)); c2 = 1 - np.abs(np.sin(s * .83 - w * 1.1 + np.sin(2 * math.pi * u * 2 + 2.) * .9 + 1.)); env = .35 + .9 * np.exp(-((s - 7) / 5.) ** 2) + 1.1 * np.exp(-((s - LA * 100) / 7.) ** 2); mz = .5 + .5 * np.sin(2 * math.pi * (u + .13 * s * .1)); return (np.maximum(c1 ** 2.2 * mz, .85 * c2 ** 2.4 * (1 - mz)) - .3) * env * .0062 * forca * sm(.034, .055, ps)
-sv = np.repeat([x[0] for x in sec], 23); av = np.tile(np.arange(23) / 22 * 2 * math.pi, len(sec)); cen = np.array([eixo_b(x[0])[0] for x in sec]).repeat(23, 0); nr = Vm - cen; nr /= np.linalg.norm(nr, axis=1)[:, None]; Vm = Vm + nr * dobras(sv, av)[:, None]
+sv = np.repeat([x[0] for x in sec], 23); av = np.tile(np.arange(23) / 22 * 2 * math.pi, len(sec)); cen = np.array([eixo_b(x[0])[0] for x in sec]).repeat(23, 0); nr = Vm - cen; nr /= np.linalg.norm(nr, axis=1)[:, None]; Vm = Vm + nr * dobras(sv, av, LA)[:, None] * .001
 # tira do pulso (velcro) por cima da luva
 def eixo_p(s): return np.array([0, s, 0]) + np.array([.0, 0, .0]), np.eye(3)
 print('caixa da luva perto do pulso', [np.round((C2[np.abs(C2[:, 1] - y) < .006].min(0), C2[np.abs(C2[:, 1] - y) < .006].max(0)), 4).tolist() for y in (-.02, 0., .012)])
@@ -163,7 +160,7 @@ mm_ = bpy.data.meshes.new('manga'); mm_.from_pydata(Vm.tolist(), [], Fm); mo = b
 # palma/costas: cada parte da luva em um lugar do atlas; manga em baixo. escala comum em mm por unidade
 def dados(o, tipo):
     m = o.data; m.calc_loop_triangles(); T = np.array([x.vertices[:] for x in m.loop_triangles]); TL = np.array([x.loops[:] for x in m.loop_triangles]); u = np.array([l.uv[:] for l in m.uv_layers['UVMap'].data]); return T, u[TL]
-dec = ob.modifiers.new('d', 'DECIMATE'); nt = sum(len(p.vertices) - 2 for p in ob.data.polygons); print('luva antes', nt); ALVO = 3700
+dec = ob.modifiers.new('d', 'DECIMATE'); nt = sum(len(p.vertices) - 2 for p in ob.data.polygons); print('luva antes', nt); ALVO = 3400
 if nt > ALVO: dec.ratio = ALVO / nt; dec.use_collapse_triangulate = True; dec.vertex_group = 'solta'; dec.vertex_group_factor = 6.; aplica(ob)
 T1, U1 = dados(ob, 0); C1 = np.array([v.co for v in ob.data.vertices]); W1 = pesos(ob); pal = np.zeros(len(ob.data.polygons), int); ob.data.attributes['palma'].data.foreach_get('value', pal); m = ob.data; m.calc_loop_triangles(); pal = pal[np.array([x.polygon_index for x in m.loop_triangles])]
 area3 = lambda Q: np.linalg.norm(np.cross(Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]), axis=1).sum() / 2; area2 = lambda Q: np.abs((Q[:, 1, 0] - Q[:, 0, 0]) * (Q[:, 2, 1] - Q[:, 0, 1]) - (Q[:, 1, 1] - Q[:, 0, 1]) * (Q[:, 2, 0] - Q[:, 0, 0])).sum() / 2
