@@ -25,6 +25,7 @@ import { nasce, troca, novoAtor, tiraAtor, sorteio, olho } from './atores.js';
 import { danoEm, enxerga, cegueira } from './combate.js';
 import { Partida } from './partida.js';
 import { Luz } from './luz.js';
+import { Estande } from './estande.js';
 const R = { rs: 1 }, entre = (a, b) => a + sorteio(R) * (b - a), DEITA = 1.5, VOLTA = 1.3, GRACA = .35;
 const FICA = { facil: 2, medio: 1.4, dificil: 1 }, VEL = { facil: 1.1, medio: 2, dificil: 3.1 };
 const p1 = V(), p2 = V(); let grupo = null, malha = null, trilho = null, tGran = 0, tTiro = -1, mudou = false, tVi = -1, viu = false, tVolta = 0, bot = null, marcas = pega('treino', {});
@@ -80,7 +81,7 @@ function monta() {
     if (x === 'fixos') Treino.alvos = L.map((a, i) => novaPlaca(i, a.x, a.y, a.z, a.yaw, a.dist));
     else if (x === 'moveis') Treino.alvos = [10, 20, 30].map((d, i) => { const a = L.find(q => q.dist === d) || L[i % L.length], p = novaPlaca(i, a.x, a.y, T ? [28.4, 30, 31.4][i] : a.z, a.yaw, a.dist); p.alvoV = i % 2 ? -1 : 1; return p; });
     else { const a = L[0], p = novaPlaca(0, a.x, a.y, a.z, a.yaw, a.dist); p.onde = T ? null : L; p.meio = meio; Treino.alvos = [p]; }
-  } zeraConta(); if (x === 'reacao') espera(Treino.alvos[0]); montaDesenho(); emite('comeca', { ex: x, nivel: Treino.nivel });
+  } zeraConta(); if (x === 'reacao') espera(Treino.alvos[0]); montaDesenho(); Estande.mostra(Treino.lugar === 'estande'); emite('comeca', { ex: x, nivel: Treino.nivel });
 }
 /* mapa sem estande (?blocos): placas na frente de quem joga */
 function soltos(a) { const y = a ? a.yaw : 0, x = a ? a.pos.x : 0, z = a ? a.pos.z : 0, o = V(x, (a ? a.pos.y : 0) + 1.2, z), l = []; for (const d of [10, 20, 30]) for (const g of [-.12, .12]) { const q = y + g, dx = -Math.sin(q), dz = -Math.cos(q), m = Mundo.raio(o, V(dx, 0, dz), d + 1), r = m ? Math.max(3, m.dist - 1.2) : d; l.push({ x: x + dx * r, y: a ? a.pos.y : 0, z: z + dz * r, yaw: q + Math.PI, dist: d }); } return l; }
@@ -157,7 +158,7 @@ function montaDesenho() {
   malha = new THREE.InstancedMesh(geoPlaca(), m, n); pes = new THREE.InstancedMesh(junta([caixa(.5, .05, .34, 0, .025, .04, '#2a3338'), caixa(.07, DOBRA, .07, 0, DOBRA / 2, .055, '#4b565c'), caixa(.36, .045, .045, 0, DOBRA, .03, '#5d686e')]), m, n); malha.castShadow = pes.castShadow = malha.receiveShadow = true; malha.frustumCulled = pes.frustumCulled = false; for (let i = 0; i < n; i++) malha.setColorAt(i, cor.set(1, 1, 1)); grupo.add(malha, pes);
   if (Treino.ex === 'moveis') { const T = area(), L = T ? T.max[2] - T.min[2] - 1.6 : 5; trilho = new THREE.InstancedMesh(caixa(.12, .02, L, 0, .01, 0, '#20282c'), m, n); Treino.alvos.forEach((p, i) => trilho.setMatrixAt(i, mt.makeTranslation(p.pos.x, p.pos.y, T ? (T.min[2] + T.max[2]) / 2 : p.z0))); trilho.frustumCulled = false; grupo.add(trilho); } J.cena.add(grupo);
 }
-function desmonta() { if (!grupo) return; grupo.removeFromParent(); for (const m of [malha, pes, trilho]) if (m) { m.geometry.dispose(); m.dispose(); } malha.material.dispose(); grupo = malha = pes = trilho = null; }
+function desmonta() { Estande.mostra(false); if (!grupo) return; grupo.removeFromParent(); for (const m of [malha, pes, trilho]) if (m) { m.geometry.dispose(); m.dispose(); } malha.material.dispose(); grupo = malha = pes = trilho = null; }
 function desenha() {
   if (!malha) return; const l = Treino.alvos; for (let i = 0; i < l.length; i++) { const p = l[i]; q0.setFromAxisAngle(CIMA, p.yaw); q1.setFromAxisAngle(LADO, p.ang + p.treme * .5); pes.setMatrixAt(i, mt.compose(p.pos, q0, um)); malha.setMatrixAt(i, mt.compose(p1.set(p.pos.x, p.pos.y + DOBRA, p.pos.z), q0.multiply(q1), um)); const b = 1 + p.luz * 1.6; malha.setColorAt(i, cor.setRGB(b, b, b)); } malha.instanceMatrix.needsUpdate = pes.instanceMatrix.needsUpdate = malha.instanceColor.needsUpdate = true;
 }

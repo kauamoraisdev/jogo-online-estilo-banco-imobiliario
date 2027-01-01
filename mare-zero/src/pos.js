@@ -11,7 +11,7 @@ const VERT = 'varying vec2 vU; void main() { vU = position.xy * .5 + .5; gl_Posi
 /* o que e claro de verdade: quase branco na tela (no AgX so chega la o que tem varias vezes a luz de uma parede branca no sol) */
 const CLARO = /* glsl */`
 varying vec2 vU; uniform sampler2D tA; uniform vec2 uP;
-vec4 um(vec2 u) { vec3 c = texture2D(tA, u).rgb; float m = max(c.r, max(c.g, c.b)), l = dot(c, vec3(.3, .6, .1)), k = smoothstep(.86, 1., m) * smoothstep(.74, .95, l); return vec4(c * k, 1.) / (1. + l); }
+vec4 um(vec2 u) { vec3 c = texture2D(tA, u).rgb; float m = max(c.r, max(c.g, c.b)), l = dot(c, vec3(.3, .6, .1)), k = smoothstep(.93, 1., m) * smoothstep(.87, .985, l); return vec4(c * k, 1.) / (1. + l); }
 void main() { vec4 s = um(vU + uP * vec2(-1., -1.)) + um(vU + uP * vec2(1., -1.)) + um(vU + uP * vec2(-1., 1.)) + um(vU + uP); gl_FragColor = vec4(s.rgb / s.a, 1.); }`;
 const DESCE = 'varying vec2 vU; uniform sampler2D tA; uniform vec2 uP; void main() { vec3 c = texture2D(tA, vU).rgb * 4.; c += texture2D(tA, vU + uP * vec2(-1., -1.)).rgb + texture2D(tA, vU + uP * vec2(1., -1.)).rgb + texture2D(tA, vU + uP * vec2(-1., 1.)).rgb + texture2D(tA, vU + uP).rgb; gl_FragColor = vec4(c / 8., 1.); }';
 const SOBE = 'varying vec2 vU; uniform sampler2D tA; uniform vec2 uP; void main() { vec3 c = (texture2D(tA, vU + uP * vec2(-1., -1.)).rgb + texture2D(tA, vU + uP * vec2(1., -1.)).rgb + texture2D(tA, vU + uP * vec2(-1., 1.)).rgb + texture2D(tA, vU + uP).rgb) * 2.; c += texture2D(tA, vU + uP * vec2(-2., 0.)).rgb + texture2D(tA, vU + uP * vec2(2., 0.)).rgb + texture2D(tA, vU + uP * vec2(0., -2.)).rgb + texture2D(tA, vU + uP * vec2(0., 2.)).rgb; gl_FragColor = vec4(c / 12., 1.); }';
@@ -73,7 +73,7 @@ export const Pos = {
     passes = 0; if (!cfg) { r.render(cena, camera); return; }
     r.setRenderTarget(alvo); r.render(cena, camera); const T = alvo.texture, tam = (t, k = 1) => [k / t.width, k / t.height];
     if (cfg.bloom) { passe(r, M.claro, T, bl[0], 1 / W, 1 / H); passe(r, M.desce, bl[0].texture, bl[1], ...tam(bl[0])); passe(r, M.desce, bl[1].texture, bl[2], ...tam(bl[1])); const ac = r.autoClear; r.autoClear = false; passe(r, M.sobe, bl[2].texture, bl[1], ...tam(bl[2], .5)); passe(r, M.sobe, bl[1].texture, bl[0], ...tam(bl[1], .5)); r.autoClear = ac; }
-    const k = chaves(), id = k.join() + (cfg.passos || 5); let m = M.fim.get(id); if (!m) { m = mat(FINAL); for (const x of k) m.defines[x] = 1; m.defines.PASSOS = cfg.passos || 5; m.defines.SUAVE = '.5'; M.fim.set(id, m); }
+    const k = chaves(), id = k.join() + (cfg.passos || 5); let m = M.fim.get(id); if (!m) { m = mat(FINAL); for (const x of k) m.defines[x] = 1; m.defines.PASSOS = cfg.passos || 5; m.defines.SUAVE = '.3'; M.fim.set(id, m); }
     const u = m.uniforms; u.tB.value = bl[0]?.texture || null; u.uBrilho.value = cfg.bloom || 0; u.uNit.value = cfg.nitidez || 0; u.uTempo.value = J.t; passe(r, m, T, null, 1 / W, 1 / H);
   },
   /* passes extras do ultimo quadro e memoria dos alvos (o que o three pede ao aparelho: cor e profundidade com amostras + cor e profundidade simples) */

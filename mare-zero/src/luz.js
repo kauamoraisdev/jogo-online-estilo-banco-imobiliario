@@ -14,7 +14,7 @@ const f = v => v.toFixed(5), v3 = a => `vec3(${a.map(f).join(', ')})`;
 /* contraste (expoente e ganho: a sombra continua com informacao, o claro abre), cor a mais (some no que ja e bem colorido: o amarelo de seguranca nao grita), cor da sombra, cor do claro */
 const OLHAR = { p: 1.12, g: 1.15, s: .24, vib: 1.3, frio: [.965, 1, 1.04], quente: [1.02, 1, .97] };
 /* neblina em luz da cena: fria (longe do sol) e quente (na direcao dele) */
-const NEVOA = { fria: [.62, .86, 1.02], quente: [2.6, 1.72, .92], exp: 5, perto: 30, longe: 140, teto: .9 };
+const NEVOA = { fria: [.261, .441, .646], quente: [1.016, .825, .484], exp: 4, perto: 30, longe: 140, teto: .9 };
 /* o mesmo tom do shader, para uma cor so */
 const mm = (m, c) => [0, 1, 2].map(i => m[i] * c[0] + m[i + 3] * c[1] + m[i + 6] * c[2]), R2020 = [.6274, .0691, .0164, .3293, .9195, .088, .0433, .0113, .8956], S709 = [1.6605, -.1246, -.0182, -.5876, 1.1329, -.1006, -.0728, -.0083, 1.1187], DENTRO = [.856627153315983, .137318972929847, .11189821299995, .0951212405381588, .761241990602591, .0767994186031903, .0482516061458583, .101439036467562, .811302368396859], FORA = [1.1271005818144368, -.1413297634984383, -.14132976349843826, -.11060664309660323, 1.157823702216272, -.11060664309660294, -.016493938717834573, -.016493938717834257, 1.2519364065950405];
 const lum = c => .2126 * c[0] + .7152 * c[1] + .0722 * c[2], sm = (a, b, x) => { x = Math.min(1, Math.max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -35,7 +35,7 @@ varying vec3 vD; uniform sampler2D tNuvens; uniform float uDisco, uTem;
 const vec3 S = ${v3(sol)}; const vec2 SH = ${`vec2(${sol[0] / Math.hypot(sol[0], sol[2])}, ${sol[2] / Math.hypot(sol[0], sol[2])})`};
 void main() {
   vec3 d = normalize(vD), e = vec3(d.x, max(d.y, 0.), d.z); float h = e.y, cs = dot(d, S), s = min(cs - 1., 0.), q = cs * .5 + .5, az = dot(d.xz, SH) / max(length(d.xz), 1e-4) * .5 + .5;
-  vec3 c = mix(mix(vec3(.085, .215, .36), vec3(.24, .40, .58), q * q), mix(vec3(.55, .70, .82), vec3(1.45, 1.10, .78), az * az * az), exp(-h * 4.2)) + vec3(1.25, .95, .62) * (.70 * exp(s * 8.) + 1.6 * exp(s * 60.));
+  vec3 c = mix(mix(vec3(.062, .170, .295), vec3(.15, .265, .40), q * q), mix(vec3(.44, .58, .69), vec3(.92, .64, .41), az * az * az), exp(-h * 4.2)) + vec3(1.2, .83, .46) * .26 * exp(s * 7.) + vec3(1.25, .89, .51) * .66 * exp(s * 70.);
   vec2 p = e.xz / (abs(e.x) + h + abs(e.z)); vec3 n = texture2D(tNuvens, vec2(p.x + p.y, p.x - p.y) * .5 + .5).rgb; c *= mix(vec3(1.), exp2(n * 4.1 - 1.66), uTem);
   c += uDisco * (vec3(3.2, 2.3, 1.35) * exp(s * 900.) + vec3(40., 31., 20.) * smoothstep(${f(Math.cos(.62 * Math.PI / 180))}, ${f(Math.cos(.44 * Math.PI / 180))}, cs)); gl_FragColor = vec4(c, 1.);
   #include <tonemapping_fragment>

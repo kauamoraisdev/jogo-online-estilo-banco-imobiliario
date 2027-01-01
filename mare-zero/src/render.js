@@ -11,9 +11,9 @@ import { Pos } from './pos.js';
 export const NIV = {
   economico: { esc: .72, piso: .65, fps: 30, sombra: 512, distS: 12, aniso: 2, part: .45, reflexo: false, pos: null },
   equilibrado: { esc: .85, piso: .75, fps: 60, sombra: 1024, distS: 20, aniso: 4, part: .7, reflexo: true, pos: { aa: 'fxaa', passos: 4 } },
-  alto: { esc: 1, piso: .85, fps: 60, sombra: 2048, distS: 30, aniso: 8, part: 1, reflexo: true, pos: { aa: 'fxaa', passos: 7, bloom: .5, nitidez: .22 } },
+  alto: { esc: 1, piso: .85, fps: 60, sombra: 2048, distS: 30, aniso: 8, part: 1, reflexo: true, pos: { aa: 'fxaa', passos: 7, bloom: .4, nitidez: .12 } },
   competitivo: { esc: .8, piso: .7, fps: 120, sombra: 1024, distS: 20, aniso: 4, part: .5, reflexo: false, pos: null },
-  maximo: { esc: 1.2, piso: .9, fps: 60, sombra: 2048, distS: 40, aniso: 8, part: 1.2, reflexo: true, pos: { aa: 4, fxaa: true, passos: 7, bloom: .5, nitidez: .22 } } };
+  maximo: { esc: 1, piso: .9, fps: 60, sombra: 2048, distS: 40, aniso: 8, part: 1.2, reflexo: true, pos: { aa: 4, bloom: .4, nitidez: .1 } } };
 export const NOMES = { economico: 'Econômico', equilibrado: 'Equilibrado', alto: 'Alto', competitivo: 'Competitivo', maximo: 'Qualidade máxima' };
 export const Q = { ...NIV.alto };
 let r, sol, hemi; const MEIA = 26, tm = new THREE.Vector2(), eX = V(), eY = V(), pe = V(); // MEIA = metade do lado do quadrado de sombra em volta da camera (igual em todos os perfis: ninguem ve sombra que o outro nao ve)
